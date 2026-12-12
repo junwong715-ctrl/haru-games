@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Haru's Science Safari</title>
+<meta name="claude:search" content="A Primary 2 General Studies revision game about animals growing, inheriting characteristics, keeping healthy, teeth and habitats. Each island opens with short study cards, then a quiz with tap answers, matching, sorting boxes and fill-in sentences, earning coins and stars. Bright safari-map quiz game for science exam practice.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cheerful treasure-hunt game for a 6-year-old, big and calm. IDEA: an island map of the 4 exam chapters.
+   PICTURE: island cards on a sea; each question card is a white "worksheet paper". COLOUR: sea blue ground, one colour per island, orange accent.
+   TYPE: Baloo 2 titles, Nunito body, big. LAYOUT: map -> question card -> score page. */
+:root{color-scheme:light dark;--bg:light-dark(#dff3ff,#0e2236);--card:light-dark(#ffffff,#15314c);--ink:light-dark(#1d2a3a,#eef5ff);--mut:light-dark(#5b6b7f,#a9bfd6);--line:light-dark(#cfe0ef,#2d4c6b);--ok:#16a35a;--bad:#e2445c;--acc:#ff8a3d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 18px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:4px solid #ffb703;outline-offset:2px}
+.app{max-width:980px;margin:0 auto;padding:16px max(3vw,12px) 48px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><div class="app">
+
+<style>
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.top h1{font-size:clamp(28px,5vw,42px);color:light-dark(#0b4f7c,#9fd8ff);flex:1}
+.pill{background:var(--card);border:3px solid var(--line);border-radius:999px;padding:6px 16px;font-weight:900;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.coin{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3a8,#f5b301 60%,#c98a00);display:inline-block;box-shadow:inset 0 -2px 0 #b07700}
+</style>
+<header class="top"><h1>Haru’s Science Safari</h1><span class="pill"><span class="coin"></span><span id="coins">0</span></span></header>
+
+<style>
+.hero{background:linear-gradient(160deg,#1e88e5,#26c6da);color:#fff;border-radius:26px;padding:20px 22px;display:flex;gap:18px;align-items:center;margin-bottom:18px;position:relative;overflow:hidden}
+.hero p{margin:4px 0 0;font-size:17px;opacity:.95}.hero h2{font-size:clamp(24px,4vw,32px)}
+.hero svg{flex:none;width:120px;height:auto}
+.islands{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px}
+.isl{border:0;border-radius:24px;padding:18px 18px 16px;text-align:left;color:#fff;background:var(--c);box-shadow:0 6px 0 rgba(0,0,0,.18);display:flex;flex-direction:column;gap:6px;min-height:168px;transition:transform .15s}
+.isl:hover{transform:translateY(-3px)}.isl:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.isl small{font-weight:800;opacity:.9;font-size:15px}.isl h3{font-size:28px}.isl span{font-size:16px;opacity:.95}
+.isl .st{margin-top:auto;font-size:26px;letter-spacing:2px;color:#ffe066;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.isl .st i{font-style:normal;color:rgba(255,255,255,.35)}
+.note{color:var(--mut);font-size:15px;margin-top:14px}
+@media(max-width:600px){.hero svg{display:none}}
+</style>
+<section id="home">
+ <div class="hero">
+  <svg viewBox="0 0 120 100" aria-hidden="true"><ellipse cx="60" cy="86" rx="56" ry="12" fill="#ffe08a"/><path d="M58 84 C 56 60, 60 40, 66 22" stroke="#8d5a2b" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M66 22 q-26 -6 -40 10 q20 -6 40 -10 q-6 -22 -30 -20 q20 4 30 20 q16 -18 38 -8 q-22 0 -38 8 q22 0 32 18 q-16 -14 -32 -18z" fill="#2e9d55"/><rect x="74" y="66" width="30" height="20" rx="4" fill="#b5651d"/><rect x="74" y="62" width="30" height="9" rx="4" fill="#d9822b"/><rect x="86" y="66" width="6" height="8" fill="#ffd23f"/></svg>
+  <div><h2>General Studies test tomorrow — Thursday 10 December!</h2><p>Unit 4 Humans and animals grow and Unit 1 Habitats. Read the study cards on each island, then play the quiz to win coins and 3 stars. Tap 🔊 to hear any question.</p></div>
+ </div>
+ <div class="islands" id="isls"></div>
+ <p class="note">Covers Units 4.1–4.5 and 1.1–1.3 of the Stage 2 Learner’s Book, Workbook and the Mid Year Revision booklet. Questions change every time you play.</p>
+</section>
+
+<style>
+#learn[hidden]{display:none}
+.lhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.lhead h2{font-size:clamp(28px,5vw,38px)}.lhead small{display:block;color:var(--mut);font-weight:800}
+.fcs{display:grid;gap:12px}
+.fc{background:var(--card);border-radius:20px;padding:14px 16px;display:flex;gap:14px;align-items:flex-start;border-left:8px solid var(--c);box-shadow:0 4px 0 var(--line)}
+.fc p{margin:0;flex:1;font-size:19px}.fn{flex:none;width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:900}
+.say.sm{width:42px;height:42px;font-size:20px}
+</style>
+<section id="learn" hidden>
+ <div class="lhead"><button class="ghost" id="lback">⟵ Map</button><div><small id="lch"></small><h2 id="lt"></h2></div></div>
+ <div class="fcs" id="lcards"></div>
+ <button class="go" id="lgo2" style="font-size:24px">Start the quiz →</button>
+</section>
+
+<style>
+#play[hidden],#end[hidden],#home[hidden]{display:none}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.ghost{background:var(--card);border:3px solid var(--line);border-radius:14px;padding:8px 14px;font-weight:800;min-height:44px}
+.prog{flex:1;min-width:140px;height:16px;background:var(--card);border-radius:99px;border:2px solid var(--line);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .3s}
+.qcard{background:var(--card);border-radius:26px;padding:clamp(16px,3vw,26px);box-shadow:0 6px 0 var(--line)}
+.qhead{display:flex;gap:12px;align-items:flex-start}
+.prompt{font-size:clamp(20px,3.2vw,25px);font-weight:800;flex:1;line-height:1.4}
+.say{flex:none;width:50px;height:50px;border-radius:50%;border:0;background:#ffe9d6;font-size:24px}
+.bx{display:inline-block;width:1.6em;height:1.25em;border:3px dashed var(--acc);border-radius:8px;vertical-align:-.25em;margin:0 .15em}
+.seq{font-size:1.2em;margin:.4em 0;letter-spacing:.5px}
+.cmp{display:flex;gap:14px;align-items:center;justify-content:center;font-size:1.4em;margin-top:10px}
+.cmp span{background:#fff4e6;color:#1d2a3a;border-radius:12px;padding:4px 14px}
+.cards{display:flex;gap:10px;margin:10px 0}.cards span{width:58px;height:72px;border:3px solid #2b3245;border-radius:10px;display:grid;place-items:center;font-size:34px;background:#fff;color:#1d2a3a}
+.vis{background:#fff;color:#1d2a3a;border-radius:18px;padding:12px;margin-top:14px;display:flex;justify-content:center;flex-wrap:wrap;gap:10px;border:2px solid #e3edf6}
+.vis svg{max-width:100%;height:auto}
+.vis[hidden]{display:none}
+.tt{border-collapse:collapse;font-size:18px}.tt th,.tt td{border:2px solid #2b3245;padding:6px 12px;text-align:left;vertical-align:middle}.tt th{background:#eef5ff}
+.car td{min-width:120px}
+</style>
+<section id="play" hidden>
+ <div class="bar"><button class="ghost" id="homeb">⟵ Map</button><b id="islname"></b><div class="prog"><i id="progi"></i></div><span id="qn"></span></div>
+ <div class="qcard">
+  <div class="qhead"><div class="prompt" id="prompt"></div><button class="say" id="sayb" aria-label="Read the question aloud">🔊</button></div>
+  <div class="vis" id="vis"></div>
+  <div id="ans"></div>
+  <div id="fb" class="fb" hidden><div id="fbt" class="fbt"></div><div id="fbw" class="fbw"></div><button class="go" id="nextb">Next →</button></div>
+ </div>
+</section>
+
+<style>
+#ans{margin-top:16px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+.opts.big{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}
+.opt{background:#fff;color:#1d2a3a;border:3px solid #cfe0ef;border-radius:18px;min-height:64px;padding:10px;font-size:21px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:transform .1s}
+.opts.big .opt{font-size:32px}
+.opts.row{grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}.opts.row .opt{padding:4px;min-height:70px}.opts.row svg{width:100%;height:auto}
+.opt:active{transform:scale(.97)}.opt small{font-size:14px;color:#5b6b7f}
+.opt.sel{border-color:#3b82f6;background:#e6f0ff;box-shadow:0 0 0 3px #3b82f6 inset}
+.opt.good{border-color:var(--ok);background:#dcf7e7;box-shadow:0 0 0 3px var(--ok) inset}
+.opt.badc{border-color:var(--bad);background:#ffe3e8}
+.opt.miss{border-color:var(--ok);border-style:dashed}
+.opt:disabled{opacity:.35}
+.let{font:900 54px Arial,Helvetica,sans-serif}
+.ele{display:flex;flex-direction:column;align-items:center}
+.go{background:var(--acc);color:#fff;border:0;border-radius:16px;padding:12px 26px;font-size:22px;font-weight:900;min-height:56px;box-shadow:0 4px 0 #c75f1c;margin-top:14px}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #c75f1c}
+.numwrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center}
+.disp{min-width:150px;height:76px;border:4px solid #cfe0ef;border-radius:18px;background:#fff;color:#1d2a3a;font:900 44px/68px Nunito,sans-serif;text-align:center}
+.disp.good{border-color:var(--ok);background:#dcf7e7}.disp.badc{border-color:var(--bad);background:#ffe3e8}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:8px}
+.key{height:62px;border-radius:14px;border:3px solid #cfe0ef;background:#fff;color:#1d2a3a;font-size:28px;font-weight:900}
+.key.okk{background:var(--ok);color:#fff;border-color:var(--ok);font-size:22px}
+.txtw{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.txtw input,.fin{font:800 24px Nunito,sans-serif;padding:10px 14px;border-radius:14px;border:3px solid #cfe0ef;background:#fff;color:#1d2a3a}
+.txtw input{flex:1;min-width:220px}.txtw .go{margin-top:0}
+.good{border-color:var(--ok)!important}.badc{border-color:var(--bad)!important}
+.fin{width:88px;text-align:center;font-size:22px;padding:6px}
+.sent{font-size:22px;font-weight:800;line-height:2.4}
+.segs{display:inline-flex;gap:4px;vertical-align:middle;flex-wrap:wrap}
+.seg{border:3px solid #cfe0ef;background:#fff;color:#1d2a3a;border-radius:12px;padding:2px 12px;font-weight:800;min-height:44px}
+.seg.on{background:#3b82f6;color:#fff;border-color:#3b82f6}
+.hint{color:var(--mut);margin:6px 0;font-size:16px}
+.slots{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.slot{min-width:84px;height:60px;border:3px dashed #9fb6cc;border-radius:14px;display:grid;place-items:center;font-size:22px;font-weight:900;background:light-dark(#f7fbff,#1b3a58);padding:0 8px}
+.slot.good{border-style:solid;background:#dcf7e7;color:#1d2a3a}.slot.badc{border-style:solid;background:#ffe3e8;color:#1d2a3a}
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;padding:8px;border-radius:14px;background:light-dark(#f2f7fc,#1b3a58);margin-bottom:10px}
+.chip{border:3px solid #9fb6cc;background:#fff;color:#1d2a3a;border-radius:12px;padding:6px 14px;font-weight:900;font-size:20px;min-height:46px}
+.chip.sel{border-color:#3b82f6;box-shadow:0 0 0 3px #3b82f6}
+.chip.good{border-color:var(--ok);background:#dcf7e7}.chip.badc{border-color:var(--bad);background:#ffe3e8}
+.cgrid{display:grid;gap:6px}
+.cgrid .h{font-weight:900;background:#eef5ff;color:#1d2a3a;border-radius:10px;padding:8px;display:grid;place-items:center;text-align:center;font-size:16px}
+.cell{min-height:96px;border:3px dashed #9fb6cc;border-radius:12px;background:#fff;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;padding:6px}
+.cell.tgt{border-color:#3b82f6;background:#f0f6ff}
+.fb{margin-top:18px;border-radius:18px;padding:14px 18px}
+.fb.ok{background:light-dark(#dcf7e7,#14432c)}.fb.no{background:light-dark(#ffe9ec,#4a1d26)}
+.fbt{font-size:24px;font-weight:900}.fbw{font-size:18px;margin-top:4px}
+.fb .go{margin-top:12px}
+.mcols{display:grid;grid-template-columns:1fr 1fr;gap:18px}.mcols>div{display:grid;gap:10px;align-content:start}.mcols .opt{min-height:58px}
+.burst{position:fixed;left:50%;top:40%;pointer-events:none;z-index:9}
+.burst i{position:absolute;width:12px;height:12px;border-radius:3px;animation:fly .9s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(400deg);opacity:0}}
+</style>
+
+<style>
+.endc{background:var(--card);border-radius:26px;padding:24px;text-align:center;box-shadow:0 6px 0 var(--line)}
+.endc h2{font-size:40px}.bigst{font-size:64px;color:#ffc300;letter-spacing:6px}.bigst i{font-style:normal;color:var(--line)}
+.score{font-size:26px;font-weight:900}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.mist{text-align:left;margin-top:20px}.mist h3{font-size:24px;margin-bottom:8px}
+.mi{background:light-dark(#fff6f0,#2a2f45);border-radius:14px;padding:10px 14px;margin-bottom:8px;font-size:17px}
+.mi b{color:var(--ok)}
+</style>
+<section id="end" hidden><div class="endc">
+ <h2 id="endt">Well done!</h2><div class="bigst" id="ends"></div><div class="score" id="endsc"></div>
+ <div class="btns"><button class="go" id="retryw">Practise my mistakes</button><button class="go" id="again">Play again</button><button class="go" style="background:#3b82f6;box-shadow:0 4px 0 #1f5fc4" id="tomap">Back to map</button></div>
+ <div class="mist" id="mist"></div>
+</div></section>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const uniq=a=>[...new Set(a)];
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const BX='<span class="bx"></span>';
+const ONES=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+const words=n=>n<20?ONES[n]:n<100?TENS[Math.floor(n/10)]+(n%10?'-'+ONES[n%10]:''):n===100?'one hundred':ONES[Math.floor(n/100)]+' hundred'+(n%100?' and '+words(n%100):'');
+const ord=n=>{const t=n%100;if(t>=11&&t<=13)return n+'th';return n+({1:'st',2:'nd',3:'rd'}[n%10]||'th')};
+const ORDW=['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth'];
+const MC=(q,a,w,o={})=>({t:'mc',q,a:String(a),opts:shuf(uniq([String(a),...w.map(String)])),...o});
+const MCK=(q,a,opts,o={})=>({t:'mc',q,a:String(a),opts:opts.map(String),...o});
+const NUM=(q,a,o={})=>({t:'num',q,a:String(a),...o});
+const svg=(vb,b,w)=>`<svg viewBox="${vb}" width="${w}" xmlns="http://www.w3.org/2000/svg">${b}</svg>`;
+const TX=(x,y,t,s=24,c='#1d2a3a')=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${s}" font-weight="800" font-family="Nunito,sans-serif" fill="${c}">${t}</text>`;
+const STK='stroke="#2b3245" stroke-width="2.5" stroke-linejoin="round"';
+
+/* ================= General Studies: Units 4 & 1 ================= */
+const G={};
+const TFQ=(s,a,why)=>MCK(`True or false?<div class="seq">${s}</div>`,a?'True':'False',['True','False'],{why});
+const ONE=list=>()=>{const [q,a,w,why,vis]=pick(list);return MC(q,a,w,{why,vis})};
+const TFS=list=>()=>{const [s,a,why]=pick(list);return TFQ(s,a,why)};
+const MATCH=(q,all,n=4)=>()=>{const used=new Set(),pr=[];for(const p of shuf(all)){if(used.has(p[1])||used.has('L'+p[0]))continue;used.add(p[1]);used.add('L'+p[0]);pr.push(p);if(pr.length===n)break}return {t:'match',q,pairs:pr,why:pr.map(p=>`${p[0]} → <b>${p[1]}</b>`).join('<br>')}};
+const SORT=(q,cols,groups,n=6,why='')=>()=>{let its=[];groups.forEach((g,c)=>shuf(g).slice(0,1).forEach(l=>its.push({label:l,r:0,c})));const rest=shuf(groups.flatMap((g,c)=>g.map(l=>({label:l,r:0,c}))).filter(x=>!its.some(y=>y.label===x.label)));its=shuf([...its,...rest.slice(0,Math.max(0,n-its.length))]);
+ return {t:'carroll',q,cols,rows:[''],items:its,why:why||cols.map((c,i)=>`<b>${c}</b>: ${its.filter(x=>x.c===i).map(x=>x.label).join(', ')}`).join('<br>')}};
+const MULTI=(q,good,bad,ng=3,nb=3,why='')=>()=>{const g=shuf(good).slice(0,ng),b=shuf(bad).slice(0,nb),it=shuf([...g,...b]);return {t:'multi',q,items:it,good:it.map((x,i)=>g.includes(x)?i:-1).filter(i=>i>=0),why:why||`Yes: <b>${g.join(', ')}</b>.`}};
+
+/* ---------- pictures ---------- */
+const INK='#2b3245';
+function bgraph(cats,vals,ylab,icon){const cw=78,ch=30,top=Math.max(...vals,5),H=top*ch;let b='';
+ cats.forEach((c,i)=>{const x=44+i*cw;for(let r=0;r<top;r++){const y=8+H-(r+1)*ch,on=r<vals[i];b+=`<rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="${on&&!icon?['#7cc8ff','#ffb27a','#9be07a','#c9a7ff','#ffd36b','#ff9db5'][i%6]:'#fff'}" stroke="${INK}" stroke-width="1.5"/>`;if(on&&icon)b+=icon(x+cw/2,y+ch/2)}
+  b+=TX(x+cw/2,8+H+22,c,15)});for(let r=1;r<=top;r++)b+=TX(30,8+H-(r-1)*ch-9,r,14);
+ b+=`<text x="12" y="${8+H/2}" font-size="13" font-weight="800" font-family="Nunito,sans-serif" fill="${INK}" transform="rotate(-90 12 ${8+H/2})" text-anchor="middle">${ylab}</text>`;
+ return svg(`0 0 ${48+cats.length*cw} ${H+40}`,b,Math.min(560,(48+cats.length*cw)*1.3))}
+const bottle=(x,y)=>`<path d="M${x-3} ${y-12}h6v4l4 4v14h-14v-14l4-4z" fill="#bfe3ff" stroke="${INK}" stroke-width="1.3"/>`;
+function arch(target){const T='MMMPPCIIIICPPMMM'.split('');let b='';T.forEach((k,i)=>{const a=Math.PI+(i+.5)/16*Math.PI,x=150+118*Math.cos(a),y=150+118*Math.sin(a),deg=a*180/Math.PI+90,on=k===target;const f=on?'#ff9f43':'#fff';
+ const s={M:`<rect x="-14" y="-13" width="28" height="26" rx="8"/>`,P:`<rect x="-10" y="-10" width="20" height="20" rx="7"/>`,C:`<path d="M-9 8 Q0 -16 9 8 Z"/>`,I:`<rect x="-9" y="-6" width="18" height="12" rx="3"/>`}[k].replace('/>',` fill="${f}" stroke="${INK}" stroke-width="2"/>`);
+ b+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${deg.toFixed(1)})">${s}</g>`});
+ b+=`<path d="M40 150 Q150 70 260 150" fill="none" stroke="#f3a5b5" stroke-width="10" opacity=".5"/>`+TX(150,165,'upper teeth (top view)',13,'#5b6b7f')+TX(150,18,'front',13,'#5b6b7f');
+ return svg('0 0 300 172',b,360)}
+const TOOTH={incisor:`<path d="M28 10H52L54 46Q40 52 26 46Z" fill="#fff" stroke="${INK}" stroke-width="2.5"/><path d="M31 47L37 104H43L49 47" fill="#f6e7c8" stroke="${INK}" stroke-width="2.5"/>`,
+ canine:`<path d="M40 4L55 30L53 48Q40 53 27 48L25 30Z" fill="#fff" stroke="${INK}" stroke-width="2.5"/><path d="M31 49L37 112H43L49 49" fill="#f6e7c8" stroke="${INK}" stroke-width="2.5"/>`,
+ molar:`<path d="M14 20Q20 6 28 18Q40 4 52 18Q60 6 66 20L66 48Q40 55 14 48Z" fill="#fff" stroke="${INK}" stroke-width="2.5"/><path d="M19 49L24 100H32L36 52M44 52L48 100H56L61 49" fill="#f6e7c8" stroke="${INK}" stroke-width="2.5"/>`};
+const tooth=(k,w=110)=>svg('0 0 80 116',TOOTH[k],w);
+const FP={whorl:()=>Array.from({length:7},(_,i)=>`<ellipse cx="50" cy="60" rx="${6+i*6}" ry="${8+i*7}" fill="none" stroke="${INK}" stroke-width="2.5"/>`).join(''),
+ loop:()=>Array.from({length:5},(_,i)=>{const r=34-i*7;return `<path d="M0 ${62-r} H52 A${r} ${r} 0 0 1 52 ${62+r} H0" fill="none" stroke="${INK}" stroke-width="2.5"/>`}).join('')+Array.from({length:3},(_,i)=>`<path d="M0 ${20-i*7} Q60 ${10-i*7} 100 ${18-i*7}M0 ${104+i*7} Q60 ${114+i*7} 100 ${106+i*7}" fill="none" stroke="${INK}" stroke-width="2.5"/>`).join(''),
+ arch:()=>Array.from({length:8},(_,i)=>`<path d="M5 ${110-i*11} Q50 ${70-i*12} 95 ${110-i*11}" fill="none" stroke="${INK}" stroke-width="2.5"/>`).join('')};
+const fprint=k=>svg('0 0 100 120',`<clipPath id="fc${k}"><ellipse cx="50" cy="62" rx="44" ry="56"/></clipPath><g clip-path="url(#fc${k})">${FP[k]()}</g><ellipse cx="50" cy="62" rx="44" ry="56" fill="none" stroke="#9aa9bb" stroke-width="2"/>`,120);
+const tri=()=>svg('0 0 300 200',`<path d="M150 10L290 190H10Z" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M103 70H197" stroke="${INK}" stroke-width="2.5"/><path d="M57 130H243" stroke="${INK}" stroke-width="2.5"/><path d="M150 10L197 70H103Z" fill="#ffd1dc"/><path d="M103 70H197L243 130H57Z" fill="#ffe7a6"/><path d="M57 130H243L290 190H10Z" fill="#c8f0a8"/><path d="M150 10L290 190H10Z" fill="none" stroke="${INK}" stroke-width="3"/>`+TX(150,62,'eat a little',12)+TX(150,108,'eat some',16)+TX(150,168,'eat lots',18),300);
+
+/* ---------- 4.1 Comparing animals ---------- */
+G.part=ONE([['An eagle uses its ___ to eat.','beak',['trunk','horn','tail'],'Birds eat with a hard <b>beak</b>. An elephant eats with its mouth.'],
+ ['An elephant has a long nose called a ___.','trunk',['beak','tongue','horn'],'An elephant’s long nose is its <b>trunk</b>.'],
+ ['An eagle catches food with the sharp ___ on its feet.','claws',['scales','feathers','horns'],'Sharp <b>claws</b> help the eagle hold its food.'],
+ ['An ox has two hard, pointed ___ on its head.','horns',['wings','claws','beaks'],'An ox has <b>horns</b> on its head.'],
+ ['A snake’s body is covered with ___.','scales',['feathers','fur','a shell'],'Snakes have dry <b>scales</b>.'],
+ ['A snake smells the air with its forked ___.','tongue',['trunk','tail','beak'],'A snake flicks its <b>tongue</b> in and out.'],
+ ['An eagle flies with its ___.','wings',['claws','horns','tail'],'Birds fly with <b>wings</b> covered in feathers.'],
+ ['Both the ox and the elephant have one ___.','tail',['trunk','beak','wing'],'An ox and an elephant both have one <b>tail</b>.'],
+ ['What covers a bird’s body?','feathers',['fur','scales','a shell'],'Birds have <b>feathers</b>. They do not have fur or hair.'],
+ ['A hedgehog has sharp ___ to protect itself.','spines',['feathers','scales','fins'],'Hedgehogs have <b>spines</b>.']]);
+const COV=[['crocodile','scales'],['snake','scales'],['fish','scales'],['crab','shell'],['tortoise','shell'],['snail','shell'],['elephant','skin'],['dolphin','skin'],['frog','skin'],['leopard','fur'],['zebra','fur'],['bear','fur'],['flamingo','feathers'],['parrot','feathers'],['penguin','feathers'],['hedgehog','spines']];
+G.covm=MATCH('Match each animal to its body covering.',COV);
+G.cov=()=>{const [a,c]=pick(COV);return MC(`What covers a <b>${a}</b>’s body?`,c,shuf(['fur','feathers','scales','skin','shell','spines'].filter(x=>x!==c)).slice(0,3),{why:`A ${a} has <b>${c}</b>.`})};
+G.mam=ONE([['Animals that have hair or fur are called ___.','mammals',['birds','insects','fish'],'Hair or fur → <b>mammals</b>.'],
+ ['People are a special kind of mammal. We are called ___.','humans',['birds','reptiles','insects'],'We are <b>humans</b>, a kind of mammal.'],
+ ['Which animal is a mammal?','giraffe',['parrot','snake','ant'],'A giraffe has fur, so it is a <b>mammal</b>.'],
+ ['Which animal is a bird?','penguin',['dolphin','monkey','zebra'],'A penguin has feathers and a beak — it is a <b>bird</b>.'],
+ ['Fur is similar to ___.','hair',['feathers','scales','skin'],'Fur is like <b>hair</b>.']]);
+G.mams=SORT('Sort the animals. Tap an animal, then tap its box.',['Mammals (hair or fur)','Birds (feathers)'],[['giraffe','zebra','human','wolf','monkey','elephant','lion'],['parrot','eagle','penguin','flamingo','owl','hen']]);
+G.ctf=TFS([['A giraffe and a zebra both have four legs and a tail.',1,'Yes — that is how they are <b>similar</b>.'],['A giraffe looks different from a zebra because it has a longer neck.',1,'<b>True</b>.'],['A bird looks similar to a human because they both have two legs.',1,'<b>True</b> — 2 legs each.'],['Birds have fur.',0,'Birds have <b>feathers</b>, not fur.'],['A lion and a dolphin have the same body covering.',0,'A lion has <b>fur</b>; a dolphin has smooth <b>skin</b>.'],['Elephants have hair.',1,'Yes! Elephants are mammals and have some hair.'],['Hedgehogs have spines to protect themselves.',1,'<b>True</b>.']]);
+const LEG=[['spider',8],['ant',6],['beetle',6],['bee',6],['butterfly',6],['snail',0],['worm',0],['snake',0],['bird',2],['human',2],['cat',4],['dog',4]];
+G.legs=()=>{const [a,n]=pick(LEG);return NUM(`How many legs does a <b>${a}</b> have?`,n,{why:`A ${a} has <b>${n}</b> legs.${n===6?' All insects have 6 legs.':''}`})};
+G.legs2=SORT('Sort the small animals by their legs.',['0 legs','6 legs','8 legs'],[['worm','snail','slug'],['ant','beetle','bee','ladybird','butterfly'],['spider']],6,'Worms, snails and slugs have <b>0</b> legs. Insects (ant, beetle, bee, ladybird, butterfly) have <b>6</b>. Spiders have <b>8</b>.');
+G.bg1=()=>{const cats=['bird','spider','cat','ant'];let v;do{v=cats.map(()=>R(1,6))}while(new Set(v).size<4);const vis=bgraph(cats,v,'number of animals');const k=R(0,3);
+ if(k===0){const i=R(0,3);return NUM(`Zara counted animals in the park. How many <b>${cats[i]}s</b> did she see?`,v[i],{vis,why:`Count the coloured blocks above “${cats[i]}”: <b>${v[i]}</b>.`})}
+ if(k===1){const m=v.indexOf(Math.max(...v));return MC('Which animal did Zara see the <b>most</b>?',cats[m],cats.filter(c=>c!==cats[m]),{vis,why:`The tallest column is <b>${cats[m]}</b>.`})}
+ if(k===2){let i,j;do{i=R(0,3);j=R(0,3)}while(v[i]<=v[j]);return NUM(`How many <b>more</b> ${cats[i]}s than ${cats[j]}s?`,v[i]-v[j],{vis,why:`${v[i]} − ${v[j]} = <b>${v[i]-v[j]}</b>`})}
+ return NUM('How many animals did Zara see <b>altogether</b>?',v.reduce((a,b)=>a+b),{vis,why:`${v.join(' + ')} = <b>${v.reduce((a,b)=>a+b)}</b>`})};
+G.sci=ONE([['Marcus has no real elephant. How can he find out if elephants have hair?','Use a book, a video or the internet',['Ask a cat','Guess','Draw an elephant'],'Scientists use <b>books, videos or the internet</b> to find answers.'],
+ ['Which tool helps you look at very small animals?','a magnifying glass',['a ruler','a spoon','a clock'],'A <b>magnifying glass</b> makes small things look bigger.'],
+ ['When you look at small animals, do not touch animals that can ___.','sting or bite',['sleep','fly','walk'],'Stay safe! Do not touch animals that can <b>sting or bite</b>.']]);
+
+/* ---------- 4.2 Growing ---------- */
+const YOUNG=[['elephant','calf'],['cow','calf'],['penguin','chick'],['hen','chick'],['bear','cub'],['lion','cub'],['tiger','cub'],['goat','kid'],['sheep','lamb'],['pig','piglet'],['dog','puppy'],['cat','kitten'],['frog','tadpole'],['butterfly','caterpillar'],['owl','owlet'],['duck','duckling'],['horse','foal']];
+G.yng=()=>{const [p,y]=pick(YOUNG);return MC(`A young <b>${p}</b> is called a ___.`,y,shuf(uniq(YOUNG.map(x=>x[1]).filter(x=>x!==y))).slice(0,3),{why:`A baby ${p} is a <b>${y}</b>.`})};
+G.yngm=MATCH('Match each parent to its young.',YOUNG);
+G.simdif=SORT('Does the young animal look similar to its parent, or very different?',['Looks similar','Looks very different'],[['lamb','calf','puppy','kitten','piglet','goat kid','foal','bear cub'],['tadpole (frog)','caterpillar (butterfly)']],6,'A <b>tadpole</b> and a <b>caterpillar</b> look very different from their parents. Most mammal babies look similar, just smaller.');
+const STG=[['baby',0],['toddler',1],['child',2],['teenager',3],['adult',4],['old age',5]];
+G.stages=()=>{const it=shuf(STG).slice(0,R(4,6));return {t:'order',q:'Put the stages of human growth in order, starting with the <b>youngest</b>.',items:shuf(it).map(([label,v])=>({label,v})),dir:'asc',why:'<b>baby → toddler → child → teenager → adult → old age</b>'}};
+G.grow=()=>({t:'fields',q:'How do young animals change as they grow?',parts:['They become taller and ',{k:'ch',o:['bigger','smaller'],a:'bigger'},' and they look more ',{k:'ch',o:['similar','different'],a:'similar'},' to their parents.'],why:'They grow taller and <b>bigger</b>, and look more <b>similar</b> to their parents.'});
+G.monkey=TFS([['A baby monkey will grow taller.',1,'Yes, it grows <b>taller</b>.'],['A baby monkey will grow more arms.',0,'No — the number of arms stays the same.'],['A baby monkey will grow longer fur.',1,'Yes.'],['A baby monkey will grow feathers.',0,'No — monkeys are mammals with fur, never feathers.'],['A baby monkey will grow a longer tail.',1,'Yes.']]);
+G.deer=()=>{const [t,a]=pick([['its antlers','changes'],['its number of legs','stays the same'],['its height','changes'],['having a tail','stays the same'],['the pattern (spots) on its fur','changes']]);return MCK(`A baby deer grows up. Does <b>${t}</b> change or stay the same?`,a,['changes','stays the same'],{why:'Height, antlers and fur pattern <b>change</b>. The number of legs and having a tail <b>stay the same</b>.'})};
+G.picto=()=>{const v=[R(3,4),R(5,6),R(7,8)],c=['toddler (5)','child (10)','adult (30)'];const vis=bgraph(['Toddler 5','Child 10','Adult 30'],v,'bottles tall',bottle);const k=R(0,3);
+ if(k===0){const i=R(0,2);return NUM(`Susan measured people with bottles. How many bottles tall was the <b>${c[i]}</b>?`,v[i],{vis,why:`Count the bottles: <b>${v[i]}</b>.`})}
+ if(k===1)return NUM('How many bottles <b>more</b> was the adult than the child?',v[2]-v[1],{vis,why:`${v[2]} − ${v[1]} = <b>${v[2]-v[1]}</b>`});
+ if(k===2)return NUM('How many bottles <b>more</b> was the child than the toddler?',v[1]-v[0],{vis,why:`${v[1]} − ${v[0]} = <b>${v[1]-v[0]}</b>`});
+ return MC('Describe the pattern in the results.','The older the person, the taller they are.',['The younger the person, the taller they are.','Everyone is the same height.','Toddlers are the tallest.'],{vis,why:'As people grow older they grow <b>taller</b> (until they are adults).'})};
+G.cat=()=>{const v=[1,2,3,4,5,5];const cats=['2 m','4 m','6 m','8 m','10 m','12 m'];const vis=bgraph(cats,v.map((x,i)=>i===2?0:x),'bricks tall');const k=R(0,2);
+ if(k===0)return NUM('Sam measured his cat with bricks. How many bricks tall was the cat after <b>8 months</b>?',4,{vis,why:'Count the blocks above “8 m”: <b>4</b>.'});
+ if(k===1)return MCK('Sam forgot to measure the cat at <b>6 months</b>. Look at the pattern. How tall was it probably?',3,[1,3,6],{big:true,vis,why:'4 months = 2 and 8 months = 4, so 6 months was probably <b>3</b>.'});
+ return MC('Why does the cat stop growing bigger after 10 months?','It is fully grown — it is an adult.',['It is hungry.','It is too cold.','It forgot to grow.'],{vis,why:'When an animal is <b>fully grown</b> it is an adult and stops getting taller.'})};
+G.gw=ONE([['All animals make babies. The babies are called the animals’ ___.','young',['adults','parents','habitats'],'The babies are the animals’ <b>young</b>.'],
+ ['When animals are fully grown, we call them ___.','adults',['young','babies','calves'],'Fully grown = <b>adults</b>.'],
+ ['The young change as they grow older. This is called ___.','growth',['habitat','diet','hygiene'],'Changing as you grow older is <b>growth</b>.'],
+ ['How old you are is called your ___.','age',['height','growth','diet'],'How old you are = your <b>age</b>.'],
+ ['A pictogram is like a block graph but it uses ___ instead of blocks.','pictures',['numbers','words','colours'],'A pictogram uses <b>pictures</b>.'],
+ ['The hen lays eggs that hatch into ___.','chicks',['kittens','tadpoles','calves'],'Hen eggs hatch into <b>chicks</b>.']]);
+
+/* ---------- 4.3 Inheriting characteristics ---------- */
+G.inh=ONE([['We get some characteristics from our parents. We say we ___ them.','inherit',['eat','grow','measure'],'We <b>inherit</b> characteristics from our parents.'],
+ ['Twins who look exactly the same are called ___ twins.','identical',['different','young','tall'],'They are <b>identical</b> twins.'],
+ ['Every person has a different pattern in their ___.','fingerprint',['teeth','hair','shoes'],'Every <b>fingerprint</b> is different.'],
+ ['Every tiger has a different pattern of ___.','stripes',['spots','feathers','scales'],'Each tiger has its own <b>stripes</b>.'],
+ ['Things like curly hair or freckles are called ___.','characteristics',['habitats','illnesses','teeth'],'They are <b>characteristics</b>.'],
+ ['The sheep look different from each other because they have different ___.','parents',['food','fields','names'],'Different <b>parents</b> → different characteristics.']]);
+G.itf=TFS([['Animals look similar to their parents, but not exactly the same.',1,'<b>True</b>.'],['A tiger cub’s stripes are exactly the same as its parents’ stripes.',0,'They are <b>similar</b>, but not the same.'],['Your fingerprints are exactly the same as your mum’s.',0,'Fingerprints are similar to your parents’, but never exactly the same.'],['An animal inherits some characteristics from one parent and some from the other parent.',1,'<b>True</b> — some from Mum, some from Dad.'],['Identical twins look the same because they inherited the same characteristics.',1,'<b>True</b>.'],['Everyone in the world has the same fingerprint.',0,'Every person has a <b>different</b> fingerprint.']]);
+G.fp=()=>{const k=pick(['loop','whorl','arch']);return MCK('What type of fingerprint is this?',k,['loop','whorl','arch'],{vis:fprint(k),why:'<b>Whorl</b> = circles in the middle. <b>Loop</b> = lines go up and come back down the same side. <b>Arch</b> = lines go across like a hill.'})};
+G.fam=()=>{const nm=pick(['Mia','Chen','Wei','Leo','Ana']);const tr=shuf(['curly hair','freckles','a round face','big ears','brown eyes','a small nose']).slice(0,2);const [p1,p2]=Math.random()<.5?['Mum','Dad']:['Dad','Mum'];const ask=R(0,1);
+ return MCK(`${nm} has ${tr[0]} like ${nm==='Wei'||nm==='Leo'?'his':'her'} ${p1}, and ${tr[1]} like ${nm==='Wei'||nm==='Leo'?'his':'her'} ${p2}. Who did ${nm} inherit <b>${tr[ask]}</b> from?`,ask?p2:p1,['Mum','Dad'],{big:false,why:`${cap(tr[ask])} is like ${ask?p2:p1}, so it was inherited from <b>${ask?p2:p1}</b>.`})};
+G.chars=MULTI('Tap <b>all</b> the characteristics you can <b>inherit</b> from your parents.',['freckles','tongue rolling','curly hair','eye colour','free or fixed ear lobes','left- or right-handed'],['a new haircut','a painted face','a plaster on your knee','a red T-shirt','a muddy shoe'],3,3,'You inherit things you are <b>born</b> with. Haircuts, clothes and plasters are not inherited.');
+G.im=MATCH('Match each word to its meaning.',[['inherit','get characteristics from your parents'],['identical','exactly the same'],['fingerprint','the pattern of lines on your finger'],['characteristic','something special about how you look, like freckles'],['twins','two babies born at the same time']]);
+
+/* ---------- 4.4 Keeping healthy ---------- */
+const LOTS=['bread','rice','noodles','pasta','potatoes','carrot','broccoli','apple','banana','pineapple','corn'],SOME=['meat','fish','chicken','eggs','milk','cheese','beans'],LITTLE=['chocolate','cake','sweets','crisps','cola','ice cream','cupcake','chips'];
+G.tri=()=>{const s=SORT('Use the food triangle. Sort the foods.',['Eat lots','Eat some','Eat a little'],[LOTS,SOME,LITTLE],6)();s.vis=tri();return s};
+G.hu=SORT('Sort the foods.',['Healthy','Unhealthy'],[[...LOTS,'fish','milk'],LITTLE],6,'Fruit, vegetables, rice, bread, fish and milk are <b>healthy</b>. Sweets, cake, crisps, chips and cola are <b>unhealthy</b> — eat only a little.');
+G.foodq=()=>{const v=R(0,2);if(v===0){const a=pick(LITTLE);return MC('Which food should we eat only <b>a little</b> of?',a,shuf(LOTS).slice(0,3),{vis:tri(),why:`${cap(a)} is at the top of the food triangle: <b>eat a little</b>.`})}
+ if(v===1){const a=pick(LOTS);return MC('Which food can we eat <b>lots</b> of?',a,shuf(LITTLE).slice(0,3),{vis:tri(),why:`${cap(a)} is at the bottom of the food triangle: <b>eat lots</b>.`})}
+ const a=pick(SOME);return MCK(`Where is <b>${a}</b> in the food triangle?`,'eat some',['eat lots','eat some','eat a little'],{vis:tri(),why:`Meat, fish, eggs, milk, cheese and beans: <b>eat some</b>.`})};
+G.care=()=>({t:'fields',q:'How should we take care of ourselves?',parts:['We should eat a ',{k:'ch',o:['balanced','lunch'],a:'balanced'},' ',{k:'ch',o:['diet','sleep'],a:'diet'},', keep personal ',{k:'ch',o:['hygiene','exercise'],a:'hygiene'},', have enough ',{k:'ch',o:['sleep','diet'],a:'sleep'},' and do ',{k:'ch',o:['exercise','hygiene'],a:'exercise'},'.'],why:'We should eat a <b>balanced diet</b>, keep personal <b>hygiene</b>, have enough <b>sleep</b> and do <b>exercise</b>.'});
+G.germ=MULTI('Tap <b>all</b> the ways to stop germs getting into your body.',['wash your hands after going to the toilet','wash your hands before eating','cover your mouth when you cough or sneeze','do not eat dirty food'],['drink dirty water','sneeze on your friend','eat food that flies have been on','share a used tissue'],3,3,'Wash your hands, cover coughs and sneezes, and never eat dirty food or drink dirty water.');
+G.ex=MULTI('Tap <b>all</b> the things that are <b>exercise</b>.',['running','swimming','playing football','riding a bike','skipping'],['reading','sleeping','watching TV','playing video games','sitting on a bench'],3,3,'Exercise means <b>moving your muscles</b>: running, swimming, football, cycling, skipping.');
+G.hq=ONE([['Your heart is a ___.','muscle',['bone','tooth','germ'],'Your <b>heart</b> is a muscle. Exercise makes it strong.'],
+ ['When you exercise, your heart beats ___.','faster',['slower','the same','not at all'],'Exercise makes your heart beat <b>faster</b> and you breathe faster.'],
+ ['Exercising makes us ___.','sweat',['sleepy','sick','smaller'],'Exercise makes us <b>sweat</b>, so we wash afterwards to keep clean.'],
+ ['Exercise makes our muscles ___.','stronger',['weaker','smaller','softer'],'Using muscles makes them <b>stronger</b>.'],
+ ['Germs are living things that are too ___ to see.','small',['big','fast','hot'],'Germs are too <b>small</b> to see.'],
+ ['The food we eat is called our ___.','diet',['habitat','hygiene','exercise'],'The food we eat = our <b>diet</b>.'],
+ ['If we do not have a healthy diet, we can become ___.','ill',['taller','stronger','faster'],'Our bodies might not get what they need, and we become <b>ill</b>.'],
+ ['Healthy people become ill ___ often.','less',['more','always'],'Healthy bodies are better at killing germs, so they get ill <b>less</b> often.'],
+ ['Why is it good to wash your hands before eating?','To wash away germs',['To make your hands cold','To make food taste nice','To grow taller'],'Washing hands removes <b>germs</b> so they don’t get into your body.'],
+ ['Bimla wants to eat food that is good for her. Who gives the best advice?','“Fruit and vegetables are good for you.”',['“Eat chocolate. Sugar gives you energy.”','“Eat food that tastes good.”','“Only drink cola.”'],'<b>Fruit and vegetables</b> are good for you.']]);
+G.ill=MATCH('Match each illness word to how it feels.',[['stomachache','My tummy hurts.'],['toothache','My tooth hurts.'],['headache','My head hurts.'],['sore throat','It hurts when I swallow.'],['fever','I feel very hot. My temperature is 38°C.'],['runny nose','Water keeps dripping from my nose.'],['cough','I keep coughing.'],['cold','I am sneezing and my nose is blocked.']]);
+G.lunch=ONE([['Lunch box A: sandwich, apple, water. Lunch box B: chips, chocolate bar, cola. Which is healthier?','Lunch box A',['Lunch box B'],'Box A has bread, fruit and water — a <b>balanced</b>, healthy lunch.'],
+ ['Why should we eat chips less often?','They have lots of salt and fat.',['They are too healthy.','They make us taller.','They are vegetables.'],'Chips and crisps have lots of <b>salt and fat</b>.'],
+ ['Why should we drink cola less often?','It has lots of sugar.',['It has lots of calcium.','It is water.','It makes teeth strong.'],'Cola has lots of <b>sugar</b>, which is bad for our teeth and body.']]);
+
+/* ---------- 4.5 Teeth ---------- */
+const TN={I:'incisors',C:'canines',P:'premolars',M:'molars'};
+G.arch=()=>{const k=pick(['I','C','P','M','I','C','M']);return MCK('Which teeth are coloured <b>orange</b>?',TN[k],['incisors','canines','premolars','molars'],{vis:arch(k),why:'Front: <b>incisors</b> (biting). Next to them: pointed <b>canines</b> (tearing). Then <b>premolars</b>, and big <b>molars</b> at the back (chewing and grinding).'})};
+G.tshape=()=>{const k=pick(['incisor','canine','molar']);return MCK('Which tooth is this?',k,['incisor','canine','molar'],{vis:tooth(k),why:{incisor:'Incisors are <b>straight and sharp at the top</b>, for biting.',canine:'Canines are <b>pointed</b>, for gripping and tearing.',molar:'Molars are <b>wide and bumpy</b>, for chewing and grinding. They have 2 roots.'}[k]})};
+G.tjob=()=>({t:'match',q:'Match each tooth to its job.',pairs:shuf([['incisor','biting and cutting food'],['canine','gripping and tearing food'],['molar','chewing and grinding food']]),why:'Incisor → biting. Canine → gripping and tearing. Molar → chewing and grinding.'});
+G.tf=ONE([['Children have ___ baby (milk) teeth.','20',['32','10','100'],'Children have <b>20</b> baby teeth.'],
+ ['Adults have ___ permanent teeth.','32',['20','12','52'],'Adults have <b>32</b> permanent (adult) teeth.'],
+ ['Teeth have ___ to fix them into your gums.','roots',['legs','wings','spines'],'Teeth have <b>roots</b> inside the gums.'],
+ ['An X-ray shows the part of the tooth we usually cannot see. What is it called?','the root',['the crown','the tongue','the gum'],'The <b>root</b> is hidden in the gum.'],
+ ['Calcium helps to make teeth ___.','strong',['yellow','soft','long'],'<b>Calcium</b> makes teeth strong.'],
+ ['Which food has lots of calcium?','milk',['sweets','cola','crisps'],'Milk and other dairy foods (cheese, yoghurt) have <b>calcium</b>.'],
+ ['We should use toothpaste with ___ in it.','fluoride',['sugar','salt','chocolate'],'<b>Fluoride</b> helps make teeth strong.'],
+ ['How often should you brush your teeth?','twice a day',['once a week','once a month','never'],'Brush <b>twice every day</b>, for 2 minutes.'],
+ ['How long should you brush your teeth each time?','2 minutes',['2 seconds','20 minutes','2 hours'],'Brush for <b>two minutes</b>.'],
+ ['How often should you visit the dentist?','twice a year',['every day','never','once every 10 years'],'Go to the <b>dentist twice a year</b>.'],
+ ['Eating too much sugary food can cause tooth ___.','decay',['dentist','growth','calcium'],'Sugar causes tooth <b>decay</b>.'],
+ ['Which teeth are big, flat and bumpy, at the back of the mouth?','molars',['incisors','canines'],'<b>Molars</b> chew and grind food.'],
+ ['We use ___ to bite and cut food into smaller pieces.','incisors',['molars','canines'],'<b>Incisors</b> bite and cut.'],
+ ['Which teeth are pointed, for gripping and tearing food?','canines',['incisors','molars'],'<b>Canines</b> are pointed.'],
+ ['How much toothpaste should you use?','a small blob, not too much',['the whole tube','none at all'],'Do not use too much toothpaste — just a small amount.'],
+ ['Teeth are made of a material similar to ___.','egg shells',['wood','paper','glass'],'That is why we test sugary drinks on <b>egg shells</b>.'],
+ ['An egg shell is left in a sugary drink for 7 days. What happens?','It gets damaged and stained.',['It stays exactly the same.','It turns into a chick.','It gets stronger.'],'Sugar <b>damages</b> the shell — just like it damages our teeth.'],
+ ['Who uses science to look after our teeth?','a dentist',['a zoologist','a sports coach','a farmer'],'A <b>dentist</b> looks after teeth. A zoologist studies animals.']]);
+G.tcare=MULTI('Tap <b>all</b> the ways to look after your teeth.',['brush twice a day with fluoride toothpaste','eat only a little sugary food','visit the dentist','eat food with calcium, like milk and cheese'],['drink lots of cola','brush once a week','eat sweets before bed','use the whole tube of toothpaste'],3,3,'Brush twice a day, eat little sugar, eat calcium foods and visit the dentist.');
+G.tfill=()=>{const S=pick([['Only eat a little food that has lots of ','sugar',['sugar','calcium']],['Make your teeth strong by eating food that has ','calcium',['calcium','sugar']],['Brush your teeth twice a day with ','toothpaste',['toothpaste','sugar']],['Use toothpaste with ','fluoride',['fluoride','cola']],['Go to the ','dentist',['dentist','zoo']]]);return {t:'fields',q:'How to look after your teeth. Choose the right word.',parts:[S[0],{k:'ch',o:shuf(S[2]),a:S[1]},'.'],why:`${S[0]}<b>${S[1]}</b>.`}};
+
+/* ---------- Unit 1: Habitats ---------- */
+G.hab=ONE([['A habitat is the natural home of an animal or ___.','plant',['car','house','rock'],'A <b>habitat</b> is the natural home of an animal or <b>plant</b>.'],
+ ['The environment is the air, water and ___ where people, animals and plants live.','land',['sky','moon','sun'],'Air, water and <b>land</b>.'],
+ ['A habitat gives a living thing ___ it needs to live.','everything',['nothing','only toys','only water'],'A habitat gives <b>everything</b> it needs.'],
+ ['An animal needs food, water, air and a ___.','home',['phone','car','rainbow'],'Animals need food, water, air and a <b>home</b> (shelter).'],
+ ['A fish tank is a habitat for ___.','fish',['birds','monkeys','camels'],'The tank gives fish water, plants, food and a place to hide.'],
+ ['A habitat for a frog might be ___.','a wet area, stream or pond',['a hot desert','an icy mountain','a sandy road'],'Frogs need a <b>wet</b> habitat.'],
+ ['Snails like to hide in ___ places.','cool, damp',['hot, dry','sunny, sandy','icy, cold'],'Snails like <b>cool, damp</b> places. They eat leaves and soft wood.'],
+ ['Why must a snail tank have a lid?','So the snails do not escape',['To keep the snails warm','So the snails can fly','To feed the snails'],'Without a lid the snails may <b>escape and die</b>.'],
+ ['An insect hotel is made from ___.','sticks and plant stems',['glass and metal','plastic bags','ice'],'Insects hide in <b>sticks and stems</b> and lay eggs there.']]);
+G.need=()=>{if(Math.random()<.5)return MULTI('Which <b>four</b> things does a tree need in its habitat?',['soil','water','the Sun (light)','air'],['the Moon','a rainbow','a plant pot','a gardener'],4,2,'Plants need <b>light, water, soil and air</b>.')();
+ return MULTI('Circle the things a plant needs to grow. Tap <b>all</b> of them.',['soil','Sun','water'],['rock','trowel','gardener'],3,3,'A plant needs <b>soil, Sun (light) and water</b> (and air). A trowel and a gardener are not needed!')()};
+G.hm=MATCH('Match each animal to where it might live.',[['goat','field'],['duck','river'],['crab','seashore'],['bird','tree'],['camel','desert'],['polar bear','Arctic (very cold)'],['monkey','rainforest'],['octopus','sea'],['lizard','rocky place']]);
+G.hs=SORT('Which habitat does each animal live in?',['Aquatic (water)','Polar (very cold)','Rainforest'],[['shark','octopus','fish','whale','dolphin'],['penguin','polar bear','seal','arctic fox'],['monkey','snake','parrot','tree frog','jaguar']],6);
+G.env=()=>{const Q=pick([['The Arctic has ___ animals.','few',['many','few'],'The Arctic is very cold, so <b>few</b> animals live there.'],['The Arctic has ___ plants.','few',['many','few'],'It is too cold for most plants: <b>few</b> plants.'],['A rainforest has ___ plants.','many',['many','few'],'Rainforests are wet and warm: <b>many</b> plants.'],['A rainforest has ___ animals.','many',['many','few'],'Lots of food, water and shelter: <b>many</b> animals.'],['Rainforests are ___.','wet',['wet','dry'],'Rainforests are <b>wet</b>, but deserts are dry.'],['Deserts are ___.','dry',['wet','dry'],'Deserts are <b>dry</b> — very little water.'],['In the desert, it is hot in the day and ___ at night.','cold',['hot','cold'],'Desert: hot day, <b>cold</b> night.'],['The desert habitat has ___ living things.','fewer',['more','fewer'],'The desert has <b>fewer</b> living things than the forest.'],['The forest habitat is ___.','cool',['cool','very hot'],'The forest is <b>cool</b>; the desert is hot and dry.']]);return MCK(Q[0],Q[1],Q[2],{big:true,why:Q[3]})};
+G.htf=TFS([['Plants can move from place to place.',0,'Plants grow in a habitat but <b>cannot move</b>. Animals can move.'],['Animals can move in their habitat.',1,'<b>True</b>.'],['An eagle has a very large habitat.',1,'Eagles fly around forests, lakes and mountains — a <b>large</b> habitat.'],['A plant growing in a wall has a very small habitat.',1,'<b>True</b>.'],['All plants need water.',1,'<b>True</b>. Many plants grow in or by water.'],['There are few living things in rainforests.',0,'Rainforests have <b>many</b> living things.'],['The Arctic has many animals.',0,'The Arctic has <b>few</b> animals.'],['Some places are too hot and dry, or too icy, for plants to grow.',1,'<b>True</b> — like sandy deserts and icy mountains.']]);
+G.plants=MATCH('Match each plant to the habitat it needs.',[['cactus','very hot, very little water'],['pond weed','underwater in a pond, lake or river'],['rice','warm, lots of light and very wet soil'],['pansy on a path','a crack with a little soil']]);
+G.seed=()=>{const S=pick([['hot desert','die','There is almost no water, so the seed will <b>die</b>.'],['very cold mountain','die','It is too cold and icy, so the seed will <b>die</b>.'],['place by a river','grow','It has water, light and soil, so the seed will <b>grow</b>.']]);return MCK(`Marcus plants a seed in a <b>${S[0]}</b>. The seed will…`,S[1],['grow','die'],{big:true,why:S[2]})};
+G.why=ONE([['Why do monkeys live in rainforests and not in deserts?','Rainforests have food, water and trees for shelter.',['Deserts have lots of trees.','Monkeys like hot sand.','Rainforests are dry.'],'Rainforests are wet with lots of <b>food, water and trees for shelter</b>. Deserts are very dry with little food and water.'],
+ ['The seed by the river grows best because it has ___.','water',['sand','ice','rocks'],'It has <b>water</b> (plus light and soil).'],
+ ['How can cactus plants live with very little water?','They store water in their thick stems.',['They drink cola.','They live underwater.','They don’t need any light.'],'A cactus <b>stores water</b> inside its thick stem.'],
+ ['Why do some animals hide from us?','To keep safe',['Because they are sleepy','Because they are cold','To find water'],'Animals hide to <b>keep safe</b>.'],
+ ['When you look for animals, be quiet so you don’t ___ them.','scare',['feed','wash','count'],'Be quiet so you don’t <b>scare</b> the animals.'],
+ ['Why are animals harder to observe than plants?','Animals move and hide.',['Plants are invisible.','Animals are always asleep.','Plants run away.'],'Animals can <b>move and hide</b>; plants stay in one place.']]);
+G.clue=MULTI('Tap <b>all</b> the clues that show an animal has been here.',['tracks (footprints)','droppings (poo)','leaves that have been eaten','birds singing','a nest'],['a rainbow','a cloud','a road sign','a puddle of rain'],3,3,'Clues are <b>tracks, droppings, eaten leaves, birds singing</b> and animal homes.');
+G.shore=MULTI('Which animals might live on or near the <b>seashore</b>?',['fish','crab'],['lion','goat','rabbit','earthworm'],2,4,'<b>Fish and crabs</b> live in or near the sea.');
+G.wbh=()=>({t:'fields',q:'Look at a cool forest and a hot desert. Complete the sentences.',parts:['The desert habitat is hot and ',{k:'ch',o:['dry','wet'],a:'dry'},'. The forest habitat is ',{k:'ch',o:['cool','hot'],a:'cool'},'. There are many living things in the ',{k:'ch',o:['forest','desert'],a:'forest'},'.'],why:'Desert: hot and <b>dry</b>. Forest: <b>cool</b>, with many living things.'});
+
+/* ---------- Tricky (from Haru’s revision booklet) ---------- */
+const TRK=[()=>MCK('Look at the <b>arctic</b>. Does it have many animals or few animals?','few animals',['many animals','few animals'],{why:'The arctic is very cold and dry, so it has <b>few animals</b> and few plants. (In the revision booklet this one was corrected!)'}),
+ ()=>MCK('Does a <b>rainforest</b> have many plants or few plants?','many plants',['many plants','few plants'],{why:'Rainforests are wet: <b>many plants and many animals</b>.'}),
+ ()=>MC('A lion and a dolphin have…','different body coverings',['the same body covering'],{why:'Lion = <b>fur</b>. Dolphin = smooth <b>skin</b>.'}),
+ ()=>MC('Adults have ___ permanent teeth.','32',['20','30','12'],{why:'Children: 20 milk teeth. Adults: <b>32 permanent</b> teeth.'}),
+ ()=>MC('Which teeth are big, flat and used to <b>chew and grind</b> food?','molars',['incisors','canines'],{why:'Molars (and premolars) at the back chew and grind. Canines <b>tear</b>; incisors <b>bite</b>.'}),
+ ()=>MC('Which teeth <b>grip and tear</b> food?','canines',['incisors','molars'],{why:'The pointed <b>canines</b>.'}),
+ ()=>MC('Why should we eat chips less often?','They have lots of salt and fat.',['They are too sweet like fruit.','They make our teeth strong.'],{why:'Chips have too much <b>salt and fat</b>.'}),
+ ()=>MCK('Marcus plants a seed in a <b>hot desert</b>. The seed will…','die',['grow','die'],{big:true,why:'No water → the seed will <b>die</b>.'}),
+ ()=>MC('Which does a plant need to grow?','water',['a trowel','a gardener','a rock'],{why:'Plants need <b>water, light, soil and air</b> — not tools or people.'}),
+ ()=>MC('Which young animal looks <b>very different</b> from its parent?','tadpole',['lamb','puppy','calf'],{why:'A <b>tadpole</b> looks nothing like a frog yet!'}),
+ ()=>TFQ('A tiger cub’s stripes are exactly the same as its parents’.',0,'Similar, but <b>not</b> the same — every tiger has different stripes.'),
+ ()=>TFQ('Plants can move from place to place.',0,'Plants <b>cannot</b> move. Animals can.'),
+ ()=>MC('Which one is <b>not</b> exercise?','reading',['running','swimming','playing football'],{why:'Reading is good for your brain, but it is <b>not</b> exercise.'}),
+ ()=>MC('How much toothpaste should you use?','a small blob, not too much',['the whole tube','none at all'],{why:'Do not use too much toothpaste.'}),
+ ()=>MC('A young elephant is called a…','calf',['cub','kid','chick'],{why:'Elephant → <b>calf</b>. Bear/lion/tiger → cub. Goat → kid.'}),
+ ()=>MC('A young goat is called a…','kid',['calf','lamb','cub'],{why:'Goat → <b>kid</b>.'})];
+
+/* ---------- islands + study cards ---------- */
+const ISL=[
+ {id:'ani',name:'Animal Park',ch:'4.1 Comparing animals',sub:'Body parts · body coverings · mammals & birds · legs',c:'#f27b2b',n:10,gens:['part','covm','cov','mam','mams','ctf','legs','legs2','bg1','sci'],
+  facts:['Animals look <b>similar</b> and <b>different</b>. A giraffe and a zebra both have 4 legs and a tail, but a giraffe has a longer neck.','Body parts: <b>beak, trunk, feathers, wings, claws, horns, tail, scales, tongue</b>.','Body coverings: <b>fur</b> (leopard), <b>feathers</b> (flamingo), <b>scales</b> (crocodile, snake), <b>skin</b> (elephant, dolphin), <b>shell</b> (crab), <b>spines</b> (hedgehog).','Animals with hair or fur are <b>mammals</b>. People are mammals called <b>humans</b>. Birds have <b>feathers</b>.','Legs: insects (ant, beetle, bee) have <b>6</b>, spiders have <b>8</b>, snails and worms have <b>0</b>.','To find answers, use <b>books, videos or the internet</b>. Use a <b>magnifying glass</b> to look at small animals.']},
+ {id:'gro',name:'Growing Up',ch:'4.2 Growing',sub:'Young animals · human stages · pictograms',c:'#139a8c',n:10,gens:['yng','yngm','simdif','stages','grow','monkey','deer','picto','cat','gw'],
+  facts:['All animals make babies, called their <b>young</b>. Fully grown animals are <b>adults</b>. Changing as you grow is <b>growth</b>.','Young names: elephant/cow → <b>calf</b>, bear/lion/tiger → <b>cub</b>, hen/penguin → <b>chick</b>, goat → <b>kid</b>, sheep → <b>lamb</b>, pig → <b>piglet</b>, frog → <b>tadpole</b>.','Some young look <b>similar</b> to parents (lamb, puppy). Some look <b>very different</b> (tadpole, caterpillar).','As they grow, young animals get <b>taller and bigger</b> and look more <b>similar</b> to their parents.','Humans: <b>baby → toddler → child → teenager → adult → old age</b>.','A <b>pictogram</b> uses pictures instead of blocks. Pattern: the older the person, the taller (until adult).']},
+ {id:'inh',name:'Family Likeness',ch:'4.3 Inheriting characteristics',sub:'Inherit · identical twins · fingerprints',c:'#7d55e0',n:8,gens:['inh','itf','fp','fam','chars','im'],
+  facts:['We <b>inherit</b> characteristics from our parents — some from Mum and some from Dad.','So we look <b>similar</b> to our parents, but not <b>identical</b> (exactly the same).','<b>Identical twins</b> look the same because they inherited the same characteristics.','Every person has a different <b>fingerprint</b>. Three types: <b>loop, whorl, arch</b>.','Every tiger has a different pattern of <b>stripes</b>.','Characteristics: freckles, ear lobes (free/fixed), left/right-handed, tongue rolling, straight/curly hair.']},
+ {id:'hea',name:'Healthy Me',ch:'4.4 Keeping healthy',sub:'Food triangle · germs · exercise · illness',c:'#e0457a',n:10,gens:['tri','hu','foodq','care','germ','ex','hq','ill','lunch','hq'],
+  facts:['Keep healthy: eat a <b>balanced diet</b>, keep personal <b>hygiene</b>, have enough <b>sleep</b>, do <b>exercise</b>.','Food triangle: <b>eat lots</b> of fruit, vegetables, rice, bread; <b>eat some</b> meat, fish, eggs, milk; <b>eat a little</b> sweets, cake, crisps, cola.','<b>Germs</b> are tiny living things that can make us ill. Wash hands after the toilet and before eating. Cover your mouth when you cough or sneeze.','<b>Exercise</b> = running, swimming, football. Your <b>heart is a muscle</b>. Exercise makes us sweat, breathe faster and our heart beat faster.','Illness words: stomachache, toothache, headache, sore throat, fever, runny nose, cough, cold.']},
+ {id:'tee',name:'Tooth Town',ch:'4.5 Teeth',sub:'Incisors · canines · molars · looking after teeth',c:'#2f7fe0',n:10,gens:['arch','tshape','tjob','tf','tf','tf','tcare','tfill'],
+  facts:['<b>Incisors</b> (front): straight and sharp — for <b>biting</b> and cutting.','<b>Canines</b>: pointed — for <b>gripping and tearing</b>.','<b>Premolars</b> and <b>molars</b> (back): wide and bumpy — for <b>chewing and grinding</b>.','Children have <b>20</b> baby (milk) teeth. Adults have <b>32</b> permanent teeth. Teeth have <b>roots</b> in our <b>gums</b>.','Look after teeth: brush <b>twice a day for 2 minutes</b> with <b>fluoride</b> toothpaste, eat a little sugar, eat <b>calcium</b> (milk, cheese), see the <b>dentist</b> twice a year.','Too much sugar causes tooth <b>decay</b>.']},
+ {id:'hab',name:'Habitat Explorer',ch:'Unit 1.1–1.3 Habitats',sub:'Habitats · plants & animals in different places',c:'#3a9d3a',n:10,gens:['hab','need','hm','hs','env','htf','plants','seed','why','clue','shore','wbh'],
+  facts:['A <b>habitat</b> is the natural home of an animal or plant. It gives it everything it needs.','Plants need <b>light, water, soil and air</b>. Animals need <b>food, water, air and a home</b>.','Plants <b>cannot move</b>; animals can move in their habitat. An eagle has a large habitat; a plant in a wall has a small one.','<b>Desert</b>: hot in the day, cold at night, dry, few living things. <b>Rainforest</b>: wet, many plants and animals. <b>Arctic</b>: very cold, few plants, <b>few animals</b>.','Cactus — very hot, little water. Pond weed — underwater. Rice — warm, wet soil.','Animal clues: <b>tracks, droppings, eaten leaves, birds singing</b>, homes. Animals hide to keep safe.']},
+ {id:'trk',name:'Tricky Cave',ch:'Watch out!',sub:'Traps from Haru’s revision booklet',c:'#d62f55',n:12,gens:TRK,facts:['The <b>arctic</b> has <b>few</b> animals and few plants.','A lion has <b>fur</b>; a dolphin has <b>skin</b>.','Adults have <b>32</b> permanent teeth; children have <b>20</b> milk teeth.','Chips: too much <b>salt and fat</b>. Sweets and cola: too much <b>sugar</b>.','A seed in a hot desert will <b>die</b>.','Tadpoles and caterpillars look <b>very different</b> from their parents.']},
+ {id:'mock',name:'Final Test',ch:'Mock test',sub:'20 mixed questions from all units',c:'#e09a00',n:20,facts:['Tomorrow’s test covers Unit 4 (4.1–4.5) and Unit 1 (1.1–1.3).','Read every question carefully. Tap 🔊 if you want to hear it.','Take your time — there is no timer!']}];
+
+let S={coins:0,stars:{}};try{Object.assign(S,JSON.parse(localStorage.getItem('haruGS2026')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('haruGS2026',JSON.stringify(S))}catch(e){}};
+const coinsUI=()=>{$('#coins').textContent=S.coins};
+const show=id=>{['home','learn','play','end'].forEach(s=>$('#'+s).hidden=s!==id);window.scrollTo(0,0)};
+const starTxt=n=>'★'.repeat(n)+`<i>${'★'.repeat(3-n)}</i>`;
+function home(){$('#isls').innerHTML=ISL.map(i=>`<button class="isl" style="--c:${i.c}" data-id="${i.id}"><small>${i.ch}</small><h3>${i.name}</h3><span>${i.sub}</span><div class="st">${starTxt(S.stars[i.id]||0)}</div></button>`).join('');
+ document.querySelectorAll('.isl').forEach(b=>b.onclick=()=>learn(b.dataset.id));coinsUI();show('home')}
+const gfn=g=>typeof g==='function'?g:()=>G[g]();
+function fill(gens,n){const out=[],seen=new Set();let bag=[],guard=0;while(out.length<n&&guard++<400){if(!bag.length)bag=shuf(gens);let q;try{q=gfn(bag.pop())()}catch(e){console.error(e);continue}const key=q.q+(q.vis||'').slice(0,300)+(q.opts||[]).join('');if(seen.has(key))continue;seen.add(key);out.push(q)}return out}
+function build(id){if(id==='mock'){const g=k=>ISL.find(i=>i.id===k).gens;return shuf([...fill(g('ani'),3),...fill(g('gro'),3),...fill(g('inh'),3),...fill(g('hea'),3),...fill(g('tee'),3),...fill(g('hab'),3),...fill(g('trk'),2)])}const I=ISL.find(i=>i.id===id);return fill(I.gens,I.n)}
+let RD=null,Q=null,ST={};
+function start(id,list){RD={id,qs:list||build(id),i:0,score:0,wrong:[],retry:!!list};$('#islname').textContent=ISL.find(i=>i.id===id).name+(list?' · mistakes':'');show('play');render()}
+
+/* ---------- rendering question types ---------- */
+function render(){Q=RD.qs[RD.i];ST={done:false};$('#qn').textContent=`${RD.i+1} / ${RD.qs.length}`;$('#progi').style.width=(RD.i/RD.qs.length*100)+'%';
+ $('#prompt').innerHTML=Q.q;const V=$('#vis');V.innerHTML=Q.vis||'';V.hidden=!Q.vis;$('#fb').hidden=true;const A=$('#ans');A.innerHTML='';T[Q.t](A)}
+const T={
+ mc(A){A.innerHTML=`<div class="opts${Q.big?' big':''}${Q.row?' row':''}">${Q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>`;
+  A.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(ST.done)return;const ok=Q.opts[+b.dataset.i]===Q.a;b.classList.add(ok?'good':'badc');if(!ok)A.querySelectorAll('.opt').forEach(x=>{if(Q.opts[+x.dataset.i]===Q.a)x.classList.add('good')});done(ok)})},
+ num(A){ST.v='';A.innerHTML=`<div class="numwrap"><div class="disp" id="disp">&nbsp;</div><div class="pad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].map(k=>`<button class="key${k==='OK'?' okk':''}" data-k="${k}">${k}</button>`).join('')}</div></div>`;
+  A.querySelectorAll('.key').forEach(b=>b.onclick=()=>key(b.dataset.k))},
+ text(A){A.innerHTML='<div class="txtw"><input id="tin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the words here"><button class="go" id="tgo">Check</button></div>';
+  const go=()=>{if(ST.done)return;const v=norm($('#tin').value);if(!v)return;const ok=Q.acc.some(x=>norm(x)===v);$('#tin').classList.add(ok?'good':'badc');$('#tin').disabled=true;done(ok)};
+  $('#tgo').onclick=go;$('#tin').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();go()}}},
+ multi(A){ST.s=new Set();A.innerHTML=`<p class="hint">Tap every right answer, then press Check.</p><div class="opts">${Q.items.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div><button class="go" id="mgo">Check</button>`;
+  A.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(ST.done)return;const i=+b.dataset.i;ST.s.has(i)?ST.s.delete(i):ST.s.add(i);b.classList.toggle('sel')});
+  $('#mgo').onclick=()=>{if(ST.done)return;const ok=Q.items.every((_,i)=>ST.s.has(i)===Q.good.includes(i));A.querySelectorAll('.opt').forEach(b=>{const i=+b.dataset.i;b.classList.remove('sel');if(Q.good.includes(i))b.classList.add(ST.s.has(i)?'good':'miss');else if(ST.s.has(i))b.classList.add('badc')});$('#mgo').remove();done(ok)}},
+ order(A){ST.seq=[];const draw=()=>{A.innerHTML=`<p class="hint">Tap them in order: ${Q.dir==='asc'?'smallest → greatest':'greatest → smallest'}</p><div class="slots">${Q.items.map((_,k)=>`<div class="slot">${ST.seq[k]!=null?Q.items[ST.seq[k]].label:''}</div>`).join('')}</div><div class="opts">${Q.items.map((it,i)=>`<button class="opt" data-i="${i}" ${ST.seq.includes(i)?'disabled':''}>${it.label}</button>`).join('')}</div><button class="ghost" id="ore" style="margin-top:10px">Start again</button>`;
+   A.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(ST.done)return;ST.seq.push(+b.dataset.i);if(ST.seq.length===Q.items.length)check();else draw()});$('#ore').onclick=()=>{if(!ST.done){ST.seq=[];draw()}}};
+  const check=()=>{draw();const v=ST.seq.map(i=>Q.items[i].v);const ok=v.every((x,i)=>!i||(Q.dir==='asc'?x>v[i-1]:x<v[i-1]));A.querySelectorAll('.slot').forEach(s=>s.classList.add(ok?'good':'badc'));$('#ore').remove();done(ok)};draw()},
+ line(A){ST.v=null;A.innerHTML=`<div class="vis">${nline(null,Q.labels)}</div><p class="hint">Tap the line where the number goes, then press Check.</p><button class="go" id="lgo">Check</button>`;
+  const sv=A.querySelector('svg');sv.style.cursor='pointer';sv.style.touchAction='manipulation';
+  sv.addEventListener('pointerdown',e=>{if(ST.done)return;const r=sv.getBoundingClientRect();ST.v=Math.max(0,Math.min(100,Math.round(((e.clientX-r.left)*640/r.width-40)/5.6)));sv.querySelector('#mk')?.remove();sv.insertAdjacentHTML('beforeend',`<g id="mk">${arr(ST.v,'#3b82f6')}</g>`)});
+  $('#lgo').onclick=()=>{if(ST.done)return;if(ST.v==null){$('#lgo').textContent='Tap the line first!';return}const ok=Math.abs(ST.v-Q.target)<=Q.tol;sv.querySelector('#mk')?.remove();sv.insertAdjacentHTML('beforeend',arr(ST.v,ok?'#16a35a':'#e2445c','you: '+ST.v)+(ok?'':arr(Q.target,'#16a35a',String(Q.target))));$('#lgo').remove();done(ok)}},
+ fields(A){ST.f=Q.parts.map(p=>typeof p==='string'?null:'');A.innerHTML=`<div class="sent">${Q.parts.map((p,i)=>typeof p==='string'?p:p.k==='num'?`<input class="fin" inputmode="numeric" data-i="${i}">`:`<span class="segs" data-i="${i}">${p.o.map(o=>`<button class="seg" data-v="${o}">${o}</button>`).join('')}</span>`).join('')}</div><button class="go" id="fgo">Check</button>`;
+  A.querySelectorAll('.fin').forEach(n=>n.oninput=()=>{ST.f[+n.dataset.i]=n.value.trim()});
+  A.querySelectorAll('.segs').forEach(sg=>sg.querySelectorAll('.seg').forEach(b=>b.onclick=()=>{if(ST.done)return;sg.querySelectorAll('.seg').forEach(x=>x.classList.remove('on'));b.classList.add('on');ST.f[+sg.dataset.i]=b.dataset.v}));
+  $('#fgo').onclick=()=>{if(ST.done)return;if(ST.f.some(v=>v===''))return void($('#fgo').textContent='Fill in every part!');let ok=true;Q.parts.forEach((p,i)=>{if(typeof p==='string')return;const g=String(ST.f[i]).toLowerCase()===String(p.a);ok=ok&&g;const el=A.querySelector(`[data-i="${i}"]`);el.classList.add(g?'good':'badc');if(p.k==='num'){el.style.borderColor=g?'#16a35a':'#e2445c';el.disabled=true}else el.style.outline=`3px solid ${g?'#16a35a':'#e2445c'}`});$('#fgo').remove();done(ok)}},
+ match(A){ST.m=0;ST.sl=null;ST.n=0;const Rr=shuf(Q.pairs.map((_,i)=>i));
+  A.innerHTML=`<p class="hint">Tap one on the left, then its partner on the right.</p><div class="mcols"><div>${Q.pairs.map((p,i)=>`<button class="opt ml" data-i="${i}">${p[0]}</button>`).join('')}</div><div>${Rr.map(i=>`<button class="opt mr" data-i="${i}">${Q.pairs[i][1]}</button>`).join('')}</div></div>`;
+  A.querySelectorAll('.ml').forEach(b=>b.onclick=()=>{if(ST.done||b.classList.contains('good'))return;A.querySelectorAll('.ml').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');ST.sl=+b.dataset.i});
+  A.querySelectorAll('.mr').forEach(b=>b.onclick=()=>{if(ST.done||ST.sl==null||b.classList.contains('good'))return;const i=+b.dataset.i,l=A.querySelector(`.ml[data-i="${ST.sl}"]`);if(i===ST.sl){l.classList.remove('sel');l.classList.add('good');b.classList.add('good');ST.sl=null;if(++ST.n===Q.pairs.length)done(ST.m===0,ST.m?`You made ${ST.m} wrong match${ST.m>1?'es':''} on the way.`:'')}else{ST.m++;b.classList.add('badc');setTimeout(()=>b.classList.remove('badc'),600)}})},
+ shade(A){ST.on=new Set();const parts=FD[Q.d]();const draw=()=>svg('0 0 120 120',parts.map((p,i)=>p+` data-p="${i}" fill="${ST.on.has(i)?'#ff9f43':'#fff'}" ${STK} style="cursor:pointer"/>`).join(''),240);
+  A.innerHTML=`<div class="vis" id="shv"></div><p class="hint">Tap a part to colour it. Tap it again to rub it out.</p><button class="go" id="sgo">Check</button>`;
+  const paint=()=>{$('#shv').innerHTML=draw();$('#shv').querySelectorAll('[data-p]').forEach(el=>el.addEventListener('click',()=>{if(ST.done)return;const i=+el.dataset.p;ST.on.has(i)?ST.on.delete(i):ST.on.add(i);paint()}))};paint();
+  $('#sgo').onclick=()=>{if(ST.done)return;$('#sgo').remove();done(ST.on.size===Q.k,`You coloured ${ST.on.size} part${ST.on.size===1?'':'s'}.`)}},
+ rtap(A){ST.v=0;A.innerHTML=`<div class="vis" id="rtv"></div><p class="hint">Tap the ruler to make your line longer or shorter, then press Check.</p><button class="go" id="rgo">Check</button>`;
+  const draw=()=>{$('#rtv').innerHTML=ruler([{a:0,b:ST.v,col:'#3b82f6'}]);const sv=$('#rtv svg');sv.style.cursor='pointer';sv.style.touchAction='manipulation';sv.addEventListener('pointerdown',e=>{if(ST.done)return;const r=sv.getBoundingClientRect();ST.v=Math.max(1,Math.min(15,Math.round(((e.clientX-r.left)*646/r.width-40)/38)));draw()})};draw();
+  $('#rgo').onclick=()=>{if(ST.done||!ST.v)return;$('#rgo').remove();done(ST.v===Q.len,`Your line is ${ST.v} cm.`)}},
+ tbuild(A){ST.c=0;A.innerHTML=`<div class="vis" id="tbv"></div><div class="btns" style="justify-content:flex-start;margin-top:4px"><button class="go" id="tb1" style="background:#3b82f6;box-shadow:0 4px 0 #1f5fc4">+1 mark</button><button class="go" id="tb0" style="background:#8a98a8;box-shadow:0 4px 0 #5d6b7a">Undo</button><button class="go" id="tbg">Check</button></div>`;
+  const draw=()=>{$('#tbv').innerHTML=ST.c?tally(ST.c,2):'<span class="hint">No marks yet</span>'};draw();
+  $('#tb1').onclick=()=>{if(!ST.done&&ST.c<30){ST.c++;draw()}};$('#tb0').onclick=()=>{if(!ST.done&&ST.c){ST.c--;draw()}};
+  $('#tbg').onclick=()=>{if(ST.done||!ST.c)return;done(ST.c===Q.n,`You made ${ST.c}.`)}},
+ carroll(A){ST.pl=Q.items.map(()=>null);ST.sel=null;const nc=Q.cols.length,hasR=Q.rows[0]!=='';
+  const chip=i=>`<button class="chip${ST.sel===i?' sel':''}" data-c="${i}">${Q.items[i].label}</button>`;
+  const draw=()=>{let g=`<div class="cgrid" style="grid-template-columns:${hasR?'minmax(70px,.6fr) ':''}repeat(${nc},minmax(0,1fr))">${hasR?'<div></div>':''}${Q.cols.map(c=>`<div class="h">${c}</div>`).join('')}`;
+   Q.rows.forEach((r,ri)=>{if(hasR)g+=`<div class="h">${r}</div>`;Q.cols.forEach((_,ci)=>{g+=`<div class="cell${ST.sel!=null?' tgt':''}" data-r="${ri}" data-cc="${ci}">${Q.items.map((_,i)=>i).filter(i=>ST.pl[i]&&ST.pl[i][0]===ri&&ST.pl[i][1]===ci).map(chip).join('')}</div>`})});g+='</div>';
+   A.innerHTML=`<div class="pool">${Q.items.map((_,i)=>i).filter(i=>!ST.pl[i]).map(chip).join('')||'<span class="hint">All sorted! Press Check.</span>'}</div>${g}<button class="go" id="cgo">Check</button>`;
+   A.querySelectorAll('.chip').forEach(b=>b.onclick=e=>{e.stopPropagation();if(ST.done)return;const i=+b.dataset.c;ST.sel=ST.sel===i?null:i;draw()});
+   A.querySelectorAll('.cell').forEach(c=>c.onclick=()=>{if(ST.done||ST.sel==null)return;ST.pl[ST.sel]=[+c.dataset.r,+c.dataset.cc];ST.sel=null;draw()});
+   $('#cgo').onclick=()=>{if(ST.done)return;if(ST.pl.some(p=>!p)){$('#cgo').textContent='Sort every card first!';return}ST.done=true;let ok=true;
+    A.querySelectorAll('.chip').forEach(b=>{const i=+b.dataset.c,it=Q.items[i],g=ST.pl[i][0]===it.r&&ST.pl[i][1]===it.c;ok=ok&&g;b.classList.add(g?'good':'badc')});$('#cgo').remove();ST.done=false;done(ok,ok?'':'Red cards are in the wrong box.')}};draw()}
+};
+const norm=s=>s.toLowerCase().replace(/\band\b/g,'').replace(/[^a-z0-9]/g,'');
+function key(k){if(!Q||Q.t!=='num'||ST.done)return;if(k==='⌫')ST.v=ST.v.slice(0,-1);else if(k==='OK'){if(!ST.v)return;const ok=+ST.v===+Q.a;$('#disp').classList.add(ok?'good':'badc');done(ok);return}else if(ST.v.length<3)ST.v+=k;$('#disp').innerHTML=ST.v||'&nbsp;'}
+document.addEventListener('keydown',e=>{if($('#play').hidden||!Q)return;if(ST.done){if(e.key==='Enter'){e.preventDefault();nextQ()}return}if(Q.t==='num'){if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('⌫');else if(e.key==='Enter'){e.preventDefault();key('OK')}}});
+
+/* ---------- feedback, sound, speech ---------- */
+let AC=null;function beep(ok){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;(ok?[660,880,1175]:[300,220]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ok?'triangle':'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*.09);g.gain.exponentialRampToValueAtTime(.2,t+i*.09+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.09+.25);o.connect(g).connect(AC.destination);o.start(t+i*.09);o.stop(t+i*.09+.3)})}catch(e){}}
+function burst(){const b=document.createElement('div');b.className='burst';b.innerHTML=Array.from({length:16},(_,i)=>`<i style="background:${['#ff8a3d','#ffd23f','#16a394','#3b82f6','#e2445c'][i%5]};--x:${R(-180,180)}px;--y:${R(-200,60)}px"></i>`).join('');document.body.appendChild(b);setTimeout(()=>b.remove(),1000)}
+const PRAISE=['Brilliant!','Correct!','Super!','Well done, Haru!','Yes! Great thinking!','Fantastic!'];
+function done(ok,extra=''){ST.done=true;if(ok){RD.score++;S.coins++;save();coinsUI();burst()}else RD.wrong.push(Q);beep(ok);
+ const fb=$('#fb');fb.hidden=false;fb.className='fb '+(ok?'ok':'no');
+ $('#fbt').innerHTML=ok?pick(PRAISE):'Not quite.'+(Q.showA===false||['multi','order','line','fields','carroll','match','shade','rtap','tbuild'].includes(Q.t)?'':` The answer is <b>${Q.a}</b>.`)+(extra?' '+extra:'');
+ $('#fbw').innerHTML=Q.why||'';$('#nextb').textContent=RD.i+1<RD.qs.length?'Next →':'See my score';setTimeout(()=>fb.scrollIntoView({behavior:'smooth',block:'nearest'}),50)}
+function nextQ(){if(!ST.done)return;RD.i++;if(RD.i<RD.qs.length){render();window.scrollTo({top:0})}else end()}
+function end(){$('#progi').style.width='100%';const n=RD.qs.length,p=RD.score/n,st=p>=.9?3:p>=.7?2:p>=.4?1:0;if(!RD.retry){S.stars[RD.id]=Math.max(S.stars[RD.id]||0,st);save()}
+ $('#endt').textContent=st===3?'Amazing, Haru!':st===2?'Great job!':st===1?'Good try!':'Keep practising!';$('#ends').innerHTML=starTxt(st);$('#endsc').textContent=`${RD.score} out of ${n} correct`;
+ $('#retryw').hidden=!RD.wrong.length;
+ const tmp=document.createElement('div');$('#mist').innerHTML=RD.wrong.length?`<h3>Let’s look at the tricky ones</h3>${RD.wrong.map(q=>{tmp.innerHTML=q.q.replaceAll(BX,' ___ ');return `<div class="mi">${tmp.textContent}<br>${q.showA===false||['multi','order','line','fields','carroll','match','shade','rtap','tbuild'].includes(q.t)?'':`Answer: <b>${q.a}</b><br>`}<span>${q.why||''}</span></div>`}).join('')}`:'<h3 style="text-align:center">No mistakes — perfect!</h3>';show('end')}
+function speak(){try{const tmp=document.createElement('div');tmp.innerHTML=Q.q.replaceAll(BX,' blank ').replace(/<div class="cmp">/,' ');let t=tmp.textContent.replace(/>/g,' greater than ').replace(/</g,' less than ').replace(/½/g,'one half').replace(/−/g,' minus ');
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.82;const v=speechSynthesis.getVoices().find(v=>v.lang==='en-GB')||speechSynthesis.getVoices().find(v=>/^en/.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function learn(id){const I=ISL.find(i=>i.id===id);$('#lt').textContent=I.name;$('#lch').textContent=I.ch;$('#lcards').innerHTML=I.facts.map((f,i)=>`<div class="fc" style="--c:${I.c}"><span class="fn">${i+1}</span><p>${f}</p><button class="say sm" data-i="${i}" aria-label="Read aloud">🔊</button></div>`).join('');
+ document.querySelectorAll('#lcards .say').forEach(b=>b.onclick=()=>{const t=document.createElement('div');t.innerHTML=I.facts[+b.dataset.i];sayText(t.textContent)});$('#lgo2').onclick=()=>start(id);$('#lgo2').style.background=I.c;show('learn')}
+function sayText(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/→/g,', ').replace(/\//g,' or '));u.lang='en-GB';u.rate=.82;const v=speechSynthesis.getVoices().find(v=>v.lang==='en-GB')||speechSynthesis.getVoices().find(v=>/^en/.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+$('#lback').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}home()};
+$('#sayb').onclick=speak;$('#nextb').onclick=nextQ;$('#homeb').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}home()};
+$('#tomap').onclick=home;$('#again').onclick=()=>start(RD.id);$('#retryw').onclick=()=>start(RD.id,shuf(RD.wrong));
+window.__G=G;window.__build=build;window.__start=start;
+home();
+}
+</script>
+</body></html>

@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Haru's Maths Quest</title>
+<meta name="claude:search" content="A Primary 2 maths revision game with six islands to explore: numbers to 100, 2D and 3D shapes, symmetry and fractions, measuring length, tally charts and Carroll diagrams, tricky traps and a mock test. Children tap answers, use a number keypad, place arrows on a number line and sort cards into Carroll diagrams, earning coins and stars. Bright island-map quiz game for exam practice.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cheerful treasure-hunt game for a 6-year-old, big and calm. IDEA: an island map of the 4 exam chapters.
+   PICTURE: island cards on a sea; each question card is a white "worksheet paper". COLOUR: sea blue ground, one colour per island, orange accent.
+   TYPE: Baloo 2 titles, Nunito body, big. LAYOUT: map -> question card -> score page. */
+:root{color-scheme:light dark;--bg:light-dark(#dff3ff,#0e2236);--card:light-dark(#ffffff,#15314c);--ink:light-dark(#1d2a3a,#eef5ff);--mut:light-dark(#5b6b7f,#a9bfd6);--line:light-dark(#cfe0ef,#2d4c6b);--ok:#16a35a;--bad:#e2445c;--acc:#ff8a3d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 18px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:4px solid #ffb703;outline-offset:2px}
+.app{max-width:980px;margin:0 auto;padding:16px max(3vw,12px) 48px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><div class="app">
+
+<style>
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.top h1{font-size:clamp(28px,5vw,42px);color:light-dark(#0b4f7c,#9fd8ff);flex:1}
+.pill{background:var(--card);border:3px solid var(--line);border-radius:999px;padding:6px 16px;font-weight:900;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.coin{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3a8,#f5b301 60%,#c98a00);display:inline-block;box-shadow:inset 0 -2px 0 #b07700}
+</style>
+<header class="top"><h1>Haru’s Maths Quest</h1><span class="pill"><span class="coin"></span><span id="coins">0</span></span></header>
+
+<style>
+.hero{background:linear-gradient(160deg,#1e88e5,#26c6da);color:#fff;border-radius:26px;padding:20px 22px;display:flex;gap:18px;align-items:center;margin-bottom:18px;position:relative;overflow:hidden}
+.hero p{margin:4px 0 0;font-size:17px;opacity:.95}.hero h2{font-size:clamp(24px,4vw,32px)}
+.hero svg{flex:none;width:120px;height:auto}
+.islands{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px}
+.isl{border:0;border-radius:24px;padding:18px 18px 16px;text-align:left;color:#fff;background:var(--c);box-shadow:0 6px 0 rgba(0,0,0,.18);display:flex;flex-direction:column;gap:6px;min-height:168px;transition:transform .15s}
+.isl:hover{transform:translateY(-3px)}.isl:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.isl small{font-weight:800;opacity:.9;font-size:15px}.isl h3{font-size:28px}.isl span{font-size:16px;opacity:.95}
+.isl .st{margin-top:auto;font-size:26px;letter-spacing:2px;color:#ffe066;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.isl .st i{font-style:normal;color:rgba(255,255,255,.35)}
+.note{color:var(--mut);font-size:15px;margin-top:14px}
+@media(max-width:600px){.hero svg{display:none}}
+</style>
+<section id="home">
+ <div class="hero">
+  <svg viewBox="0 0 120 100" aria-hidden="true"><ellipse cx="60" cy="86" rx="56" ry="12" fill="#ffe08a"/><path d="M58 84 C 56 60, 60 40, 66 22" stroke="#8d5a2b" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M66 22 q-26 -6 -40 10 q20 -6 40 -10 q-6 -22 -30 -20 q20 4 30 20 q16 -18 38 -8 q-22 0 -38 8 q22 0 32 18 q-16 -14 -32 -18z" fill="#2e9d55"/><rect x="74" y="66" width="30" height="20" rx="4" fill="#b5651d"/><rect x="74" y="62" width="30" height="9" rx="4" fill="#d9822b"/><rect x="86" y="66" width="6" height="8" fill="#ffd23f"/></svg>
+  <div><h2>Maths test tomorrow — Wednesday 9 December!</h2><p>Visit every island, collect coins and win 3 stars. Tap 🔊 to hear a question.</p></div>
+ </div>
+ <div class="islands" id="isls"></div>
+ <p class="note">Covers Chapters 1–4 of the textbook, workbook and Revision Booklets 1–3. Questions change every time you play.</p>
+</section>
+
+<style>
+#play[hidden],#end[hidden],#home[hidden]{display:none}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.ghost{background:var(--card);border:3px solid var(--line);border-radius:14px;padding:8px 14px;font-weight:800;min-height:44px}
+.prog{flex:1;min-width:140px;height:16px;background:var(--card);border-radius:99px;border:2px solid var(--line);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .3s}
+.qcard{background:var(--card);border-radius:26px;padding:clamp(16px,3vw,26px);box-shadow:0 6px 0 var(--line)}
+.qhead{display:flex;gap:12px;align-items:flex-start}
+.prompt{font-size:clamp(20px,3.2vw,25px);font-weight:800;flex:1;line-height:1.4}
+.say{flex:none;width:50px;height:50px;border-radius:50%;border:0;background:#ffe9d6;font-size:24px}
+.bx{display:inline-block;width:1.6em;height:1.25em;border:3px dashed var(--acc);border-radius:8px;vertical-align:-.25em;margin:0 .15em}
+.seq{font-size:1.2em;margin:.4em 0;letter-spacing:.5px}
+.cmp{display:flex;gap:14px;align-items:center;justify-content:center;font-size:1.4em;margin-top:10px}
+.cmp span{background:#fff4e6;color:#1d2a3a;border-radius:12px;padding:4px 14px}
+.cards{display:flex;gap:10px;margin:10px 0}.cards span{width:58px;height:72px;border:3px solid #2b3245;border-radius:10px;display:grid;place-items:center;font-size:34px;background:#fff;color:#1d2a3a}
+.vis{background:#fff;color:#1d2a3a;border-radius:18px;padding:12px;margin-top:14px;display:flex;justify-content:center;flex-wrap:wrap;gap:10px;border:2px solid #e3edf6}
+.vis svg{max-width:100%;height:auto}
+.vis[hidden]{display:none}
+.tt{border-collapse:collapse;font-size:18px}.tt th,.tt td{border:2px solid #2b3245;padding:6px 12px;text-align:left;vertical-align:middle}.tt th{background:#eef5ff}
+.car td{min-width:120px}
+</style>
+<section id="play" hidden>
+ <div class="bar"><button class="ghost" id="homeb">⟵ Map</button><b id="islname"></b><div class="prog"><i id="progi"></i></div><span id="qn"></span></div>
+ <div class="qcard">
+  <div class="qhead"><div class="prompt" id="prompt"></div><button class="say" id="sayb" aria-label="Read the question aloud">🔊</button></div>
+  <div class="vis" id="vis"></div>
+  <div id="ans"></div>
+  <div id="fb" class="fb" hidden><div id="fbt" class="fbt"></div><div id="fbw" class="fbw"></div><button class="go" id="nextb">Next →</button></div>
+ </div>
+</section>
+
+<style>
+#ans{margin-top:16px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+.opts.big{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}
+.opt{background:#fff;color:#1d2a3a;border:3px solid #cfe0ef;border-radius:18px;min-height:64px;padding:10px;font-size:21px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:transform .1s}
+.opts.big .opt{font-size:32px}
+.opts.row{grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}.opts.row .opt{padding:4px;min-height:70px}.opts.row svg{width:100%;height:auto}
+.opt:active{transform:scale(.97)}.opt small{font-size:14px;color:#5b6b7f}
+.opt.sel{border-color:#3b82f6;background:#e6f0ff;box-shadow:0 0 0 3px #3b82f6 inset}
+.opt.good{border-color:var(--ok);background:#dcf7e7;box-shadow:0 0 0 3px var(--ok) inset}
+.opt.badc{border-color:var(--bad);background:#ffe3e8}
+.opt.miss{border-color:var(--ok);border-style:dashed}
+.opt:disabled{opacity:.35}
+.let{font:900 54px Arial,Helvetica,sans-serif}
+.ele{display:flex;flex-direction:column;align-items:center}
+.go{background:var(--acc);color:#fff;border:0;border-radius:16px;padding:12px 26px;font-size:22px;font-weight:900;min-height:56px;box-shadow:0 4px 0 #c75f1c;margin-top:14px}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #c75f1c}
+.numwrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center}
+.disp{min-width:150px;height:76px;border:4px solid #cfe0ef;border-radius:18px;background:#fff;color:#1d2a3a;font:900 44px/68px Nunito,sans-serif;text-align:center}
+.disp.good{border-color:var(--ok);background:#dcf7e7}.disp.badc{border-color:var(--bad);background:#ffe3e8}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:8px}
+.key{height:62px;border-radius:14px;border:3px solid #cfe0ef;background:#fff;color:#1d2a3a;font-size:28px;font-weight:900}
+.key.okk{background:var(--ok);color:#fff;border-color:var(--ok);font-size:22px}
+.txtw{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.txtw input,.fin{font:800 24px Nunito,sans-serif;padding:10px 14px;border-radius:14px;border:3px solid #cfe0ef;background:#fff;color:#1d2a3a}
+.txtw input{flex:1;min-width:220px}.txtw .go{margin-top:0}
+.good{border-color:var(--ok)!important}.badc{border-color:var(--bad)!important}
+.fin{width:88px;text-align:center;font-size:22px;padding:6px}
+.sent{font-size:22px;font-weight:800;line-height:2.4}
+.segs{display:inline-flex;gap:4px;vertical-align:middle;flex-wrap:wrap}
+.seg{border:3px solid #cfe0ef;background:#fff;color:#1d2a3a;border-radius:12px;padding:2px 12px;font-weight:800;min-height:44px}
+.seg.on{background:#3b82f6;color:#fff;border-color:#3b82f6}
+.hint{color:var(--mut);margin:6px 0;font-size:16px}
+.slots{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.slot{min-width:84px;height:60px;border:3px dashed #9fb6cc;border-radius:14px;display:grid;place-items:center;font-size:22px;font-weight:900;background:light-dark(#f7fbff,#1b3a58);padding:0 8px}
+.slot.good{border-style:solid;background:#dcf7e7;color:#1d2a3a}.slot.badc{border-style:solid;background:#ffe3e8;color:#1d2a3a}
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;padding:8px;border-radius:14px;background:light-dark(#f2f7fc,#1b3a58);margin-bottom:10px}
+.chip{border:3px solid #9fb6cc;background:#fff;color:#1d2a3a;border-radius:12px;padding:6px 14px;font-weight:900;font-size:20px;min-height:46px}
+.chip.sel{border-color:#3b82f6;box-shadow:0 0 0 3px #3b82f6}
+.chip.good{border-color:var(--ok);background:#dcf7e7}.chip.badc{border-color:var(--bad);background:#ffe3e8}
+.cgrid{display:grid;gap:6px}
+.cgrid .h{font-weight:900;background:#eef5ff;color:#1d2a3a;border-radius:10px;padding:8px;display:grid;place-items:center;text-align:center;font-size:16px}
+.cell{min-height:96px;border:3px dashed #9fb6cc;border-radius:12px;background:#fff;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;padding:6px}
+.cell.tgt{border-color:#3b82f6;background:#f0f6ff}
+.fb{margin-top:18px;border-radius:18px;padding:14px 18px}
+.fb.ok{background:light-dark(#dcf7e7,#14432c)}.fb.no{background:light-dark(#ffe9ec,#4a1d26)}
+.fbt{font-size:24px;font-weight:900}.fbw{font-size:18px;margin-top:4px}
+.fb .go{margin-top:12px}
+.burst{position:fixed;left:50%;top:40%;pointer-events:none;z-index:9}
+.burst i{position:absolute;width:12px;height:12px;border-radius:3px;animation:fly .9s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(400deg);opacity:0}}
+</style>
+
+<style>
+.endc{background:var(--card);border-radius:26px;padding:24px;text-align:center;box-shadow:0 6px 0 var(--line)}
+.endc h2{font-size:40px}.bigst{font-size:64px;color:#ffc300;letter-spacing:6px}.bigst i{font-style:normal;color:var(--line)}
+.score{font-size:26px;font-weight:900}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.mist{text-align:left;margin-top:20px}.mist h3{font-size:24px;margin-bottom:8px}
+.mi{background:light-dark(#fff6f0,#2a2f45);border-radius:14px;padding:10px 14px;margin-bottom:8px;font-size:17px}
+.mi b{color:var(--ok)}
+</style>
+<section id="end" hidden><div class="endc">
+ <h2 id="endt">Well done!</h2><div class="bigst" id="ends"></div><div class="score" id="endsc"></div>
+ <div class="btns"><button class="go" id="retryw">Practise my mistakes</button><button class="go" id="again">Play again</button><button class="go" style="background:#3b82f6;box-shadow:0 4px 0 #1f5fc4" id="tomap">Back to map</button></div>
+ <div class="mist" id="mist"></div>
+</div></section>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const uniq=a=>[...new Set(a)];
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const BX='<span class="bx"></span>';
+const ONES=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+const words=n=>n<20?ONES[n]:n<100?TENS[Math.floor(n/10)]+(n%10?'-'+ONES[n%10]:''):n===100?'one hundred':ONES[Math.floor(n/100)]+' hundred'+(n%100?' and '+words(n%100):'');
+const ord=n=>{const t=n%100;if(t>=11&&t<=13)return n+'th';return n+({1:'st',2:'nd',3:'rd'}[n%10]||'th')};
+const ORDW=['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth'];
+const MC=(q,a,w,o={})=>({t:'mc',q,a:String(a),opts:shuf(uniq([String(a),...w.map(String)])),...o});
+const MCK=(q,a,opts,o={})=>({t:'mc',q,a:String(a),opts:opts.map(String),...o});
+const NUM=(q,a,o={})=>({t:'num',q,a:String(a),...o});
+const svg=(vb,b,w)=>`<svg viewBox="${vb}" width="${w}" xmlns="http://www.w3.org/2000/svg">${b}</svg>`;
+const TX=(x,y,t,s=24,c='#1d2a3a')=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${s}" font-weight="800" font-family="Nunito,sans-serif" fill="${c}">${t}</text>`;
+const STK='stroke="#2b3245" stroke-width="2.5" stroke-linejoin="round"';
+
+/* ---------- drawings ---------- */
+function blocks(n){const t=Math.floor(n/10),o=n%10;let b='';for(let i=0;i<t;i++){const x=6+i*22;b+=`<rect x="${x}" y="6" width="16" height="110" rx="2" fill="#6cc3ff" ${STK}/>`;for(let k=1;k<10;k++)b+=`<line x1="${x}" x2="${x+16}" y1="${6+k*11}" y2="${6+k*11}" stroke="#2b3245" stroke-width="1"/>`}
+ const ox=6+t*22+10;for(let j=0;j<o;j++)b+=`<rect x="${ox+(j%3)*18}" y="${100-Math.floor(j/3)*18}" width="15" height="15" rx="2" fill="#ff9b6b" ${STK}/>`;
+ return svg(`0 0 ${ox+60} 122`,b,Math.min(440,(ox+60)*1.7))}
+function pw(w,a,b){const c=(x,y,v,col)=>`<circle cx="${x}" cy="${y}" r="30" fill="${col}" ${STK}/>`+TX(x,y+9,v,26);
+ return svg('0 0 220 170',`<line x1="110" y1="45" x2="50" y2="125" stroke="#2b3245" stroke-width="2.5"/><line x1="110" y1="45" x2="170" y2="125" stroke="#2b3245" stroke-width="2.5"/>`+c(110,40,w,'#c8f0a8')+c(50,130,a,'#bfe3ff')+c(170,130,b,'#ffd1dc'),250)}
+const TL=x=>`<line x1="${x}" y1="4" x2="${x}" y2="32" stroke="#2b3245" stroke-width="3" stroke-linecap="round"/>`;
+function tally(n,sc=1){let b='',x=6;const g=Math.floor(n/5),r=n%5;for(let i=0;i<g;i++){for(let k=0;k<4;k++)b+=TL(x+k*7);b+=`<line x1="${x-4}" y1="29" x2="${x+25}" y2="7" stroke="#2b3245" stroke-width="3" stroke-linecap="round"/>`;x+=40}
+ for(let k=0;k<r;k++)b+=TL(x+k*7);const W=Math.max(30,x+r*7+4);return svg(`0 0 ${W} 36`,b,Math.round(W*sc))}
+const NX=v=>40+v*5.6;
+const arr=(v,c,lab)=>`<g><line x1="${NX(v)}" y1="${lab?26:12}" x2="${NX(v)}" y2="54" stroke="${c}" stroke-width="4"/><path d="M${NX(v)-9} 46L${NX(v)} 62L${NX(v)+9} 46z" fill="${c}"/>${lab?TX(NX(v),20,lab,18,c):''}</g>`;
+function nline(a,labels){let b=`<line x1="30" y1="70" x2="610" y2="70" stroke="#2b3245" stroke-width="3"/>`;for(let v=0;v<=100;v+=10){b+=`<line x1="${NX(v)}" y1="58" x2="${NX(v)}" y2="82" stroke="#2b3245" stroke-width="3"/>`;if(labels==='all'||v%50===0)b+=TX(NX(v),108,v,20)}
+ if(a!=null)b+=arr(a,'#e2445c');return svg('0 0 640 120',b,640)}
+const RX=c=>40+c*38;
+function ruler(bars){let b='',y=8;bars.forEach(r=>{b+=`<rect x="${RX(r.a)}" y="${y}" width="${(r.b-r.a)*38}" height="26" rx="3" fill="${r.col}" ${STK}/>`;if(r.lab)b+=TX(RX(r.a)-14,y+21,r.lab,20);y+=34});
+ b+=`<rect x="14" y="${y}" width="${RX(15)+12}" height="58" rx="6" fill="#ffe9a8" ${STK}/>`;
+ for(let c=0;c<=15;c++){b+=`<line x1="${RX(c)}" y1="${y}" x2="${RX(c)}" y2="${y+22}" stroke="#2b3245" stroke-width="2"/>`+TX(RX(c),y+44,c,16);if(c<15)b+=`<line x1="${RX(c+.5)}" y1="${y}" x2="${RX(c+.5)}" y2="${y+12}" stroke="#2b3245" stroke-width="1.5"/>`}
+ b+=TX(30,y+54,'cm',12);return svg(`0 0 ${RX(15)+36} ${y+64}`,b,640)}
+function s3(k,w=120){const b={
+ cube:`<path d="M22 42h56v56H22z" fill="#ffd36b" ${STK}/><path d="M22 42l22-20h56l-22 20z" fill="#ffe7a6" ${STK}/><path d="M78 42l22-20v56l-22 20z" fill="#f2b632" ${STK}/>`,
+ cuboid:`<path d="M8 54h80v42H8z" fill="#8fd3ff" ${STK}/><path d="M8 54l24-20h80l-24 20z" fill="#c4e8ff" ${STK}/><path d="M88 54l24-20v42l-24 20z" fill="#5bb8f0" ${STK}/>`,
+ sphere:`<circle cx="60" cy="56" r="42" fill="#ff9db5" ${STK}/><ellipse cx="60" cy="56" rx="42" ry="11" fill="none" stroke="#2b3245" stroke-width="1.5" stroke-dasharray="4 4"/><circle cx="45" cy="40" r="9" fill="#fff" opacity=".55"/>`,
+ cylinder:`<path d="M25 22v66a35 10 0 0 0 70 0V22" fill="#a7e08a" ${STK}/><ellipse cx="60" cy="22" rx="35" ry="10" fill="#cdf0b8" ${STK}/>`,
+ cone:`<path d="M60 8L22 86a38 10 0 0 0 76 0z" fill="#c9a7ff" ${STK}/><path d="M22 86a38 10 0 0 1 76 0" fill="none" stroke="#2b3245" stroke-width="1.5" stroke-dasharray="4 4"/>`,
+ pyramid:`<path d="M60 8L14 84l58 14z" fill="#ffb27a" ${STK}/><path d="M60 8l12 90 36-22z" fill="#f0884a" ${STK}/><path d="M14 84l36-16 58 8M60 8l-10 60" fill="none" stroke="#2b3245" stroke-width="1.5" stroke-dasharray="4 4"/>`}[k];
+ return svg('0 0 122 106',b,w)}
+const reg=n=>{const a0=n%2?-90:-90+180/n;return Array.from({length:n},(_,i)=>{const a=(a0+i*360/n)*Math.PI/180;return `${(60+46*Math.cos(a)).toFixed(1)},${(62+46*Math.sin(a)).toFixed(1)}`}).join(' ')};
+const SH2=[{k:'triangle',p:reg(3)},{k:'square',p:reg(4)},{k:'rectangle',p:'10,35 110,35 110,88 10,88'},{k:'pentagon',p:reg(5)},{k:'hexagon',p:reg(6)},{k:'octagon',p:reg(8)},{k:'circle'},
+ {k:'pentagon',p:'15,105 15,15 60,60 105,15 105,105',irr:1},{k:'pentagon',p:'20,105 20,50 60,15 100,50 100,105',irr:1},{k:'hexagon',p:'20,10 50,10 50,75 105,75 105,105 20,105',irr:1},
+ {k:'octagon',p:'10,15 110,15 110,45 75,45 75,105 45,105 45,45 10,45',irr:1},{k:'triangle',p:'15,105 15,20 105,105',irr:1},{k:'rectangle',p:'40,10 80,10 80,110 40,110',irr:1}];
+const NS={triangle:3,square:4,rectangle:4,pentagon:5,hexagon:6,octagon:8,circle:0};
+const s2=(sh,w=130,col='#7cc8ff')=>svg('0 0 120 120',sh.p?`<polygon points="${sh.p}" fill="${col}" stroke="#2b3245" stroke-width="3" stroke-linejoin="round"/>`:`<circle cx="60" cy="62" r="46" fill="${col}" stroke="#2b3245" stroke-width="3"/>`,w);
+function strips(ws){let x=10;return ws.map(w=>{const s=`<rect x="${x.toFixed(1)}" y="30" width="${w.toFixed(1)}" height="60"`;x+=w;return s})}
+function sec(an){const r=Math.PI/180;return an.slice(0,-1).map((a,i)=>{const b=an[i+1];return `<path d="M60 60L${(60+45*Math.cos(a*r)).toFixed(1)} ${(60+45*Math.sin(a*r)).toFixed(1)}A45 45 0 ${b-a>180?1:0} 1 ${(60+45*Math.cos(b*r)).toFixed(1)} ${(60+45*Math.sin(b*r)).toFixed(1)}Z"`})}
+const P=s=>`<polygon points="${s}"`;
+const FD={rv2:()=>strips([50,50]),rv4:()=>strips([25,25,25,25]),rv3:()=>strips([33.3,33.3,33.4]),ru2:()=>strips([30,70]),ru4:()=>strips([14,20,30,36]),
+ sq4:()=>[[25,25],[60,25],[25,60],[60,60]].map(([x,y])=>`<rect x="${x}" y="${y}" width="35" height="35"`),
+ sqd4:()=>['25,25 95,25','95,25 95,95','95,95 25,95','25,95 25,25'].map(p=>P('60,60 '+p)),
+ c2:()=>sec([-90,90,270]),c4:()=>sec([-90,0,90,180,270]),c3:()=>sec([-90,30,150,270]),
+ tri2:()=>[P('60,12 60,105 10,105'),P('60,12 110,105 60,105')],
+ tri4:()=>[P('60,12 85,58.5 35,58.5'),P('35,58.5 60,105 10,105'),P('85,58.5 110,105 60,105'),P('35,58.5 85,58.5 60,105')],
+ tri2h:()=>[P('60,12 83.1,55 36.9,55'),P('36.9,55 83.1,55 110,105 10,105')]};
+const fsv=(d,sh,w=130)=>svg('0 0 120 120',FD[d]().map((p,i)=>p+` fill="${sh.includes(i)?'#ff9f43':'#fff'}" ${STK}/>`).join(''),w);
+function mg(L,M,w){let b='';for(let r=0;r<3;r++)for(let c=0;c<6;c++){const on=c<3?L[r][c]:M[r][c-3];b+=`<rect x="${4+c*30}" y="${4+r*30}" width="30" height="30" fill="${on?'#3b82f6':'#fff'}" stroke="#9aa9bb" stroke-width="1.5"/>`}
+ return svg('0 0 188 98',b+'<line x1="94" y1="0" x2="94" y2="98" stroke="#e2445c" stroke-width="3.5" stroke-dasharray="6 4"/>',w)}
+const ELE=`<svg viewBox="0 0 60 46" width="52"><ellipse cx="34" cy="24" rx="18" ry="13" fill="#97a3b0"/><circle cx="15" cy="18" r="10" fill="#97a3b0"/><path d="M8 22q-4 10 2 17" stroke="#97a3b0" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="22" y="32" width="6" height="11" fill="#97a3b0"/><rect x="40" y="32" width="6" height="11" fill="#97a3b0"/><circle cx="12" cy="15" r="2" fill="#222"/><ellipse cx="21" cy="17" rx="4" ry="6" fill="#b9c3cd"/></svg>`;
+const choc=()=>{let b='';for(let r=0;r<4;r++)for(let c=0;c<7;c++)b+=`<rect x="${4+c*28}" y="${4+r*28}" width="26" height="26" rx="3" fill="#7b4a2a" stroke="#4a2a14" stroke-width="2"/>`;return svg('0 0 202 118',b,240)};
+
+/* ---------- Chapter 1: Numbers to 100 ---------- */
+const G={};
+G.fig=(h)=>{const n=h||Math.random()<.25?R(101,199):R(21,99);return NUM(`Write <b>${words(n)}</b> in numerals.`,n,{why:`${words(n)} → <b>${n}</b>${n>100?` (1 hundred, ${Math.floor(n/10)%10} tens, ${n%10} ones)`:''}`})};
+const MISS={2:'twinty',3:'thirdy',4:'fourty',5:'fivety',6:'sixdy',7:'sevendy',8:'eightty',9:'ninty'};
+G.words=()=>{let n;do{n=R(21,99)}while(n%10===0);const t=Math.floor(n/10),o=n%10;const w=[MISS[t]+'-'+ONES[o],words(n%10===9?n-1:n+1)];if(o>=2&&o!==t)w.push(words(o*10+t));else w.push(words(n>89?n-10:n+10));
+ return MC(`Which is <b>${n}</b> written in words?`,words(n),w,{why:`${n} = ${t} tens and ${o} ones → <b>${words(n)}</b>. Spelling tip: <b>forty</b> has no “u”, <b>ninety</b> keeps the “e”.`})};
+G.wtype=()=>{const n=R(21,99);return {t:'text',q:`Write <b>${n}</b> in words.`,a:words(n),acc:[words(n)],why:`${n} → <b>${words(n)}</b>`}};
+G.part=()=>{const v=R(0,3);
+ if(v===3){const h=R(1,2)*100,t=R(1,9),o=R(1,9),n=h+t*10+o;return NUM(`${n} = ${h} + ${BX} + ${o}`,t*10,{why:`${n} = ${h} + <b>${t*10}</b> + ${o}`})}
+ const n=R(21,99),t=Math.floor(n/10),o=n%10;
+ if(v===0)return NUM(`${n} = ${t} tens + ${BX} ones`,o,{why:`${n} has ${t} tens and <b>${o}</b> ones.`});
+ if(v===1)return NUM(`${n} = ${BX} + ${o}`,t*10,{why:`${n} = <b>${t*10}</b> + ${o}`});
+ return NUM(`${t} tens ${o} ones = ${BX}`,n,{why:`${t} tens = ${t*10}. ${t*10} + ${o} = <b>${n}</b>`})};
+G.value=(h)=>{let n;do{n=R(21,98)}while(Math.floor(n/10)===n%10||n%10===0);const t=Math.floor(n/10),o=n%10,v=h?2:R(0,3);
+ if(v===0)return NUM(`Look at <b>${n}</b>. Which digit is in the <b>tens</b> place?`,t,{why:`In ${n}, the tens digit is <b>${t}</b> and the ones digit is ${o}.`});
+ if(v===1)return NUM(`Look at <b>${n}</b>. Which digit is in the <b>ones</b> place?`,o,{why:`In ${n}, the ones digit is <b>${o}</b>.`});
+ if(v===2)return NUM(`What is the <b>value</b> of the digit <b>${t}</b> in ${n}?`,t*10,{why:`The ${t} is in the <b>tens</b> place, so it is worth ${t} tens = <b>${t*10}</b>, not just ${t}!`});
+ return NUM(`What is the <b>value</b> of the digit <b>${o}</b> in ${n}?`,o,{why:`The ${o} is in the ones place, so it is worth <b>${o}</b>.`})};
+G.rep=()=>{const v=R(0,2);let n;do{n=R(21,79)}while(n%10===0);const _n=n,t=Math.floor(n/10)*10,o=n%10;
+ if(v===0)return NUM('What number do the blocks show?',n,{vis:blocks(n),why:`${t/10} tens and ${o} ones = <b>${n}</b>`});
+ if(v===1)return NUM('What is the missing number in the part-whole diagram?',n,{vis:pw('?',t,o),why:`${t} + ${o} = <b>${n}</b>`});
+ return NUM('What is the missing number in the part-whole diagram?',t,{vis:pw(n,'?',o),why:`${n} = <b>${t}</b> + ${o}`})};
+G.oddm=()=>{const ev=Math.random()<.5,k=ev?0:1;let nums;do{nums=uniq(Array.from({length:14},()=>Math.random()<.2?R(100,130):R(10,99))).slice(0,6)}while(nums.filter(x=>x%2===k).length<2||nums.every(x=>x%2===k));
+ return {t:'multi',q:`Tap <b>all</b> the <b>${ev?'even':'odd'}</b> numbers.`,items:nums.map(String),good:nums.map((x,i)=>x%2===k?i:-1).filter(i=>i>=0),why:`Look only at the <b>ones</b> digit. Even numbers end in 0, 2, 4, 6, 8. Odd numbers end in 1, 3, 5, 7, 9. ${ev?'Even':'Odd'}: <b>${nums.filter(x=>x%2===k).join(', ')}</b>.`}};
+const OF=[['0 is an odd number.','False','0 is <b>even</b>. Even numbers end in 0, 2, 4, 6 or 8.'],['2 more than an odd number is always an odd number.','True','7 + 2 = 9, 15 + 2 = 17 — still odd. <b>True</b>.'],['Numbers with 1, 3, 5, 7 or 9 ones are even numbers.','False','They are <b>odd</b> numbers.'],['An even number of objects can be sorted into 2 equal groups.','True','8 sweets → 4 and 4. <b>True</b>.'],['78 is an even number.','True','It ends in 8, so it is <b>even</b>.'],['63 is an even number.','False','It ends in 3, so it is <b>odd</b>.'],['If you count in twos from 0, you say 59.','False','Counting in twos from 0 gives only even numbers. 59 is odd.'],['If you count in twos from 0, you say 36.','True','36 is even, so you say it. <b>True</b>.'],['112 is an even number.','True','Look at the last digit: 2. It is <b>even</b>.']];
+G.oddf=()=>{const [s,a,why]=pick(OF);return MCK(`True or false?<div class="seq">${s}</div>`,a,['True','False'],{why})};
+const CMPS=[['10 tens','100','='],['55','5 tens','>'],['3 tens 4 ones','43','<'],['6 tens','60','='],['9 tens','89','>'],['70','7 tens 1 one','<'],['4 tens 8 ones','48','='],['2 tens','12','>']];
+G.cmp=(h)=>{let a,b,s,why;if(h||Math.random()<.4){[a,b,s]=pick(CMPS);why=`Change tens into a number first: 1 ten = 10, 5 tens = 50. So it is <b>${a} ${s} ${b}</b>.`}
+ else{const x=R(10,99);let y;do{y=Math.random()<.5?(x%10)*10+Math.floor(x/10):R(10,99)}while(y===x||y<10);a=String(x);b=String(y);s=x>y?'>':'<';why=`Compare the tens first (${Math.floor(x/10)} tens and ${Math.floor(y/10)} tens); if they are the same, compare the ones. <b>${x} ${s} ${y}</b>. The open mouth faces the bigger number!`}
+ return MCK(`Which sign makes this correct?<div class="cmp"><span>${a}</span>${BX}<span>${b}</span></div>`,s,['>','<','='],{big:true,why})};
+G.order=()=>{const k=R(4,5),s=new Set();while(s.size<k)s.add(Math.random()<.15?R(100,150):R(10,99));const v=[...s],dir=Math.random()<.5?'asc':'desc';const so=v.slice().sort((a,b)=>dir==='asc'?a-b:b-a);
+ return {t:'order',q:`Put these numbers in order, starting with the <b>${dir==='asc'?'smallest':'greatest'}</b>.`,items:shuf(v).map(x=>({label:String(x),v:x})),dir,why:`Correct order: <b>${so.join(', ')}</b>`}};
+G.lread=(h)=>{const v=pick([R(1,9)*10+5,R(1,9)*10+5,R(1,9)*10]);const w=v%10===5?[v-3,v+3,v+10]:[v+5,v-10,v+1];
+ return MC('Which number is the arrow pointing to?',v,w.filter(x=>x>=0&&x<=100),{vis:nline(v,h?'few':'all'),why:v%10===5?`Count the marks in tens. The arrow is exactly <b>halfway</b> between ${v-5} and ${v+5}, so it is <b>${v}</b>.`:`Count the marks in tens: the arrow is on the <b>${v}</b> mark.`})};
+G.lplace=(h)=>{const v=R(3,97),t=Math.floor(v/10)*10;return {t:'line',q:`Tap the number line to show where <b>${v}</b> is.`,target:v,tol:h?3:4,labels:h?'few':'all',why:v%10===0?`${v} is right on the ${v} mark.`:`${v} is between ${t} and ${t+10}${v%10===5?', exactly in the middle':v%10<5?`, closer to ${t}`:`, closer to ${t+10}`}.${h?' Count the marks: 0, 10, 20, 30…':''}`}};
+function mkseq(){const st=pick([1,2,5,10,-1,-2,-5,-10]);let a;do{a=R(3,97);if(Math.abs(st)===5)a=Math.round(a/5)*5}while(a+st*5>100||a+st*5<0);return {st,s:Array.from({length:6},(_,i)=>a+i*st)}}
+const SW={1:'ones',2:'twos',5:'fives',10:'tens'};
+const rule=st=>`Count ${st>0?'on':'back'} in ${SW[Math.abs(st)]}`;
+G.next=()=>{const {st,s}=mkseq();return NUM(`What is the next number in this sequence?<div class="seq">${s.slice(0,4).join(', ')}, ${BX}</div>`,s[4],{why:`The rule is: ${rule(st).toLowerCase()}. ${s[3]} ${st>0?'+':'−'} ${Math.abs(st)} = <b>${s[4]}</b>`})};
+G.rule=()=>{const {st,s}=mkseq();const w=uniq([rule(-st),...shuf([1,2,5,10,-1,-2,-5,-10].filter(x=>x!==st).map(rule))]).slice(0,3);
+ return MC(`What is the rule for this sequence?<div class="seq">${s.slice(0,5).join(', ')}</div>`,rule(st),w,{why:`Each number is ${Math.abs(st)} ${st>0?'more':'less'} than the one before: <b>${rule(st).toLowerCase()}</b>.`})};
+G.desc=()=>{const {st,s}=mkseq();const q=s.slice(0,5);return {t:'fields',q:`Describe this sequence.<div class="seq">${q.join(', ')}</div>`,parts:['Start at ',{k:'num',a:q[0]},'. Count ',{k:'ch',o:['on','back'],a:st>0?'on':'back'},' in ',{k:'ch',o:['ones','twos','fives','tens'],a:SW[Math.abs(st)]},'. Stop at ',{k:'num',a:q[4]},'.'],why:`Start at <b>${q[0]}</b>. Count <b>${st>0?'on':'back'}</b> in <b>${SW[Math.abs(st)]}</b>. Stop at <b>${q[4]}</b>.`}};
+G.extend=()=>{const st=pick([2,5,10,-2,2]);let a;do{a=R(10,70);if(st===5||st===10)a=Math.round(a/5)*5}while(a+st*7>100||a+st*7<1);
+ const s=Array.from({length:8},(_,i)=>a+i*st),good=s.slice(5,8).join(', '),l=s[4];
+ return MC(`Look at the numbers:<div class="seq">${s.slice(0,5).join(', ')}</div>Which numbers <b>continue</b> the pattern? Only ONE answer is right!`,good,[[l+1,l+2,l+3].join(', '),[l+st+1,l+2*st+1,l+3*st+1].join(', '),'1, 2, 3'],{why:`The rule is “${rule(st).toLowerCase()}”, so next comes <b>${good}</b>.`})};
+G.ord=(h)=>{const v=h?R(0,1):R(0,3);
+ if(v===0){const n=R(12,35),who=pick(['Angel','Mia','Leo','Ben']);return MC(`${who} is the <b>last</b> person in a queue of ${n} people. What is ${who}’s position?`,ord(n),[ord(n-1),ord(n+1),'1st'],{why:`${n} people → the last one is the <b>${ord(n)}</b>.`})}
+ if(v===1){const n=R(20,60);return MC(`Sofia and Zara join a queue. There are <b>${n}</b> people in front of them. What are their positions?`,`${ord(n+1)} and ${ord(n+2)}`,[`${ord(n)} and ${ord(n+1)}`,`${ord(n+2)} and ${ord(n+3)}`,`${ord(n-1)} and ${ord(n)}`],{why:`${n} people are in front, so Sofia is <b>${ord(n+1)}</b> and Zara is <b>${ord(n+2)}</b>.`})}
+ if(v===2){const k=R(1,10);return MC(`Which word matches <b>${ord(k)}</b>?`,ORDW[k],shuf(ORDW.slice(1).filter(x=>x!==ORDW[k])).slice(0,3),{why:`${ord(k)} = <b>${ORDW[k]}</b>`})}
+ const k=R(2,7);const opts=Array.from({length:8},(_,i)=>`<span class="ele"><!--${i}-->${ELE}<small>${i===0?'1st':'&nbsp;'}</small></span>`);
+ return MCK(`The elephants are walking to the left. Tap the <b>${ord(k)}</b> elephant.`,opts[k-1],opts,{showA:false,row:true,why:`Start counting at the 1st one: 1st, 2nd, 3rd… the ${ord(k)} is number ${k} from the left.`})};
+const PIECES=[[[0,0],[-1,0],[1,0],[0,-1],[0,1]],[[0,0],[0,1],[0,2],[1,2]],[[-1,0],[0,0],[1,0],[0,1],[0,2]],[[0,0],[1,0],[1,1],[2,1]],[[0,0],[0,1],[0,2],[1,2],[2,2]],[[0,0],[1,0],[0,1],[0,2],[-1,2]]];
+G.hsq=()=>{const Pc=pick(PIECES);let n,ok;do{n=R(11,89);const col=(n-1)%10;ok=Pc.every(([dx,dy])=>col+dx>=0&&col+dx<=9&&n+dx+10*dy>=1&&n+dx+10*dy<=100)}while(!ok);
+ const [tx,ty]=pick(Pc.filter(([dx,dy])=>dx||dy)),tv=n+tx+10*ty;const xs=Pc.map(p=>p[0]),ys=Pc.map(p=>p[1]),mx=Math.min(...xs),my=Math.min(...ys);const W=(Math.max(...xs)-mx+1)*56+8,H=(Math.max(...ys)-my+1)*56+8;
+ let b='';Pc.forEach(([dx,dy])=>{const x=4+(dx-mx)*56,y=4+(dy-my)*56,isT=dx===tx&&dy===ty,isG=!dx&&!dy;b+=`<rect x="${x}" y="${y}" width="56" height="56" fill="${isT?'#fff3c4':isG?'#dff3ff':'#fff'}" ${STK}/>`;if(isG||isT)b+=TX(x+28,y+37,isG?n:'?',24,isT?'#e2445c':'#1d2a3a')});
+ return NUM('This is a piece of the 100 square. What number goes in the <b>?</b> box?',tv,{vis:svg(`0 0 ${W} ${H}`,b,Math.min(W*1.3,330)),why:`On the 100 square: right = +1, left = −1, down = +10, up = −10. So <b>${tv}</b>.`})};
+G.est=()=>{const an=pick([10,20,50,100]);const N={10:R(8,12),20:R(17,24),50:R(44,57),100:R(88,100)}[an];const pts=[];let tr=0;while(pts.length<N&&tr<6000){tr++;const x=R(12,348),y=R(12,168);if(pts.every(p=>(p[0]-x)**2+(p[1]-y)**2>190))pts.push([x,y])}
+ const b='<rect width="360" height="180" rx="14" fill="#f3f8ff"/>'+pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="${pick(['#ff8a3d','#3b82f6','#16a394','#8b5cf6'])}"/>`).join('');
+ return MCK('About how many beads are there? <b>Estimate</b> — don’t count every one!',an,[10,20,50,100],{big:true,vis:svg('0 0 360 180',b,440),why:`There are ${pts.length} beads, so the best estimate is <b>${an}</b>. Tip: picture a group of 10, then see how many groups fit.`})};
+G.digits=(h)=>{let d;do{d=uniq(h?[0,R(1,9),R(1,9)]:[R(0,9),R(1,9),R(0,9)])}while(d.length<3);d=shuf(d);const pr=[];for(const a of d)for(const b of d)if(a!==b&&a!==0)pr.push(a*10+b);const big=h?false:Math.random()<.5,ans=big?Math.max(...pr):Math.min(...pr);
+ return NUM(`Sofia has these digit cards.<div class="cards">${d.map(x=>`<span>${x}</span>`).join('')}</div>What is the <b>${big?'greatest':'smallest'}</b> 2-digit number she can make?`,ans,{why:big?`Put the biggest digit in the tens place, the next biggest in the ones place: <b>${ans}</b>.`:`Put the smallest digit in the tens place — but a 2-digit number can’t start with 0! So it is <b>${ans}</b>.`})};
+G.miss=()=>{const v=R(0,4),t=R(2,9)*10,o=R(1,9);
+ if(v===0)return NUM(`${t} + ${BX} = ${t+o}`,o,{why:`${t+o} = ${t} + <b>${o}</b>`});
+ if(v===1)return NUM(`${BX} + ${o} = ${100+o}`,100,{why:`<b>100</b> + ${o} = ${100+o}`});
+ if(v===2)return NUM(`${BX} + ${o} = ${t+o}`,t,{why:`<b>${t}</b> + ${o} = ${t+o}`});
+ if(v===3)return NUM(`${t} + ${o} = ${BX}`,t+o,{why:`${t} + ${o} = <b>${t+o}</b>`});
+ const h=R(1,2)*100;return NUM(`${h} + ${t} + ${o} = ${BX}`,h+t+o,{why:`${h} + ${t} + ${o} = <b>${h+t+o}</b>`})};
+G.tens=()=>{const v=R(0,3),k=R(2,8),n=R(11,89);
+ if(v===0)return NUM(`Which tens number is <b>1 ten more</b> than ${k} tens?`,(k+1)*10,{why:`${k} tens = ${k*10}. 1 ten more = <b>${(k+1)*10}</b>.`});
+ if(v===1)return NUM(`Which tens number is <b>1 ten fewer</b> than ${k} tens?`,(k-1)*10,{why:`${k} tens = ${k*10}. 1 ten fewer = <b>${(k-1)*10}</b>.`});
+ if(v===2)return NUM(`What is <b>10 more</b> than ${n}?`,n+10,{why:`Only the tens digit changes: ${n} → <b>${n+10}</b>.`});
+ return NUM(`What is <b>10 less</b> than ${n}?`,n-10,{why:`Only the tens digit changes: ${n} → <b>${n-10}</b>.`})};
+
+/* ---------- Chapter 2: Geometry ---------- */
+const S3={cube:{n:'cube',f:6,e:12,v:8,c:0},cuboid:{n:'cuboid',f:6,e:12,v:8,c:0},sphere:{n:'sphere',f:0,e:0,v:0,c:1},cylinder:{n:'cylinder',f:2,e:2,v:0,c:1},cone:{n:'cone',f:1,e:1,v:1,c:1},pyramid:{n:'square-based pyramid',f:5,e:8,v:5,c:0}};
+const K3=Object.keys(S3);
+const p3=k=>{const s=S3[k],pl=(n,w,w2)=>`${n} ${n===1?w:w2}`;return `A ${s.n} has ${pl(s.f,'flat face','flat faces')}, ${pl(s.e,'edge','edges')}${s.c&&s.e?' (curved)':''}, ${pl(s.v,'vertex','vertices')} and ${pl(s.c,'curved surface','curved surfaces')}.`};
+const o3=k=>shuf(K3.filter(x=>x!==k)).slice(0,3).map(x=>S3[x].n);
+G.n3=()=>{const k=pick(K3);return MC('What is the name of this 3D shape?',S3[k].n,o3(k),{vis:s3(k,150),why:p3(k)})};
+const PL={f:'flat faces',e:'edges',v:'vertices (corners)',c:'curved surfaces'};
+G.p3=(h)=>{const [k,pr]=h?pick([['cylinder','v'],['sphere','e'],['cone','v'],['sphere','f'],['pyramid','e'],['cylinder','f'],['cone','f']]):[pick(K3),pick(['f','e','v','c','f','v'])];return NUM(`How many <b>${PL[pr]}</b> does a ${S3[k].n} have?`,S3[k][pr],{vis:s3(k,140),why:p3(k)})};
+const RID={cylinder:'I have only 2 flat faces. My faces are circles. I have 1 curved surface. I have no vertices.',sphere:'I have no flat faces, no edges and no vertices. I look like a ball.',cube:'I have 6 flat faces. All my faces are squares, all the same size. I have 8 vertices.',cuboid:'I have 6 flat faces. Some of my faces are rectangles. I have 12 edges and 8 vertices.',pyramid:'I have 5 flat faces. I have 1 square face. Some of my faces are triangles.',cone:'I have 1 flat face that is a circle. I have 1 curved surface and 1 vertex at the top.'};
+G.rid=()=>{const k=pick(K3);return MC(`I am a 3D shape. ${RID[k]} <b>What am I?</b>`,S3[k].n,o3(k),{why:p3(k)})};
+const REAL3=[['a football','sphere'],['an orange','sphere'],['a globe','sphere'],['a tin can','cylinder'],['a toilet roll','cylinder'],['a dice','cube'],['a sugar cube','cube'],['a cereal box','cuboid'],['a book','cuboid'],['a brick','cuboid'],['a party hat','cone'],['an ice-cream cone','cone'],['a traffic cone','cone'],['the Egyptian pyramids','pyramid']];
+G.r3=()=>{const [o,k]=pick(REAL3);return MC(`What 3D shape is <b>${o}</b>?`,S3[k].n,o3(k),{why:`${cap(o)} is shaped like a <b>${S3[k].n}</b>.`})};
+const V3=[['have <b>no vertices</b>',k=>S3[k].v===0],['have a <b>curved surface</b>',k=>S3[k].c>0],['have <b>only flat faces</b>',k=>S3[k].c===0],['have <b>6 faces</b>',k=>S3[k].f===6],['have <b>8 vertices</b>',k=>S3[k].v===8]];
+G.v3=()=>{const [lab,f]=pick(V3);let ks;do{ks=shuf(K3).slice(0,5)}while(!ks.some(f)||ks.every(f));
+ return {t:'multi',q:`Sort the shapes. Tap <b>all</b> the shapes that ${lab}.`,items:ks.map(k=>`${s3(k,86)}<small>${S3[k].n}</small>`),good:ks.map((k,i)=>f(k)?i:-1).filter(i=>i>=0),why:`Yes: <b>${ks.filter(f).map(k=>S3[k].n).join(', ')}</b>. No: ${ks.filter(k=>!f(k)).map(k=>S3[k].n).join(', ')}.`}};
+const CL3=[['Susie’s 3D shape has 12 edges. Max says it could be a square-based pyramid, a cube or a cuboid. Is Max correct?','No — a pyramid has only 8 edges',['Yes — they all have 12 edges','No — a cube has 6 edges'],'A cube and a cuboid have 12 edges, but a square-based pyramid has only <b>8</b>.'],
+ ['What is the <b>same</b> about a cube and a cuboid?','Both have 6 faces, 12 edges and 8 vertices',['Both have only square faces','Both have a curved surface'],'A cube has all square faces; a cuboid has rectangles. But both have 6 faces, 12 edges and 8 vertices.'],
+ ['What is <b>different</b> about a cylinder and a sphere?','A cylinder has 2 flat faces; a sphere has none',['A sphere has vertices','A cylinder has no curved surface'],'Both have a curved surface and no vertices. Only the cylinder has 2 flat circle faces.'],
+ ['What shape are the flat faces of a <b>cylinder</b>?','circles',['squares','triangles','rectangles'],'A cylinder has 2 flat faces — both are <b>circles</b>.'],
+ ['Which 2D shapes are the faces of a <b>square-based pyramid</b>?','1 square and 4 triangles',['6 squares','2 circles','5 squares'],'The bottom is a square and the 4 sloping faces are triangles.'],
+ ['Which 2D shapes are the faces of a <b>cube</b>?','6 squares',['6 circles','4 triangles','2 squares'],'A cube has 6 faces that are all squares of the same size.'],
+ ['Which 3D shape can <b>roll</b> and also <b>stack</b>?','cylinder',['sphere','cube','square-based pyramid'],'A cylinder rolls on its curved surface and stacks on its flat faces.']];
+G.c3=(h)=>{const [q,a,w,why]=h?CL3[0]:pick(CL3);return MC(q,a,w,{why})};
+G.n2=()=>{const sh=pick(SH2);return MC('What is the name of this 2D shape?',sh.k,shuf(Object.keys(NS).filter(x=>x!==sh.k)).slice(0,3),{vis:s2(sh,150),why:sh.k==='circle'?'A circle has one curved side and no vertices.':`It has <b>${NS[sh.k]}</b> straight sides, so it is a <b>${sh.k}</b>${sh.irr?' — the sides do not need to be the same length!':'.'}`})};
+G.sides2=()=>{const sh=pick(SH2.filter(s=>s.p));const w=pick(['sides','vertices']);return NUM(`How many <b>${w}</b> does this shape have?`,NS[sh.k],{vis:s2(sh,160),why:`Put your finger on one corner and count round: <b>${NS[sh.k]}</b>. A polygon has the same number of sides and vertices.`})};
+G.poly=(h)=>{if(h||Math.random()<.5)return MC('Ashley says, “A circle is a polygon.” Is she correct?','No — a circle has a curved side',['Yes — a circle is a 2D shape','Yes — a circle has 4 sides'],{why:'A polygon has only <b>straight</b> sides. A circle has a curved side, so it is <b>not</b> a polygon.'});
+ const pool=shuf([...shuf(SH2.filter(s=>s.p)).slice(0,4).map(s=>({h:s2(s,90),g:1})),{h:s2({k:'circle'},90,'#ffd36b'),g:0},{h:svg('0 0 120 120','<path d="M12 84A48 48 0 0 1 108 84Z" fill="#ffd36b" stroke="#2b3245" stroke-width="3"/>',90),g:0}]);
+ return {t:'multi',q:'Tap <b>all</b> the polygons.',items:pool.map(p=>p.h),good:pool.map((p,i)=>p.g?i:-1).filter(i=>i>=0),why:'Polygons have only straight sides. Shapes with a curved side (a circle, a semicircle) are <b>not</b> polygons.'}};
+G.v5=()=>{const n=pick([5,5,4,6]);let pool;do{pool=shuf(SH2.filter(s=>s.p)).slice(0,6)}while(!pool.some(s=>NS[s.k]===n));
+ return {t:'multi',q:`Tap each polygon that has <b>exactly ${n} vertices</b>.`,items:pool.map(s=>s2(s,90)),good:pool.map((s,i)=>NS[s.k]===n?i:-1).filter(i=>i>=0),why:`Count the corners of each shape. ${n} vertices = ${{4:'squares and rectangles',5:'pentagons (even strange-looking ones!)',6:'hexagons'}[n]}.`}};
+const REAL2=[['a clock face','circle'],['a coin','circle'],['a playing card','rectangle'],['a door','rectangle'],['a phone screen','rectangle'],['a page of a notebook','rectangle'],['a stop sign','octagon'],['a cell in a honeycomb','hexagon'],['a chessboard square','square'],['a pizza','circle']];
+G.r2=()=>{const [o,k]=pick(REAL2);return MC(`What 2D shape is <b>${o}</b>?`,k,shuf(Object.keys(NS).filter(x=>x!==k)).slice(0,3),{why:`${cap(o)} is a <b>${k}</b>.`})};
+const SY=[{b:'<path d="M60 102C22 74 6 48 24 28C38 13 54 20 60 36C66 20 82 13 96 28C114 48 98 74 60 102Z"',v:1,h:0},{b:'<rect x="15" y="35" width="90" height="50"',v:1,h:1,d:0},{b:'<rect x="25" y="25" width="70" height="70"',v:1,h:1,d:1},
+ {b:'<polygon points="60,14 104,100 16,100"',v:1,h:0},{b:'<polygon points="60,8 92,42 60,112 28,42"',v:1,h:0},{b:'<polygon points="22,14 22,104 100,104"',v:0,h:0},
+ {b:'<polygon points="38,35 112,35 82,85 8,85"',v:0,h:0},{b:'<polygon points="37,20 83,20 106,60 83,100 37,100 14,60"',v:1,h:1},{b:'<polygon points="38,35 82,35 106,88 14,88"',v:1,h:0}];
+const LN={v:'<line x1="60" y1="2" x2="60" y2="118"',h:'<line x1="2" y1="60" x2="118" y2="60"',d:'<line x1="10" y1="10" x2="110" y2="110"'};
+G.sym=()=>{const it=pick(SY),L=pick(['v','h'].concat(it.d!==undefined?['d']:[])),yes=!!it[L];
+ return MCK('Is the dashed red line a <b>line of symmetry</b>?',yes?'Yes':'No',['Yes','No'],{big:true,vis:svg('0 0 120 120',it.b+` fill="#b9e6ff" stroke="#2b3245" stroke-width="3"/>`+LN[L]+' stroke="#e2445c" stroke-width="3.5" stroke-dasharray="8 6"/>',180),why:yes?'Fold along the line: both halves match exactly, like a mirror.':'Fold along this line: the two halves do <b>not</b> match.'})};
+const SYL='AHMTUVWXYO'.split(''),NSL='FGJLNPRSZ'.split('');
+G.let=()=>{const ls=shuf([...shuf(SYL).slice(0,3),...shuf(NSL).slice(0,3)]);return {t:'multi',q:'Tap <b>all</b> the letters that have a <b>vertical</b> line of symmetry (a line straight down the middle).',items:ls.map(l=>`<span class="let">${l}</span>`),good:ls.map((l,i)=>SYL.includes(l)?i:-1).filter(i=>i>=0),why:`Imagine folding down the middle. <b>${ls.filter(l=>SYL.includes(l)).join(', ')}</b> match on both sides. ${ls.filter(l=>!SYL.includes(l)).join(', ')} do not.`}};
+G.slc=()=>{const it=pick([['square',4,SY[2]],['rectangle',2,SY[1]],['heart',1,SY[0]],['kite',1,SY[4]]]);return MCK(`How many lines of symmetry does this <b>${it[0]}</b> have?`,it[1],[0,1,2,4],{big:true,vis:svg('0 0 120 120',it[2].b+' fill="#ffe08a" stroke="#2b3245" stroke-width="3"/>',150),why:{square:'A square has <b>4</b>: up-down, across, and 2 corner-to-corner lines.',rectangle:'A rectangle has <b>2</b>: up-down and across. Corner-to-corner does NOT work for a rectangle!',heart:'A heart has <b>1</b>, straight down the middle.',kite:'A kite has <b>1</b>, straight down the middle.'}[it[0]]})};
+G.mir=()=>{let L,M,C,F;do{L=[0,1,2].map(()=>[0,1,2].map(()=>Math.random()<.4?1:0));M=L.map(r=>r.slice().reverse());C=L.map(r=>r.slice());F=M.slice().reverse()}while(new Set([M,C,F].map(x=>JSON.stringify(x))).size<3||L.flat().filter(Boolean).length<3);
+ const z=[[0,0,0],[0,0,0],[0,0,0]],o=[mg(L,M,150),mg(L,C,150),mg(L,F,150)];
+ return MC('The red dashed line is a mirror. Which picture shows the <b>reflection</b> correctly?',o[0],o.slice(1),{vis:mg(L,z,240),showA:false,why:'In a mirror, squares touching the line stay touching the line, and squares far away stay far away — on the other side.'})};
+const NP={rv2:2,c2:2,tri2:2,rv4:4,sq4:4,sqd4:4,c4:4,tri4:4};
+G.fs=()=>{const d=pick(Object.keys(NP)),n=NP[d],k=n===2?1:R(1,3);const sh=shuf([...Array(n).keys()]).slice(0,k);const a={'1/2':'one half','1/4':'one quarter','2/4':'one half','3/4':'three-quarters'}[k+'/'+n];
+ return MCK('What fraction of the shape is shaded?',a,['one half','one quarter','three-quarters','one whole'],{vis:fsv(d,sh,170),why:`There are <b>${n} equal parts</b> and ${k} ${k===1?'is':'are'} shaded → <b>${a}</b>${k===2&&n===4?' (2 quarters = 1 half)':''}.`})};
+G.fu=(h)=>{const eq=h?false:Math.random()<.5;const d=eq?pick(Object.keys(NP)):pick(['ru2','ru4','tri2h','rv3','c3']);const n=FD[d]().length,ask=n===2?'halves':'quarters';
+ return MCK(`Is this shape divided into <b>${ask}</b>?`,eq?'Yes':'No',['Yes','No'],{big:true,vis:fsv(d,[],160),why:eq?`Yes! There are ${n} <b>equal</b> parts.`:n===3?'No — there are only <b>3</b> parts. Quarters need 4 equal parts.':'No — the parts are <b>not the same size</b>. Halves and quarters must be equal parts.'})};
+G.fm=()=>{const good=shuf(['rv4','sq4','sqd4','c4','tri4']).slice(0,R(2,3)).map(d=>[d,[R(0,3)],1]);const bad=shuf([['rv3',[0]],['ru4',[0]],['c3',[1]],['c2',[0]],['sq4',[0,3]],['tri2h',[0]],['rv2',[1]]]).slice(0,6-good.length).map(x=>[...x,0]);const all=shuf([...good,...bad]);
+ return {t:'multi',q:'Tick (tap) <b>all</b> the shapes that show <b>one quarter</b> shaded.',items:all.map(([d,s])=>fsv(d,s,100)),good:all.map((x,i)=>x[2]?i:-1).filter(i=>i>=0),why:'One quarter = cut into <b>4 equal parts</b> with <b>1</b> part shaded. 3 parts, unequal parts, or 2 shaded parts are not one quarter.'}};
+const FW=[()=>MC('4 boys share a pizza equally. How much pizza does each boy get?','one quarter',['one half','three-quarters','one whole'],{why:'4 equal parts → each boy gets <b>one quarter</b>.'}),
+ ()=>MC('4 boys share a lemon pie equally. How much pie do <b>2 boys</b> have together?','one half',['one quarter','three-quarters','one whole'],{vis:fsv('c4',[0,1],140),why:'2 quarters = <b>one half</b>.'}),
+ ()=>NUM('4 children share a big cookie equally. 1 child eats their piece now. How many <b>quarters</b> are left?',3,{vis:fsv('c4',[1,2,3],140),why:'4 quarters − 1 quarter = <b>3 quarters</b> (three-quarters).'}),
+ ()=>NUM('How many <b>quarters</b> make 1 whole?',4,{why:'<b>4</b> quarters make 1 whole.'}),
+ ()=>NUM('How many <b>halves</b> make 1 whole?',2,{why:'½ + ½ = 1 whole, so <b>2</b> halves.'}),
+ ()=>MC('½ + ½ = ?','1 whole',['2 wholes','one quarter','½'],{why:'Two halves make <b>1 whole</b>.'}),
+ ()=>NUM('Some biscuits were broken in half. There are 10 halves. How many <b>whole</b> biscuits is that?',5,{why:'2 halves make 1 whole biscuit. 10 halves → <b>5</b> wholes.'}),
+ ()=>NUM('4 boys share this bar of chocolate equally. How many squares does each boy get?',7,{vis:choc(),why:'Each boy gets one row: <b>7</b> squares.'}),
+ ()=>NUM('Three-quarters of this square is coloured. How many quarters are <b>not</b> coloured?',1,{vis:fsv('sq4',[0,1,2],130),why:'4 quarters − 3 quarters = <b>1</b> quarter.'}),
+ ()=>MC('Which piece is <b>bigger</b>: one half or one quarter of the same pizza?','one half',['one quarter','they are the same'],{vis:fsv('c2',[0],110)+fsv('c4',[0],110),why:'Cut into <b>more</b> parts → each part is <b>smaller</b>. So one half is bigger.'})];
+G.fw=()=>pick(FW)();
+
+/* ---------- Chapter 3: Length ---------- */
+G.ru=(h)=>{const a=h?R(1,6):Math.random()<.3?0:R(1,6),l=R(3,Math.min(9,15-a));return NUM('How long is the bar? The ruler is in centimetres.',l,{vis:ruler([{a,b:a+l,col:'#ff9f43'}]),why:a?`The bar starts at <b>${a}</b>, not 0! It ends at ${a+l}. ${a+l} − ${a} = <b>${l} cm</b>. (Or count the jumps.)`:`It starts at 0 and ends at ${l}: <b>${l} cm</b>.`})};
+G.ru2=()=>{const l1=R(6,10),a1=R(0,15-l1),l2=R(2,l1-1),a2=R(0,15-l2);const sw=Math.random()<.5;const A=sw?{a:a2,b:a2+l2}:{a:a1,b:a1+l1},B=sw?{a:a1,b:a1+l1}:{a:a2,b:a2+l2};const LA=A.b-A.a,LB=B.b-B.a,lg=LA>LB?'A':'B';
+ return NUM(`How much longer is bar <b>${lg}</b> than the other bar?`,Math.abs(LA-LB),{vis:ruler([{...A,col:'#ff9f43',lab:'A'},{...B,col:'#6cc3ff',lab:'B'}]),why:`A is ${LA} cm (${A.a} to ${A.b}). B is ${LB} cm (${B.a} to ${B.b}). ${Math.max(LA,LB)} − ${Math.min(LA,LB)} = <b>${Math.abs(LA-LB)} cm</b>.`})};
+const UM=['a bus','a swimming pool','a football field','a tall tree','a wall','a car','a classroom','a train'],UC=['a pencil','a shoe','a hand','a book','a pencil case','a bar of chocolate','a worm','a paper clip','a spoon','a crayon'];
+G.unit=()=>{const m=Math.random()<.5,o=pick(m?UM:UC);return MCK(`Would you measure the length of <b>${o}</b> in centimetres or metres?`,m?'metres':'centimetres',['centimetres','metres'],{why:m?`${cap(o)} is long — use <b>metres</b>.`:`${cap(o)} is short — use <b>centimetres</b>.`})};
+const EST=[['The <b>height</b> of an orange is about','8 centimetres',['2 centimetres','50 centimetres','1 metre']],['The <b>height</b> of an apple is about','10 centimetres',['3 centimetres','60 centimetres','1 metre']],['The <b>height</b> of a strawberry is about','5 centimetres',['25 centimetres','1 metre','15 centimetres']],['The <b>length</b> of a pencil is about','20 centimetres',['1 metre','120 centimetres','2 centimetres']],['The <b>height</b> of a tree is about','5 metres',['30 centimetres','100 centimetres','5 centimetres']],['The <b>length</b> of a plaster is about','5 centimetres',['55 centimetres','1 metre','50 metres']],['The <b>height</b> of a door is about','2 metres',['20 centimetres','20 metres','2 centimetres']],['The <b>length</b> of a school bus is about','12 metres',['12 centimetres','100 metres','1 metre']],['The <b>length</b> of a school ruler is about','30 centimetres',['3 centimetres','3 metres','300 metres']]];
+G.estl=()=>{const [q,a,w]=pick(EST);return MC(q+'…',a,w,{why:`<b>${a}</b>. Remember: 1 centimetre is about the width of your little finger; 1 metre is about one big step.`})};
+const LONG=['jacket','scarf','skipping rope','umbrella','bed','broom','adult’s shoe'],SHORT=['grape','ring','coin','paper clip','eraser','button','ant'];
+G.foot=()=>{const it=shuf([...shuf(LONG).slice(0,3),...shuf(SHORT).slice(0,3)]);return {t:'multi',q:'Tap <b>all</b> the things that are <b>longer</b> than your foot.',items:it,good:it.map((x,i)=>LONG.includes(x)?i:-1).filter(i=>i>=0),why:`Longer than your foot: <b>${it.filter(x=>LONG.includes(x)).join(', ')}</b>.`}};
+G.lc=()=>{const v=R(0,3);
+ if(v===0){const a=R(18,40),b=R(5,a-6);return NUM(`A rope is ${a} metres long. ${b} metres is cut off. How much is left?`,a-b,{why:`Find the difference: ${a} − ${b} = <b>${a-b} metres</b>.`})}
+ if(v===1){const a=R(2,5)*10,b=R(3,25);return NUM(`A red ribbon is ${a} cm long. A blue ribbon is ${b} cm long. What is the <b>total</b> length?`,a+b,{why:`Total means add: ${a} + ${b} = <b>${a+b} cm</b>.`})}
+ if(v===2){const a=R(9,15),b=R(3,a-2);return NUM(`Line A is ${a} cm long. Line B is ${b} cm long. How much <b>longer</b> is line A?`,a-b,{why:`Difference: ${a} − ${b} = <b>${a-b} cm</b>.`})}
+ const a=R(5,9),b=R(4,9);return NUM(`A ${a} metre ladder and a ${b} metre ladder are joined together. How tall are they now?`,a+b,{why:`${a} + ${b} = <b>${a+b} metres</b>.`})};
+G.lad=()=>{const L=[8,11,20,6,14],pr=[];for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)pr.push([L[i],L[j]]);const g=pick(pr),t=g[0]+g[1],f=p=>`${p[0]} m + ${p[1]} m`;
+ return MC(`These ladders can be joined: <b>8 m, 11 m, 20 m, 6 m, 14 m</b>. Which two make exactly <b>${t} metres</b>?`,f(g),shuf(pr.filter(p=>p!==g)).slice(0,3).map(f),{why:`${f(g)} = <b>${t} m</b>.`})};
+G.ol=()=>{if(Math.random()<.3){const it=[['1 metre',1],['3 metres',3],['4 metres',4],['½ metre',.5]];return {t:'order',q:'Put these lengths in order, starting with the <b>shortest</b>.',items:shuf(it).map(([label,v])=>({label,v})),dir:'asc',why:'<b>½ metre, 1 metre, 3 metres, 4 metres</b>. Half a metre is less than 1 metre!'}}
+ const s=pick([[30,70,50,39],[77,88,78,87],[15,51,25,52],[60,16,61,6]]);return {t:'order',q:'Put these lengths in order, starting with the <b>shortest</b>.',items:shuf(s).map(v=>({label:v+' cm',v})),dir:'asc',why:`<b>${s.slice().sort((a,b)=>a-b).map(v=>v+' cm').join(', ')}</b>`}};
+const LF=[['1 metre is the same as…','100 centimetres',['10 centimetres','1000 centimetres','50 centimetres'],'A metre is made of <b>100 centimetres</b>.'],
+ ['When you measure a line with a ruler, where should the line start?','at 0',['at 1','anywhere','at the biggest number'],'Line up the start with <b>0</b> (or the edge, if your ruler starts at its edge).'],
+ ['Tom measured a table: 20 hands wide. If he used his <b>finger</b> instead, the number would be…','bigger',['smaller','the same'],'A finger is shorter than a hand, so you need <b>more</b> fingers to cover the table.'],
+ ['Olivia measured her arm: 4 hands, 6 fingers, 3 pencils. Why are the numbers different?','The objects have different lengths',['She counted wrong','Her arm changed size'],'Hands, fingers and pencils are different lengths, so the numbers are different.'],
+ ['Which is longer?','1 metre',['90 centimetres'],'1 metre = 100 cm, and 100 cm is longer than 90 cm.'],
+ ['A ruler is about 30 cm long. A skipping rope is…','longer than 30 cm',['shorter than 30 cm','about the same'],'A skipping rope is much longer than a ruler.'],
+ ['A ruler is about 30 cm long. A fork is…','shorter than 30 cm',['longer than 30 cm','about the same'],'A fork is shorter than a ruler.']];
+G.lf=()=>{const [q,a,w,why]=pick(LF);return MC(q,a,w,{why})};
+
+/* ---------- Chapter 4: Statistics ---------- */
+G.tr=()=>{const n=R(3,24);return NUM('How many does this tally show?',n,{vis:tally(n,1.8),why:`Each gate (4 lines with 1 across) = 5. Count in fives, then add the ones: <b>${n}</b>.`})};
+G.tp=()=>{const n=R(6,19),w=shuf(uniq([n+1,n-1,n+5,n-5].filter(x=>x>0&&x!==n))).slice(0,3);const o=[n,...w].map(x=>`<!--${x}-->`+tally(x,1.3));return MC(`Which tally shows <b>${n}</b>?`,o[0],o.slice(1),{showA:false,why:`${n} = ${Math.floor(n/5)} gate${Math.floor(n/5)===1?'':'s'} of 5 and ${n%5} more.`})};
+const TT=[['Snack',['fruit','cake','crisps','chocolate']],['Day',['Monday','Tuesday','Wednesday','Thursday']],['Week',['Week 1','Week 2','Week 3','Week 4']],['Animal',['elephant','giraffe','lion','meerkat','monkey']]];
+G.tt=()=>{const [h,cats]=pick(TT);let vals;do{vals=cats.map(()=>R(2,16))}while(new Set(vals).size<cats.length);
+ const vis=`<table class="tt"><tr><th>${h}</th><th>Tally</th></tr>${cats.map((c,i)=>`<tr><td>${c}</td><td>${tally(vals[i],1.1)}</td></tr>`).join('')}</table>`;
+ const v=R(0,4),mx=vals.indexOf(Math.max(...vals)),mn=vals.indexOf(Math.min(...vals));
+ if(v===0){const i=R(0,cats.length-1);return NUM(`Look at the tally chart. How many for <b>${cats[i]}</b>?`,vals[i],{vis,why:`Count in fives: ${cats[i]} = <b>${vals[i]}</b>.`})}
+ if(v===1)return MC(`Which ${h.toLowerCase()} has the <b>most</b>?`,cats[mx],cats.filter((_,i)=>i!==mx),{vis,why:`${cats[mx]} has the longest tally: <b>${vals[mx]}</b>.`});
+ if(v===2)return MC(`Which ${h.toLowerCase()} has the <b>fewest</b>?`,cats[mn],cats.filter((_,i)=>i!==mn),{vis,why:`${cats[mn]} has the shortest tally: <b>${vals[mn]}</b>.`});
+ if(v===3){let i,j;do{i=R(0,cats.length-1);j=R(0,cats.length-1)}while(vals[i]<=vals[j]);return NUM(`How many <b>more</b> for ${cats[i]} than for ${cats[j]}?`,vals[i]-vals[j],{vis,why:`${cats[i]} = ${vals[i]}, ${cats[j]} = ${vals[j]}. ${vals[i]} − ${vals[j]} = <b>${vals[i]-vals[j]}</b>.`})}
+ const s=cats.slice(0,3);return NUM(`How many altogether for <b>${s.join(', ')}</b>?`,vals[0]+vals[1]+vals[2],{vis,why:`${vals.slice(0,3).join(' + ')} = <b>${vals[0]+vals[1]+vals[2]}</b>`})};
+G.cn=()=>{const lim=pick([20,40,50]);const ns=new Set();while(ns.size<6)ns.add(R(10,70));if(Math.random()<.5)ns.delete([...ns][0]),ns.add(lim);
+ const its=[...ns].map(n=>({label:String(n),r:n>lim?0:1,c:n%2?1:0}));return {t:'carroll',q:'Sort the numbers into the Carroll diagram. Tap a number, then tap its box.',cols:['Even','Not even'],rows:[`More than ${lim}`,`Not more than ${lim}`],items:its,why:`Even numbers end in 0, 2, 4, 6, 8. Careful: ${lim} itself is <b>not more than</b> ${lim}!`}};
+const AN=[['eagle',2,1],['parrot',2,1],['bee',6,1],['butterfly',6,1],['owl',2,1],['penguin',2,0],['dolphin',0,0],['fish',0,0],['snake',0,0],['tiger',4,0],['tortoise',4,0],['spider',8,0],['dog',4,0]];
+G.ca=()=>{const a=shuf(AN).slice(0,6);return {t:'carroll',q:'Sort the animals. Tap an animal, then tap its box.',cols:['Can fly','Cannot fly'],rows:['2 or fewer legs','More than 2 legs'],items:a.map(([n,l,f])=>({label:n,r:l<=2?0:1,c:f?0:1})),why:'Snakes, fish and dolphins have 0 legs — 0 is fewer than 2! Penguins have wings but cannot fly. Bees and butterflies have 6 legs.'}};
+const D2=['square','triangle','circle','pentagon','hexagon','rectangle','octagon'],D3=['cube','cuboid','sphere','cylinder','cone','square-based pyramid'];
+G.cs=()=>{const it=shuf([...shuf(D2).slice(0,3).map(l=>({label:l,r:0,c:0})),...shuf(D3).slice(0,3).map(l=>({label:l,r:0,c:1}))]);return {t:'carroll',q:'Sort the shape names. Tap a name, then tap its box.',cols:['2D shape (flat)','3D shape (solid)'],rows:[''],items:it,why:'2D shapes are flat (square, circle…). 3D shapes are solid (cube, sphere…).'}};
+G.cr=()=>{const v=[[R(3,9),R(2,6)],[R(2,7),R(2,8)]];const vis=`<table class="tt car"><tr><th></th><th>Can ride a bike</th><th>Cannot ride a bike</th></tr><tr><th>Can swim</th><td>${tally(v[0][0])}</td><td>${tally(v[0][1])}</td></tr><tr><th>Cannot swim</th><td>${tally(v[1][0])}</td><td>${tally(v[1][1])}</td></tr></table>`;
+ const qs=[['How many children <b>can swim</b>?',v[0][0]+v[0][1],`Add the whole “Can swim” row: ${v[0][0]} + ${v[0][1]}`],['How many children <b>cannot ride a bike</b>?',v[0][1]+v[1][1],`Add the whole “Cannot ride a bike” column: ${v[0][1]} + ${v[1][1]}`],['How many children <b>cannot swim and cannot ride a bike</b>?',v[1][1],'Look at one box only: bottom right'],['How many children <b>can swim and can ride a bike</b>?',v[0][0],'Look at one box only: top left']];
+ const [q,a,h]=pick(qs);return NUM(`Arun asked his friends if they can swim and ride a bike. ${q}`,a,{vis,why:`${h} = <b>${a}</b>.`})};
+G.cl=()=>{const vis=`<table class="tt car"><tr><th></th><th>?</th><th>?</th></tr><tr><th>?</th><td>1 3 5 7 9</td><td>2 4 6 8</td></tr><tr><th>?</th><td>11 13 15 17 19</td><td>10 12 14 16 18</td></tr></table>`;
+ const Q=pick([['LEFT column','Odd numbers',['Even numbers','More than 10','Less than 5']],['RIGHT column','Even numbers',['Odd numbers','Less than 10','More than 20']],['TOP row','Less than 10',['10 or more','Odd numbers','Even numbers']],['BOTTOM row','10 or more',['Less than 10','Odd numbers','Even numbers']]]);
+ return MC(`What is the best label for the <b>${Q[0]}</b> of this Carroll diagram?`,Q[1],Q[2],{vis,why:'Left column: odd numbers. Right column: even numbers. Top row: less than 10. Bottom row: 10 or more.'})};
+G.cw=()=>{const nm=pick(['Ann','Fred','Theo','Sally','Josh','Ted','Marnie','Avril']),g=R(0,1),h=R(0,1);const lab=(gg,hh)=>`${gg?'Wears glasses':'No glasses'} + ${hh?'wears a hat':'no hat'}`;
+ return MC(`${nm} ${h?'wears a hat':'does <b>not</b> wear a hat'} and ${g?'wears glasses':'does <b>not</b> wear glasses'}. Which box of the Carroll diagram?`,lab(g,h),[lab(1-g,h),lab(g,1-h),lab(1-g,1-h)],{why:`Find the <b>${g?'Wears glasses':'No glasses'}</b> column and the <b>${h?'Wears a hat':'No hat'}</b> row.`})};
+
+/* ---------- islands ---------- */
+const ISL=[
+ {id:'num',name:'Number Island',ch:'Chapter 1',sub:'Numbers to 100 · words · place value · sequences · ordinals',c:'#f27b2b',n:12,gens:['fig','words','wtype','part','value','rep','oddm','oddf','cmp','order','lread','lplace','next','rule','desc','extend','ord','hsq','est','digits','miss','tens']},
+ {id:'geo',name:'Shape Kingdom',ch:'Chapter 2',sub:'3D shapes · 2D shapes · symmetry · halves & quarters',c:'#139a8c',n:12,gens:['n3','p3','rid','r3','v3','c3','n2','sides2','poly','v5','r2','sym','let','slc','mir','fs','fu','fm','fw']},
+ {id:'len',name:'Ruler Ridge',ch:'Chapter 3',sub:'Measuring with a ruler · cm and m · total and difference',c:'#2f7fe0',n:10,gens:['ru','ru2','unit','estl','foot','lc','lad','ol','lf','ru']},
+ {id:'sta',name:'Tally Town',ch:'Chapter 4',sub:'Tally charts · Carroll diagrams',c:'#7d55e0',n:10,gens:['tr','tp','tt','tt','cn','ca','cs','cr','cl','cw']},
+ {id:'trk',name:'Tricky Cave',ch:'Watch out!',sub:'Traps from Haru’s revision booklets',c:'#d62f55',n:12,gens:[()=>G.value(1),()=>G.lplace(1),()=>G.lread(1),()=>G.extend(),()=>G.fig(1),()=>G.digits(1),()=>G.words(),()=>G.cmp(1),()=>G.p3(1),()=>G.poly(1),()=>G.ru(1),()=>G.fu(1),()=>G.ord(1),()=>G.c3(1)]},
+ {id:'mock',name:'Final Test',ch:'Mock test',sub:'20 mixed questions, just like tomorrow',c:'#e09a00',n:20}];
+
+let S={coins:0,stars:{}};try{Object.assign(S,JSON.parse(localStorage.getItem('haruMathP2')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('haruMathP2',JSON.stringify(S))}catch(e){}};
+const coinsUI=()=>{$('#coins').textContent=S.coins};
+const show=id=>{['home','play','end'].forEach(s=>$('#'+s).hidden=s!==id);window.scrollTo(0,0)};
+const starTxt=n=>'★'.repeat(n)+`<i>${'★'.repeat(3-n)}</i>`;
+function home(){$('#isls').innerHTML=ISL.map(i=>`<button class="isl" style="--c:${i.c}" data-id="${i.id}"><small>${i.ch}</small><h3>${i.name}</h3><span>${i.sub}</span><div class="st">${starTxt(S.stars[i.id]||0)}</div></button>`).join('');
+ document.querySelectorAll('.isl').forEach(b=>b.onclick=()=>start(b.dataset.id));coinsUI();show('home')}
+const gfn=g=>typeof g==='function'?g:()=>G[g]();
+function fill(gens,n){const out=[],seen=new Set();let bag=[],guard=0;while(out.length<n&&guard++<400){if(!bag.length)bag=shuf(gens);let q;try{q=gfn(bag.pop())()}catch(e){console.error(e);continue}const key=q.q+(q.vis||'').slice(0,300)+(q.opts||[]).join('');if(seen.has(key))continue;seen.add(key);out.push(q)}return out}
+function build(id){if(id==='mock'){const g=k=>ISL.find(i=>i.id===k).gens;return shuf([...fill(g('num'),6),...fill(g('geo'),6),...fill(g('len'),4),...fill(g('sta'),4)])}const I=ISL.find(i=>i.id===id);return fill(I.gens,I.n)}
+let RD=null,Q=null,ST={};
+function start(id,list){RD={id,qs:list||build(id),i:0,score:0,wrong:[],retry:!!list};$('#islname').textContent=ISL.find(i=>i.id===id).name+(list?' · mistakes':'');show('play');render()}
+
+/* ---------- rendering question types ---------- */
+function render(){Q=RD.qs[RD.i];ST={done:false};$('#qn').textContent=`${RD.i+1} / ${RD.qs.length}`;$('#progi').style.width=(RD.i/RD.qs.length*100)+'%';
+ $('#prompt').innerHTML=Q.q;const V=$('#vis');V.innerHTML=Q.vis||'';V.hidden=!Q.vis;$('#fb').hidden=true;const A=$('#ans');A.innerHTML='';T[Q.t](A)}
+const T={
+ mc(A){A.innerHTML=`<div class="opts${Q.big?' big':''}${Q.row?' row':''}">${Q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>`;
+  A.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(ST.done)return;const ok=Q.opts[+b.dataset.i]===Q.a;b.classList.add(ok?'good':'badc');if(!ok)A.querySelectorAll('.opt').forEach(x=>{if(Q.opts[+x.dataset.i]===Q.a)x.classList.add('good')});done(ok)})},
+ num(A){ST.v='';A.innerHTML=`<div class="numwrap"><div class="disp" id="disp">&nbsp;</div><div class="pad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].map(k=>`<button class="key${k==='OK'?' okk':''}" data-k="${k}">${k}</button>`).join('')}</div></div>`;
+  A.querySelectorAll('.key').forEach(b=>b.onclick=()=>key(b.dataset.k))},
+ text(A){A.innerHTML='<div class="txtw"><input id="tin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the words here"><button class="go" id="tgo">Check</button></div>';
+  const go=()=>{if(ST.done)return;const v=norm($('#tin').value);if(!v)return;const ok=Q.acc.some(x=>norm(x)===v);$('#tin').classList.add(ok?'good':'badc');$('#tin').disabled=true;done(ok)};
+  $('#tgo').onclick=go;$('#tin').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();go()}}},
+ multi(A){ST.s=new Set();A.innerHTML=`<p class="hint">Tap every right answer, then press Check.</p><div class="opts">${Q.items.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div><button class="go" id="mgo">Check</button>`;
+  A.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(ST.done)return;const i=+b.dataset.i;ST.s.has(i)?ST.s.delete(i):ST.s.add(i);b.classList.toggle('sel')});
+  $('#mgo').onclick=()=>{if(ST.done)return;const ok=Q.items.every((_,i)=>ST.s.has(i)===Q.good.includes(i));A.querySelectorAll('.opt').forEach(b=>{const i=+b.dataset.i;b.classList.remove('sel');if(Q.good.includes(i))b.classList.add(ST.s.has(i)?'good':'miss');else if(ST.s.has(i))b.classList.add('badc')});$('#mgo').remove();done(ok)}},
+ order(A){ST.seq=[];const draw=()=>{A.innerHTML=`<p class="hint">Tap them in order: ${Q.dir==='asc'?'smallest → greatest':'greatest → smallest'}</p><div class="slots">${Q.items.map((_,k)=>`<div class="slot">${ST.seq[k]!=null?Q.items[ST.seq[k]].label:''}</div>`).join('')}</div><div class="opts">${Q.items.map((it,i)=>`<button class="opt" data-i="${i}" ${ST.seq.includes(i)?'disabled':''}>${it.label}</button>`).join('')}</div><button class="ghost" id="ore" style="margin-top:10px">Start again</button>`;
+   A.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(ST.done)return;ST.seq.push(+b.dataset.i);if(ST.seq.length===Q.items.length)check();else draw()});$('#ore').onclick=()=>{if(!ST.done){ST.seq=[];draw()}}};
+  const check=()=>{draw();const v=ST.seq.map(i=>Q.items[i].v);const ok=v.every((x,i)=>!i||(Q.dir==='asc'?x>v[i-1]:x<v[i-1]));A.querySelectorAll('.slot').forEach(s=>s.classList.add(ok?'good':'badc'));$('#ore').remove();done(ok)};draw()},
+ line(A){ST.v=null;A.innerHTML=`<div class="vis">${nline(null,Q.labels)}</div><p class="hint">Tap the line where the number goes, then press Check.</p><button class="go" id="lgo">Check</button>`;
+  const sv=A.querySelector('svg');sv.style.cursor='pointer';sv.style.touchAction='manipulation';
+  sv.addEventListener('pointerdown',e=>{if(ST.done)return;const r=sv.getBoundingClientRect();ST.v=Math.max(0,Math.min(100,Math.round(((e.clientX-r.left)*640/r.width-40)/5.6)));sv.querySelector('#mk')?.remove();sv.insertAdjacentHTML('beforeend',`<g id="mk">${arr(ST.v,'#3b82f6')}</g>`)});
+  $('#lgo').onclick=()=>{if(ST.done)return;if(ST.v==null){$('#lgo').textContent='Tap the line first!';return}const ok=Math.abs(ST.v-Q.target)<=Q.tol;sv.querySelector('#mk')?.remove();sv.insertAdjacentHTML('beforeend',arr(ST.v,ok?'#16a35a':'#e2445c','you: '+ST.v)+(ok?'':arr(Q.target,'#16a35a',String(Q.target))));$('#lgo').remove();done(ok)}},
+ fields(A){ST.f=Q.parts.map(p=>typeof p==='string'?null:'');A.innerHTML=`<div class="sent">${Q.parts.map((p,i)=>typeof p==='string'?p:p.k==='num'?`<input class="fin" inputmode="numeric" data-i="${i}">`:`<span class="segs" data-i="${i}">${p.o.map(o=>`<button class="seg" data-v="${o}">${o}</button>`).join('')}</span>`).join('')}</div><button class="go" id="fgo">Check</button>`;
+  A.querySelectorAll('.fin').forEach(n=>n.oninput=()=>{ST.f[+n.dataset.i]=n.value.trim()});
+  A.querySelectorAll('.segs').forEach(sg=>sg.querySelectorAll('.seg').forEach(b=>b.onclick=()=>{if(ST.done)return;sg.querySelectorAll('.seg').forEach(x=>x.classList.remove('on'));b.classList.add('on');ST.f[+sg.dataset.i]=b.dataset.v}));
+  $('#fgo').onclick=()=>{if(ST.done)return;if(ST.f.some(v=>v===''))return void($('#fgo').textContent='Fill in every part!');let ok=true;Q.parts.forEach((p,i)=>{if(typeof p==='string')return;const g=String(ST.f[i]).toLowerCase()===String(p.a);ok=ok&&g;const el=A.querySelector(`[data-i="${i}"]`);el.classList.add(g?'good':'badc');if(p.k==='num'){el.style.borderColor=g?'#16a35a':'#e2445c';el.disabled=true}else el.style.outline=`3px solid ${g?'#16a35a':'#e2445c'}`});$('#fgo').remove();done(ok)}},
+ carroll(A){ST.pl=Q.items.map(()=>null);ST.sel=null;const nc=Q.cols.length,hasR=Q.rows[0]!=='';
+  const chip=i=>`<button class="chip${ST.sel===i?' sel':''}" data-c="${i}">${Q.items[i].label}</button>`;
+  const draw=()=>{let g=`<div class="cgrid" style="grid-template-columns:${hasR?'minmax(70px,.6fr) ':''}repeat(${nc},minmax(0,1fr))">${hasR?'<div></div>':''}${Q.cols.map(c=>`<div class="h">${c}</div>`).join('')}`;
+   Q.rows.forEach((r,ri)=>{if(hasR)g+=`<div class="h">${r}</div>`;Q.cols.forEach((_,ci)=>{g+=`<div class="cell${ST.sel!=null?' tgt':''}" data-r="${ri}" data-cc="${ci}">${Q.items.map((_,i)=>i).filter(i=>ST.pl[i]&&ST.pl[i][0]===ri&&ST.pl[i][1]===ci).map(chip).join('')}</div>`})});g+='</div>';
+   A.innerHTML=`<div class="pool">${Q.items.map((_,i)=>i).filter(i=>!ST.pl[i]).map(chip).join('')||'<span class="hint">All sorted! Press Check.</span>'}</div>${g}<button class="go" id="cgo">Check</button>`;
+   A.querySelectorAll('.chip').forEach(b=>b.onclick=e=>{e.stopPropagation();if(ST.done)return;const i=+b.dataset.c;ST.sel=ST.sel===i?null:i;draw()});
+   A.querySelectorAll('.cell').forEach(c=>c.onclick=()=>{if(ST.done||ST.sel==null)return;ST.pl[ST.sel]=[+c.dataset.r,+c.dataset.cc];ST.sel=null;draw()});
+   $('#cgo').onclick=()=>{if(ST.done)return;if(ST.pl.some(p=>!p)){$('#cgo').textContent='Sort every card first!';return}ST.done=true;let ok=true;
+    A.querySelectorAll('.chip').forEach(b=>{const i=+b.dataset.c,it=Q.items[i],g=ST.pl[i][0]===it.r&&ST.pl[i][1]===it.c;ok=ok&&g;b.classList.add(g?'good':'badc')});$('#cgo').remove();ST.done=false;done(ok,ok?'':'Red cards are in the wrong box.')}};draw()}
+};
+const norm=s=>s.toLowerCase().replace(/\band\b/g,'').replace(/[^a-z0-9]/g,'');
+function key(k){if(!Q||Q.t!=='num'||ST.done)return;if(k==='⌫')ST.v=ST.v.slice(0,-1);else if(k==='OK'){if(!ST.v)return;const ok=+ST.v===+Q.a;$('#disp').classList.add(ok?'good':'badc');done(ok);return}else if(ST.v.length<3)ST.v+=k;$('#disp').innerHTML=ST.v||'&nbsp;'}
+document.addEventListener('keydown',e=>{if($('#play').hidden||!Q)return;if(ST.done){if(e.key==='Enter'){e.preventDefault();nextQ()}return}if(Q.t==='num'){if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('⌫');else if(e.key==='Enter'){e.preventDefault();key('OK')}}});
+
+/* ---------- feedback, sound, speech ---------- */
+let AC=null;function beep(ok){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;(ok?[660,880,1175]:[300,220]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ok?'triangle':'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*.09);g.gain.exponentialRampToValueAtTime(.2,t+i*.09+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.09+.25);o.connect(g).connect(AC.destination);o.start(t+i*.09);o.stop(t+i*.09+.3)})}catch(e){}}
+function burst(){const b=document.createElement('div');b.className='burst';b.innerHTML=Array.from({length:16},(_,i)=>`<i style="background:${['#ff8a3d','#ffd23f','#16a394','#3b82f6','#e2445c'][i%5]};--x:${R(-180,180)}px;--y:${R(-200,60)}px"></i>`).join('');document.body.appendChild(b);setTimeout(()=>b.remove(),1000)}
+const PRAISE=['Brilliant!','Correct!','Super!','Well done, Haru!','Yes! Great thinking!','Fantastic!'];
+function done(ok,extra=''){ST.done=true;if(ok){RD.score++;S.coins++;save();coinsUI();burst()}else RD.wrong.push(Q);beep(ok);
+ const fb=$('#fb');fb.hidden=false;fb.className='fb '+(ok?'ok':'no');
+ $('#fbt').innerHTML=ok?pick(PRAISE):'Not quite.'+(Q.showA===false||['multi','order','line','fields','carroll'].includes(Q.t)?'':` The answer is <b>${Q.a}</b>.`)+(extra?' '+extra:'');
+ $('#fbw').innerHTML=Q.why||'';$('#nextb').textContent=RD.i+1<RD.qs.length?'Next →':'See my score';setTimeout(()=>fb.scrollIntoView({behavior:'smooth',block:'nearest'}),50)}
+function nextQ(){if(!ST.done)return;RD.i++;if(RD.i<RD.qs.length){render();window.scrollTo({top:0})}else end()}
+function end(){$('#progi').style.width='100%';const n=RD.qs.length,p=RD.score/n,st=p>=.9?3:p>=.7?2:p>=.4?1:0;if(!RD.retry){S.stars[RD.id]=Math.max(S.stars[RD.id]||0,st);save()}
+ $('#endt').textContent=st===3?'Amazing, Haru!':st===2?'Great job!':st===1?'Good try!':'Keep practising!';$('#ends').innerHTML=starTxt(st);$('#endsc').textContent=`${RD.score} out of ${n} correct`;
+ $('#retryw').hidden=!RD.wrong.length;
+ const tmp=document.createElement('div');$('#mist').innerHTML=RD.wrong.length?`<h3>Let’s look at the tricky ones</h3>${RD.wrong.map(q=>{tmp.innerHTML=q.q.replaceAll(BX,' ___ ');return `<div class="mi">${tmp.textContent}<br>${q.showA===false||['multi','order','line','fields','carroll'].includes(q.t)?'':`Answer: <b>${q.a}</b><br>`}<span>${q.why||''}</span></div>`}).join('')}`:'<h3 style="text-align:center">No mistakes — perfect!</h3>';show('end')}
+function speak(){try{const tmp=document.createElement('div');tmp.innerHTML=Q.q.replaceAll(BX,' blank ').replace(/<div class="cmp">/,' ');let t=tmp.textContent.replace(/>/g,' greater than ').replace(/</g,' less than ').replace(/½/g,'one half').replace(/−/g,' minus ');
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.82;const v=speechSynthesis.getVoices().find(v=>v.lang==='en-GB')||speechSynthesis.getVoices().find(v=>/^en/.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+$('#sayb').onclick=speak;$('#nextb').onclick=nextQ;$('#homeb').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}home()};
+$('#tomap').onclick=home;$('#again').onclick=()=>start(RD.id);$('#retryw').onclick=()=>start(RD.id,shuf(RD.wrong));
+window.__G=G;window.__build=build;window.__start=start;
+home();
+}
+</script>
+</body></html>

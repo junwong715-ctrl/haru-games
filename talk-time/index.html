@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talk Time</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cheerful, patient playground chat for a 7-year-old.
+   IDEA: a picture-book conversation — a friend asks, Haru answers in a speech bubble.
+   PICTURE: a big round friend character with a speech bubble holding the question.
+   COLOUR and TYPE: sky blue field, white bubbles, sunny yellow accent; Baloo 2 + Nunito.
+   LAYOUT: one centred column, big tap targets, stacks naturally on phone. */
+:root{color-scheme:light dark;--bg:light-dark(#3d8be8,#10264a);--card:light-dark(#ffffff,#1b3560);--ink:light-dark(#1d2440,#f3f6ff);--soft:light-dark(#5b6583,#b9c4e4);--sun:#ffc83d;--ok:#22a861;--bad:#ef5b4c;--line:light-dark(#dfe6f5,#2d4a7c);--tile:light-dark(#fff6d6,#3a3a22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,.btn,.opt,.tile{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:clamp(16px,4vw,32px) 16px 48px}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+.btn{background:var(--sun);color:#3a2a00;font-weight:800;font-size:20px;border-radius:18px;padding:12px 22px;min-height:52px;box-shadow:0 5px 0 #d99c00}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #d99c00}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:0 5px 0 var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#fff;margin-bottom:14px}
+.top h1{margin:0;font-size:clamp(32px,7vw,46px);line-height:1.05}
+.top small{display:block;font-family:Nunito;font-size:15px;opacity:.9}
+.stars{font-family:"Baloo 2";font-weight:800;font-size:22px;background:rgba(255,255,255,.18);border-radius:999px;padding:6px 14px;white-space:nowrap}
+</style>
+<header class="top">
+  <h1>Talk Time<small>Listen, then answer like a friend</small></h1>
+  <div class="stars" id="starBox" aria-live="polite">★ 0</div>
+</header>
+
+<!-- HOME -->
+<style>
+.card{background:var(--card);border-radius:26px;padding:clamp(18px,4vw,28px);box-shadow:0 10px 0 rgba(0,0,0,.12)}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:6px 0 22px}
+.lv{background:var(--bg);color:#fff;border-radius:22px;padding:18px;text-align:left;min-height:140px;display:flex;flex-direction:column;gap:6px;box-shadow:0 6px 0 rgba(0,0,0,.18);border:4px solid transparent}
+.lv[aria-pressed=true]{border-color:var(--sun)}
+.lv b{font-family:"Baloo 2";font-size:26px;line-height:1.05}
+.lv span{font-size:15px;opacity:.95}
+.lv .best{margin-top:auto;font-weight:800;color:var(--sun)}
+.lbl{font-family:"Baloo 2";font-weight:700;font-size:20px;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.chip{background:var(--line);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:800;font-size:16px}
+.chip[aria-pressed=true]{background:var(--sun);color:#3a2a00}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.note{color:var(--soft);font-size:14px;margin:16px 0 0}
+</style>
+<section id="home" class="card">
+  <p class="lbl">Pick a level</p>
+  <div class="levels">
+    <button class="lv" data-lv="1" aria-pressed="true"><b>Level 1 · Choose</b><span>Hear a question. Pick the best answer from 4.</span><span class="best" id="best1"></span></button>
+    <button class="lv" data-lv="2" aria-pressed="false"><b>Level 2 · Build</b><span>Put the words in order. Watch out for tricky words like go / went, and add the right punctuation  ,  .  ?  !</span><span class="best" id="best2"></span></button>
+  </div>
+  <p class="lbl">Pick a topic</p>
+  <div class="chips" id="topics"></div>
+  <div class="row">
+    <button class="btn" id="startBtn">Start ▶</button>
+    <label class="row" style="gap:8px;font-weight:800"><input type="checkbox" id="jpOn" style="width:22px;height:22px"> Japanese help</label>
+  </div>
+  <p class="note">10 questions each round. Sound uses your device's English voice — turn the volume up.</p>
+</section>
+
+<!-- PLAY -->
+<style>
+.stage{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:start;margin-bottom:16px}
+.pal{width:110px;height:110px}
+.bubble{position:relative;background:var(--card);border-radius:24px;padding:16px 18px;box-shadow:0 8px 0 rgba(0,0,0,.12)}
+.bubble::before{content:"";position:absolute;left:-14px;top:34px;border:14px solid transparent;border-right-color:var(--card);border-left:0}
+.q{font-family:"Baloo 2";font-weight:800;font-size:clamp(24px,5.4vw,32px);line-height:1.15;margin:0}
+.jp{color:var(--soft);font-size:16px;margin:6px 0 0}
+.say{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.say button{background:var(--line);border-radius:14px;padding:6px 14px;min-height:44px;font-weight:800;font-size:16px}
+.prog{height:12px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-bottom:16px}
+.prog i{display:block;height:100%;background:var(--sun);width:0;transition:width .3s}
+.opts{display:grid;gap:12px}
+.opt{background:var(--card);border-radius:20px;padding:14px 18px;min-height:64px;text-align:left;font-size:clamp(20px,4.6vw,24px);font-weight:700;box-shadow:0 6px 0 var(--line);border:4px solid transparent;display:flex;gap:12px;align-items:center}
+.opt em{font-style:normal;background:var(--line);border-radius:10px;width:36px;height:36px;display:grid;place-items:center;flex:none;font-size:18px}
+.opt.right{border-color:var(--ok);background:light-dark(#e6f8ee,#143d2a)}
+.opt.wrong{border-color:var(--bad);background:light-dark(#fdeceb,#4a1d1d)}
+.fb{min-height:56px;margin:16px 0 0;font-family:"Baloo 2";font-weight:800;font-size:24px;color:#fff;text-align:center}
+.next{display:flex;justify-content:center;margin-top:8px}
+@media(max-width:520px){.stage{grid-template-columns:72px 1fr}.pal{width:72px;height:72px}}
+</style>
+<section id="play" class="hide">
+  <div class="prog"><i id="progBar"></i></div>
+  <div class="stage">
+    <svg class="pal" viewBox="0 0 120 120" aria-hidden="true">
+      <ellipse cx="60" cy="112" rx="36" ry="6" fill="rgba(0,0,0,.18)"/>
+      <circle cx="60" cy="60" r="50" fill="#ffd36b"/>
+      <path d="M18 52 Q22 12 60 10 Q98 12 102 52 Q90 30 60 32 Q30 30 18 52Z" fill="#6b4226"/>
+      <circle cx="44" cy="60" r="7" fill="#1d2440"/><circle cx="76" cy="60" r="7" fill="#1d2440"/>
+      <circle cx="46" cy="58" r="2.2" fill="#fff"/><circle cx="78" cy="58" r="2.2" fill="#fff"/>
+      <circle cx="32" cy="76" r="7" fill="#ff9c8a" opacity=".7"/><circle cx="88" cy="76" r="7" fill="#ff9c8a" opacity=".7"/>
+      <path id="mouth" d="M46 80 Q60 94 74 80" stroke="#1d2440" stroke-width="5" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="bubble">
+      <p class="q" id="qText"></p>
+      <p class="jp hide" id="qJp"></p>
+      <div class="say"><button id="hear">🔊 Hear</button><button id="slow">🐢 Slow</button></div>
+    </div>
+  </div>
+
+  <div id="l1" class="opts"></div>
+
+  <style>
+  .line{background:var(--card);border-radius:22px;min-height:84px;padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;border:4px dashed var(--line);margin-bottom:14px}
+  .line.right{border:4px solid var(--ok)}.line.wrong{border:4px solid var(--bad)}
+  .line:empty::before{content:"Tap the words to make your answer";color:var(--soft);padding:8px}
+  .bank{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:14px}
+  .tile{background:var(--tile);border-radius:14px;padding:8px 16px;min-height:52px;font-size:clamp(20px,4.8vw,24px);font-weight:700;box-shadow:0 5px 0 rgba(0,0,0,.15)}
+  .tile.used{visibility:hidden}
+  .blbl{color:#fff;font-family:"Baloo 2";font-weight:800;font-size:18px;margin:0 0 6px;text-align:center}
+  .pbank{background:rgba(255,255,255,.18);border-radius:20px;padding:12px;max-width:420px;margin-inline:auto;margin-bottom:18px}
+  .tile.p{min-width:52px;font-size:32px;line-height:1;background:light-dark(#e3efff,#24406e)}
+  .ctrl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  .answer{background:light-dark(#e6f8ee,#143d2a);border-radius:16px;padding:10px 14px;font-family:"Baloo 2";font-weight:800;font-size:22px;margin-top:12px;text-align:center}
+  </style>
+  <div id="l2" class="hide">
+    <div class="line" id="line" aria-label="Your answer"></div>
+    <p class="blbl">Words</p>
+    <div class="bank" id="bank"></div>
+    <p class="blbl">Punctuation</p>
+    <div class="bank pbank" id="pbank"></div>
+    <div class="ctrl">
+      <button class="btn ghost" id="undo">↩ Undo</button>
+      <button class="btn ghost" id="clear">Clear</button>
+      <button class="btn ghost" id="hint">💡 Hint</button>
+      <button class="btn" id="check">Check ✓</button>
+    </div>
+    <div class="answer hide" id="answer"></div>
+  </div>
+
+  <p class="fb" id="fb" aria-live="polite"></p>
+  <div class="next"><button class="btn hide" id="nextBtn">Next ▶</button></div>
+  <div class="next" style="margin-top:18px"><button class="btn ghost" id="quit" style="font-size:16px;min-height:44px">Stop</button></div>
+</section>
+
+<!-- END -->
+<style>
+.big{font-size:clamp(44px,10vw,64px);line-height:1;margin:0;text-align:center}
+.endmsg{text-align:center;font-family:"Baloo 2";font-weight:800;font-size:24px;margin:8px 0 18px}
+.review{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:10px}
+.review li{background:var(--bg);color:#fff;border-radius:16px;padding:10px 14px}
+.review b{display:block;font-family:"Baloo 2";font-size:19px}
+.review span{color:var(--sun);font-weight:800}
+</style>
+<section id="end" class="card hide">
+  <p class="big" id="endStars"></p>
+  <p class="endmsg" id="endMsg"></p>
+  <p class="lbl" id="revTitle">Let's practise these again:</p>
+  <ul class="review" id="review"></ul>
+  <div class="row" style="justify-content:center">
+    <button class="btn" id="again">Play again</button>
+    <button class="btn ghost" id="home2">Home</button>
+  </div>
+</section>
+
+</div>
+
+<script>
+{
+// [topic, question, Japanese help, [correct, wrong, wrong, wrong], Level 2 sentence, [tricky words]]
+const Q=[
+['school','Do you like your new school?','あたらしい がっこうは すき？',['Yes, I do. My teacher is nice.','Yes, I am. My teacher is nice.','Yes, I did. It was nice.',"I'm seven."],'I like my new school because it is big.',['likes','are']],
+['school',"What's your favourite subject?",'いちばん すきな かもくは なに？',['My favourite subject is Maths.','Yes, I do.','I am Maths.','In the classroom.'],'My favourite subject is English.',['are','subjects']],
+['school',"What's your teacher's name?",'せんせいの なまえは なに？',['Her name is Miss Betty.','My name is Haru.','She is seven.','Yes, she is.'],'Her name is Miss Betty.',['She','are']],
+['school','Which class are you in?','なんくみ？',["I'm in 2D.",'Yes, I am.','I like my class.',"It's in my bag."],'I am in class 2D.',['is','on']],
+['school','Did you finish your homework?','しゅくだい おわった？',['Yes, I did.','Yes, I do.','Yes, I finish it tomorrow.',"It's my homework."],'Yes, I did it yesterday.',['do','does']],
+['school','What do you do at recess?','やすみじかんに なにを するの？',['I play with my friends.','I played tomorrow.','Yes, I do.',"It's at ten o'clock."],'I play football with my friends.',['plays','playing']],
+['school','Why do you like your school?','どうして がっこうが すきなの？',['Because I have lots of friends.','Yes, I like.','At school.','Because I has many friend.'],'Because I have a lot of friends.',['has','friend']],
+['friends','Do you want to play with me?','いっしょに あそぶ？',["Yes, let's play!",'Yes, I am.','No, I play yesterday.',"I'm seven."],"Yes, let's play tag together!",['plays','lets']],
+['friends',"Who's your best friend?",'いちばんの ともだちは だれ？',['My best friend is Jasper.','He is seven.','Yes, he is.','In my class.'],'My best friend is in my class.',['are','on']],
+['friends','Can I borrow your eraser?','けしゴム かしてくれる？',['Sure, here you are.','Yes, I am.',"It's red.","No, I don't."],'Sure, here you are.',['is','your']],
+['friends','Are you OK?','だいじょうぶ？',["Yes, I'm OK. Thank you.",'Yes, I do.',"I'm seven.",'Yes, you are.'],'I fell down but I am OK.',['fall','is']],
+['me','How old are you?','なんさい？',["I'm seven years old.","I'm fine.",'Yes, I am.',"I'm in Macau."],'I am seven years old.',['is','year']],
+['me','Where are you from?','どこから きたの？',["I'm from Japan.","I'm seven.",'Yes, I am.','I go to Japan.'],'I am from Japan.',['are','at']],
+['me','Can you speak Japanese?','にほんご はなせる？',['Yes, I can.','Yes, I do.','Yes, I am.','Yes, I speak.'],'I can speak Japanese and English.',['speaks','speaking']],
+['me','When is your birthday?','たんじょうびは いつ？',["It's in June.","I'm seven.","It's a cake.",'Yes, it is.'],'My birthday is in June.',['on','are']],
+['family','Do you have a pet?','ペットを かっている？',["No, I don't. But I want a dog.","No, I'm not.",'Yes, I am a dog.',"No, I didn't."],'I want to have a dog.',['wants','has']],
+['family','Who takes you to school?','だれが がっこうに つれていってくれるの？',['My mum takes me to school.','I take bus.','Yes, she does.',"At eight o'clock."],'My mum takes me to school.',['take','I']],
+['family','How do you come to school?','どうやって がっこうに くるの？',['I come by bus.','Yes, I come.','I came by bus tomorrow.','I come by a bus.'],'I go to school by bus.',['goes','on']],
+['food','What do you want to eat?','なにが たべたい？',['I want a sandwich, please.','Yes, please.','I eat yesterday.',"It's lunch time."],'I want some noodles, please.',['wants','noodle']],
+['food','What did you have for lunch?','おひるごはんに なにを たべたの？',['I had rice and chicken.','I have rice tomorrow.','Yes, I did.',"At twelve o'clock."],'I had rice and fish for lunch.',['have','has']],
+['food','Would you like some more?','もっと たべる？',["Yes, please. It's yummy!",'Yes, I do.',"No, I'm not.",'Yes, I like more.'],'Yes, please. It is yummy!',['are','its']],
+['play','What do you like doing?','なにを するのが すき？',['I like drawing.','I like draw.','Yes, I do.','I drawing yesterday.'],'I like playing football after school.',['play','plays']],
+['play','Can you swim?','およげる？',['Yes, I can.','Yes, I do.','Yes, I am.','Yes, I swim.'],'I can swim very fast.',['swims','swimming']],
+['play','What do you want to be when you grow up?','おおきくなったら なにに なりたい？',['I want to be a doctor.','I want be doctor.',"I'm seven.",'Yes, I want.'],'I want to be a scientist.',['wants','an']],
+['weekend','What did you do at the weekend?','しゅうまつ なにを したの？',['I went to the park.','I go to the park.','Yes, I did.','I will go to the park.'],'I went to the park with my dad.',['go','goes']],
+['weekend','Did you have fun?','たのしかった？',['Yes, I did. It was great!','Yes, I do.','Yes, I have.','Yes, it is great.'],'Yes, it was so much fun!',['is','were']],
+['weekend','Where did you go?','どこに いったの？',['I went to the beach.','I go to the beach.','Yes, I went.','With my mum.'],'We went to the beach on Sunday.',['go','in']],
+['weekend','What are you going to do tomorrow?','あしたは なにを するの？',["I'm going to see my grandma.",'I went to see my grandma.','Yes, I am.','I see grandma yesterday.'],'I am going to visit my grandma.',['went','go']],
+['feelings','How are you today?','きょうの ちょうしは どう？',["I'm good, thank you.","I'm seven.",'Yes, I am.',"I'm at school."],'I feel happy today because it is sunny.',['feels','are']],
+['feelings',"What's wrong?",'どうしたの？',['I hurt my knee.',"It's wrong.",'Yes, I do.','I hurts my knee.'],'I hurt my hand in PE.',['hurts','on']],
+['feelings','Do you need to go to the toilet?','トイレに いきたい？',['Yes, please. Can I go now?','Yes, I am.',"No, I'm not.",'Yes, I needs.'],'Can I go to the toilet, please?',['goes','Do']],
+['feelings',"What's the weather like today?",'きょうの てんきは どう？',["It's sunny and hot.",'I like sunny.','Yes, it is.','It was sunny tomorrow.'],'It is rainy and cold today.',['are','rain']]
+];
+const TOPICS=[['all','All'],['school','School'],['friends','Friends'],['me','About me'],['family','Family'],['food','Food'],['play','Play'],['weekend','Weekend'],['feelings','Feelings']];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tok=s=>s.match(/[A-Za-z0-9']+|[.,?!]/g);
+const fmt=a=>a.join(' ').replace(/ ([.,?!])/g,'$1');
+const isP=w=>/^[.,?!]$/.test(w);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+let level=1,topic='all',round=[],idx=0,stars=0,misses=[],tries=0,locked=false,placed=[],tiles=[];
+const st=store.get('talktime')||{};
+if(st.level)level=st.level; if(st.topic)topic=st.topic; $('jpOn').checked=!!st.jp;
+
+// voice
+let voice=null;
+const pickVoice=()=>{if(!('speechSynthesis'in window))return;const v=speechSynthesis.getVoices();voice=v.find(x=>/en-GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null};
+if('speechSynthesis'in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function speak(t,rate=0.8){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(voice)u.voice=voice;u.lang=voice?voice.lang:'en-GB';u.rate=rate;speechSynthesis.speak(u)}
+
+function save(){store.set('talktime',{level,topic,jp:$('jpOn').checked})}
+function renderHome(){
+  document.querySelectorAll('.lv').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lv==level));
+  $('topics').innerHTML=TOPICS.map(([k,n])=>`<button class="chip" data-t="${k}" aria-pressed="${k===topic}">${n}</button>`).join('');
+  const best=store.get('talktime-best')||{};
+  $('best1').textContent=best[1]!=null?`Best: ${best[1]} / 10`:'';
+  $('best2').textContent=best[2]!=null?`Best: ${best[2]} / 10`:'';
+}
+function show(id){['home','play','end'].forEach(s=>$(s).classList.toggle('hide',s!==id));window.scrollTo(0,0)}
+
+function start(){
+  const pool=Q.filter(q=>topic==='all'||q[0]===topic);
+  round=shuffle(pool).slice(0,10); if(round.length<10){while(round.length<10)round.push(...shuffle(pool));round=round.slice(0,10)}
+  idx=0;stars=0;misses=[];$('starBox').textContent='★ 0';
+  $('l1').classList.toggle('hide',level!==1);$('l2').classList.toggle('hide',level!==2);
+  show('play');load();
+}
+function load(){
+  const q=round[idx];tries=0;locked=false;
+  $('progBar').style.width=(idx/round.length*100)+'%';
+  $('qText').textContent=q[1];$('qJp').textContent=q[2];$('qJp').classList.toggle('hide',!$('jpOn').checked);
+  $('fb').textContent='';$('nextBtn').classList.add('hide');
+  if(level===1){
+    $('l1').innerHTML=shuffle(q[3]).map((o,i)=>`<button class="opt" data-o="${esc(o)}"><em>${'ABCD'[i]}</em><span>${esc(o)}</span></button>`).join('');
+  }else{
+    tiles=shuffle([...tok(q[4]),...q[5],q[4].trim().endsWith('?')?'.':'?']).map((w,i)=>({w,i}));placed=[];
+    $('answer').classList.add('hide');$('line').className='line';drawL2();
+  }
+  setTimeout(()=>speak(q[1]),250);
+}
+function finishQ(ok,correctText){
+  locked=true;
+  if(ok){stars++;$('starBox').textContent='★ '+stars}
+  else misses.push(round[idx]);
+  $('fb').textContent=ok?['Great answer!','Well done!','Super!','You got it!'][Math.floor(Math.random()*4)]:'Good try! Listen to the answer.';
+  speak(correctText);
+  $('nextBtn').classList.remove('hide');$('nextBtn').focus();
+}
+// Level 1
+$('l1').addEventListener('click',e=>{
+  const b=e.target.closest('.opt');if(!b||locked)return;
+  const q=round[idx],ok=b.dataset.o===q[3][0];
+  document.querySelectorAll('#l1 .opt').forEach(x=>{if(x.dataset.o===q[3][0])x.classList.add('right')});
+  if(!ok)b.classList.add('wrong');
+  finishQ(ok,q[3][0]);
+});
+// Level 2
+function drawL2(){
+  $('line').innerHTML=placed.map((t,p)=>`<button class="tile${isP(t.w)?' p':''}" data-p="${p}">${esc(t.w)}</button>`).join('');
+  const tl=t=>`<button class="tile${isP(t.w)?' p':''}${placed.includes(t)?' used':''}" data-i="${t.i}">${esc(t.w)}</button>`;
+  $('bank').innerHTML=tiles.filter(t=>!isP(t.w)).map(tl).join('');
+  $('pbank').innerHTML=tiles.filter(t=>isP(t.w)).map(tl).join('');
+  $('check').disabled=!placed.length;
+}
+const pick=e=>{const b=e.target.closest('.tile');if(!b||locked)return;const t=tiles.find(x=>x.i==b.dataset.i);if(placed.includes(t))return;placed.push(t);if(!isP(t.w))speak(t.w,0.9);$('line').className='line';drawL2()};
+$('bank').addEventListener('click',pick);$('pbank').addEventListener('click',pick);
+$('line').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b||locked)return;placed.splice(+b.dataset.p,1);$('line').className='line';drawL2()});
+$('undo').onclick=()=>{if(locked)return;placed.pop();drawL2()};
+$('clear').onclick=()=>{if(locked)return;placed=[];$('line').className='line';drawL2()};
+$('hint').onclick=()=>{
+  if(locked)return;const target=tok(round[idx][4]);
+  let n=0;while(n<placed.length&&placed[n].w===target[n])n++;
+  placed=placed.slice(0,n);if(n<target.length){const t=tiles.find(x=>x.w===target[n]&&!placed.includes(x));if(t)placed.push(t)}
+  tries=Math.max(tries,1);$('line').className='line';drawL2();$('fb').textContent='Here is a helping word!';
+};
+$('check').onclick=()=>{
+  if(locked)return;const q=round[idx],target=q[4];
+  const tw=tok(target),pw=placed.map(t=>t.w),said=pw.join('|');
+  if(said===tw.join('|')){$('line').className='line right';$('answer').textContent=target;$('answer').classList.remove('hide');finishQ(tries===0,target)}
+  else{
+    tries++;$('line').className='line wrong';
+    const tricky=placed.find(t=>q[5].includes(t.w)&&!tw.includes(t.w));
+    const wordsOK=pw.filter(w=>!isP(w)).join('|')===tw.filter(w=>!isP(w)).join('|');
+    if(tries>=2){$('answer').textContent=target;$('answer').classList.remove('hide');finishQ(false,target)}
+    else $('fb').textContent=wordsOK?'Words are right! Check the punctuation:  ,  .  ?  !':tricky?`Hmm… check "${tricky.w}". Is it the right word?`:'Almost! Try a different order.';
+  }
+};
+$('nextBtn').onclick=()=>{idx++;if(idx>=round.length)end();else load()};
+$('hear').onclick=()=>speak(round[idx][1]);
+$('slow').onclick=()=>speak(round[idx][1],0.55);
+
+function end(){
+  $('progBar').style.width='100%';
+  const best=store.get('talktime-best')||{};if(best[level]==null||stars>best[level]){best[level]=stars;store.set('talktime-best',best)}
+  $('endStars').textContent='★ '+stars+' / 10';
+  $('endMsg').textContent=stars>=9?'Amazing! Try Level 2!':stars>=6?'Great job! Keep going!':'Nice try! Play again to get more stars.';
+  $('revTitle').classList.toggle('hide',!misses.length);
+  $('review').innerHTML=misses.map(q=>`<li><b>${esc(q[1])}</b><span>${esc(level===1?q[3][0]:q[4])}</span></li>`).join('');
+  show('end');
+}
+
+document.querySelectorAll('.lv').forEach(b=>b.onclick=()=>{level=+b.dataset.lv;save();renderHome()});
+$('topics').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;topic=b.dataset.t;save();renderHome()});
+$('jpOn').onchange=save;
+$('startBtn').onclick=start;
+$('again').onclick=start;
+$('home2').onclick=()=>{renderHome();show('home')};
+$('quit').onclick=()=>{if('speechSynthesis'in window)speechSynthesis.cancel();renderHome();show('home')};
+renderHome();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,488 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Bug Calendar</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5.0/dist/hanzi-writer.min.js"></script>
+<style>
+/* Layout: one 520px column — game switch, step switch, a prompt card (calendar page or picture card), then the answer area (田字格 + tiles, a stroke-writing grid, or a Check button). Single light "garden notebook" look, chosen on purpose. */
+:root{
+  --bg:#e6f1ea; --bg2:#d3e7da; --page:#ffffff; --ink:#1d2b26; --muted:#5b6f66;
+  --red:#d8402f; --red-dk:#a82d20; --gold:#f2b631; --gold-dk:#b9841a;
+  --grid:#5fa47f; --grid-soft:#a9d2bb; --ok:#23915a; --bad:#d8402f; --bad-bg:#ffe1dc;
+  --tile-sh:#b9cbbf;
+  --f-display:'Baloo 2', 'Andika', system-ui, sans-serif;
+  --f-body:'Andika', system-ui, sans-serif;
+  --f-zh:'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  color-scheme:light;
+}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px}
+.wrap{max-width:520px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:14px 28px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box}
+button{font-family:inherit;cursor:pointer;color:var(--ink)}
+button:focus-visible{outline:3px solid var(--gold-dk);outline-offset:2px}
+
+.games{display:flex;gap:8px}
+.games button{flex:1;border:2px solid var(--grid-soft);background:var(--bg);border-radius:12px;padding:6px 8px;font:800 16px var(--f-display);color:var(--muted)}
+.games button span{font:500 14px var(--f-zh);margin-left:4px}
+.games button[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(26px,7vw,34px);margin:0;line-height:1;color:var(--red-dk)}
+h1 small{display:block;font:700 15px var(--f-zh);color:var(--muted);margin-top:4px}
+.prog{font:800 18px var(--f-display);font-variant-numeric:tabular-nums;color:var(--muted)}
+
+.steps{display:flex;gap:6px;background:var(--bg2);padding:4px;border-radius:14px}
+.steps button{flex:1;border:0;border-radius:10px;padding:9px 8px;background:transparent;font-weight:700;font-size:15px;color:var(--muted);display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.steps button span{font:500 13px var(--f-zh)}
+.steps button[aria-pressed="true"]{background:var(--page);color:var(--ink);box-shadow:0 2px 0 var(--tile-sh)}
+
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--bg2);border:2px solid var(--grid-soft)}
+.dots i.done{background:var(--ok);border-color:var(--ok)}
+.dots i.now{background:var(--gold);border-color:var(--gold-dk)}
+
+/* tear-off calendar page */
+.cal{position:relative;align-self:center;width:min(240px,70vw);background:var(--page);border-radius:14px;box-shadow:0 6px 0 var(--tile-sh);overflow:hidden;text-align:center}
+.cal::before{content:"";position:absolute;left:0;right:0;top:46px;height:6px;background:repeating-linear-gradient(90deg,var(--page) 0 8px,transparent 8px 14px);z-index:1}
+.cal .mon{background:var(--red);color:#fff;font:800 22px var(--f-display);letter-spacing:1px;padding:8px 0 10px;text-transform:uppercase}
+.cal .day{font:800 92px/1 var(--f-display);padding:16px 0 4px;font-variant-numeric:tabular-nums}
+.cal .full{font:700 17px var(--f-body);color:var(--muted);padding-bottom:12px}
+.cal svg{position:absolute;right:8px;bottom:8px;width:46px;height:46px}
+
+/* picture card (characters) */
+.pic{align-self:center;display:flex;align-items:center;gap:16px;background:var(--page);border-radius:18px;padding:12px 20px 12px 12px;box-shadow:0 6px 0 var(--tile-sh)}
+.pic svg{width:clamp(90px,26vw,120px);height:clamp(90px,26vw,120px);flex:none}
+.pic .txt{display:flex;flex-direction:column;gap:2px}
+.pic .py{font:700 26px var(--f-body);color:var(--red-dk)}
+.pic .enw{font:800 30px/1.1 var(--f-display)}
+
+/* listen card */
+.listen{display:flex;flex-direction:column;align-items:center;gap:12px;background:var(--page);border-radius:18px;padding:18px 14px;box-shadow:0 6px 0 var(--tile-sh)}
+.play{display:flex;align-items:center;gap:10px;background:var(--gold);border:0;border-radius:16px;padding:14px 26px;font:800 22px var(--f-display);box-shadow:0 5px 0 var(--gold-dk)}
+.play:active{transform:translateY(4px);box-shadow:0 1px 0 var(--gold-dk)}
+.play svg{width:24px;height:24px}
+.speed{display:flex;align-items:center;gap:10px;font-weight:700}
+.speed input{width:clamp(110px,40vw,180px);accent-color:var(--red)}
+.speed output{font-variant-numeric:tabular-nums;min-width:3.2em;color:var(--red-dk)}
+.hint{color:var(--muted);font-size:14px;margin:0;text-align:center}
+
+/* 田字格 answer row */
+.answer{display:flex;justify-content:center;gap:4px;flex-wrap:nowrap}
+.box{position:relative;width:clamp(40px,12vw,58px);aspect-ratio:1;max-width:100%;background:var(--page);border:2px solid var(--grid);display:grid;place-items:center;
+  font:700 clamp(26px,8vw,38px)/1 var(--f-zh);color:var(--ink);box-sizing:border-box}
+.box::before,.box::after,.hw::before,.hw::after{content:"";position:absolute;pointer-events:none}
+.box::before,.hw::before{left:50%;top:0;bottom:0;border-left:1.5px dashed var(--grid-soft)}
+.box::after,.hw::after{top:50%;left:0;right:0;border-top:1.5px dashed var(--grid-soft)}
+.box span{position:relative;z-index:1}
+.box.cur{background:#fff7dc;border-color:var(--gold-dk)}
+.box.ghost span{color:var(--grid-soft)}
+.box.bad{background:var(--bad-bg);border-color:var(--bad);animation:shake .35s}
+.box.good{background:#e1f5e9;border-color:var(--ok)}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.msg{text-align:center;min-height:24px;font-weight:700;font-size:18px;color:var(--ok);margin:0}
+.msg.warn{color:var(--bad)}
+
+/* stroke-writing grid */
+.hw{position:relative;align-self:center;background:var(--page);border:3px solid var(--grid);box-sizing:content-box;touch-action:none;max-width:100%}
+.hw svg{position:relative;z-index:1;display:block}
+.hw.done{border-color:var(--ok)}
+.tools{display:flex;justify-content:center;gap:10px}
+
+/* tile pad */
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.tile{height:58px;border:0;border-radius:12px;background:var(--page);box-shadow:0 4px 0 var(--tile-sh);font:700 30px var(--f-zh);padding:0}
+.tile:active{transform:translateY(3px);box-shadow:0 1px 0 var(--tile-sh)}
+.tile.unit{background:#fff1ec;color:var(--red-dk)}
+.tile.act{font:700 15px var(--f-body);background:var(--bg2)}
+.tile.wide{grid-column:span 2}
+
+/* result */
+.result{display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--page);border:3px solid var(--ok);border-radius:18px;padding:12px 14px 14px}
+.result .row{display:flex;align-items:center;gap:12px}
+.zh{font:700 clamp(30px,9vw,42px)/1.6 var(--f-zh);color:var(--red-dk)}
+.zh.big{font-size:clamp(48px,14vw,64px)}
+.zh ruby{margin-inline:.04em}
+.zh rt{font:700 .38em var(--f-body);color:var(--ink)}
+.zh.big rt{font-size:.34em}
+.word{font:700 24px/1.6 var(--f-zh)}
+.word rt{font:700 .5em var(--f-body);color:var(--muted)}
+.en{font:700 17px var(--f-body);color:var(--muted)}
+.say{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:50%;border:2px solid var(--grid-soft);background:var(--page);color:var(--red);padding:0}
+.say svg{width:24px;height:24px}
+.next{background:var(--red);color:#fff;border:0;border-radius:14px;padding:11px 30px;font:800 20px var(--f-display);box-shadow:0 4px 0 var(--red-dk)}
+.next:active{transform:translateY(3px);box-shadow:0 1px 0 var(--red-dk)}
+
+/* end */
+.end{display:flex;flex-direction:column;align-items:center;gap:12px;background:var(--page);border-radius:18px;padding:22px 16px;box-shadow:0 6px 0 var(--tile-sh);text-align:center}
+.end h2{font:800 28px var(--f-display);color:var(--red-dk);margin:0;text-wrap:balance}
+.stars{font-size:44px;letter-spacing:6px;color:var(--bg2)}
+.stars .on{color:var(--gold)}
+.list{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.list span{background:var(--bg);border-radius:8px;padding:4px 9px;font:500 16px var(--f-zh)}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn{border:2px solid var(--grid-soft);background:var(--page);border-radius:14px;padding:10px 18px;font-weight:700;font-size:16px}
+.foot{text-align:center;color:var(--muted);font-size:13px;margin:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap" id="app"></div>
+
+<script>
+/* ---------- DATE DATA ---------- */
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const DAYS_IN = [31,28,31,30,31,30,31,31,30,31,30,31];
+const WORKSHEET = [[1,1],[2,5],[3,8],[10,20],[12,25],[6,14]];
+const PY = {一:"yī",二:"èr",三:"sān",四:"sì",五:"wǔ",六:"liù",七:"qī",八:"bā",九:"jiǔ",十:"shí",月:"yuè",日:"rì"};
+const D = "零一二三四五六七八九";
+function numZh(n){
+  if (n < 10) return D[n];
+  if (n === 10) return "十";
+  if (n < 20) return "十" + D[n-10];
+  return D[Math.floor(n/10)] + "十" + (n%10 ? D[n%10] : "");
+}
+const mk = (m, d) => ({ m, d, zh: numZh(m) + "月" + numZh(d) + "日", en: MONTHS[m-1] + " " + d });
+const zhRuby = s => [...s].map(c => `<ruby>${c}<rt>${PY[c]}</rt></ruby>`).join("");
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+function randomDates(n, avoid){
+  const seen = new Set(avoid || []), out = [];
+  while (out.length < n){
+    const m = 1 + Math.floor(Math.random()*12), d = 1 + Math.floor(Math.random()*DAYS_IN[m-1]);
+    const k = m + "-" + d; if (seen.has(k)) continue; seen.add(k); out.push(mk(m, d));
+  }
+  return out;
+}
+const WS_KEYS = WORKSHEET.map(([m,d]) => m+"-"+d);
+
+/* ---------- CHARACTER DATA (worksheet 7) ---------- */
+const CHARS = [
+  { c:"舌", py:"shé", en:"tongue",  w:"舌头", wpy:"shé tou", pic:"tongue" },
+  { c:"豆", py:"dòu", en:"bean",    w:"豆子", wpy:"dòu zi",  pic:"bean" },
+  { c:"皮", py:"pí",  en:"leather", w:"皮鞋", wpy:"pí xié",  pic:"leather" },
+  { c:"衣", py:"yī",  en:"clothes", w:"衣服", wpy:"yī fu",   pic:"clothes" },
+  { c:"火", py:"huǒ", en:"fire",    w:"火车", wpy:"huǒ chē", pic:"fire" },
+  { c:"巾", py:"jīn", en:"towel",   w:"毛巾", wpy:"máo jīn", pic:"towel" }
+];
+const HW = {"舌":{"strokes":["M 516 650 Q 595 687 652 697 Q 671 698 675 706 Q 679 718 666 731 Q 597 779 563 775 Q 554 771 554 758 Q 554 718 325 610 Q 319 609 313 605 Q 307 595 314 592 Q 338 592 437 624 Q 452 628 470 633 L 516 650 Z","M 537 436 Q 642 445 903 446 Q 925 446 931 456 Q 938 469 919 484 Q 856 532 790 513 Q 690 495 541 473 L 489 466 Q 321 447 130 424 Q 108 423 124 403 Q 157 370 201 380 Q 378 428 473 429 Q 479 430 488 430 L 537 436 Z","M 519 284 Q 529 362 537 436 L 541 473 Q 547 549 567 606 Q 571 616 552 632 Q 533 644 516 650 C 488 661 455 659 470 633 Q 491 600 491 549 Q 490 510 489 466 L 488 430 Q 484 357 477 276 C 474 246 515 254 519 284 Z","M 353 262 Q 341 268 311 273 Q 298 276 295 271 Q 288 264 297 247 Q 334 168 354 40 Q 357 3 379 -24 Q 398 -46 403 -30 Q 410 -6 405 35 L 398 74 Q 376 186 370 225 C 365 255 365 257 353 262 Z","M 683 104 Q 713 198 751 229 Q 770 248 755 270 Q 683 330 636 316 Q 573 297 519 284 L 477 276 Q 416 269 353 262 C 323 259 340 221 370 225 Q 377 225 606 259 Q 633 263 643 253 Q 655 243 652 219 Q 642 159 629 110 C 622 81 674 76 683 104 Z","M 405 35 Q 450 50 700 62 Q 713 63 715 73 Q 715 82 683 104 C 665 117 658 116 629 110 Q 500 85 398 74 C 368 71 376 27 405 35 Z"],"medians":[[[664,712],[589,726],[514,678],[420,635],[317,599]],[[127,413],[162,404],[190,405],[439,445],[816,482],[859,480],[918,463]],[[478,630],[508,618],[525,603],[502,310],[483,284]],[[303,263],[332,239],[341,219],[392,-24]],[[361,258],[383,246],[509,261],[620,286],[648,287],[671,279],[700,249],[664,134],[636,116]],[[406,42],[419,58],[625,84],[674,83],[706,73]]]},"豆":{"strokes":["M 357 744 Q 309 735 344 714 Q 401 683 471 702 Q 559 720 651 739 Q 693 749 699 755 Q 711 765 704 777 Q 694 792 657 801 Q 623 807 534 778 Q 444 753 357 744 Z","M 330 555 Q 314 558 294 558 Q 281 561 277 554 Q 271 547 282 530 Q 315 484 341 402 Q 348 377 365 363 Q 387 341 391 359 Q 392 365 392 373 L 387 412 Q 366 488 360 518 C 354 547 353 551 330 555 Z","M 673 442 Q 709 511 741 528 Q 762 547 746 569 Q 728 585 671 616 Q 650 628 557 594 Q 388 557 330 555 C 300 553 330 513 360 518 Q 366 518 603 564 Q 628 570 639 559 Q 646 550 642 534 Q 629 491 615 456 C 604 428 659 416 673 442 Z","M 392 373 Q 393 374 398 374 Q 486 393 678 410 Q 690 411 691 421 Q 691 428 673 442 L 615 456 Q 609 457 604 455 Q 486 427 387 412 C 357 407 362 368 392 373 Z","M 346 238 Q 362 211 379 181 Q 389 163 405 160 Q 415 157 425 169 Q 434 182 433 215 Q 432 234 409 255 Q 384 271 354 288 Q 341 295 333 295 Q 326 292 324 279 Q 325 266 346 238 Z","M 562 122 Q 644 239 689 287 Q 708 300 699 311 Q 686 327 657 341 Q 629 354 602 349 Q 586 343 593 321 Q 600 306 596 285 Q 577 221 532 118 C 520 90 545 97 562 122 Z","M 532 118 Q 528 119 523 118 Q 339 99 123 78 Q 98 77 116 55 Q 152 19 198 29 Q 513 108 937 87 Q 961 87 967 97 Q 974 110 954 127 Q 882 182 834 163 Q 728 147 562 122 L 532 118 Z"],"medians":[[[343,727],[427,724],[633,769],[691,768]],[[287,547],[311,533],[332,506],[378,364]],[[343,550],[371,539],[558,572],[595,586],[652,588],[664,582],[691,550],[661,485],[624,460]],[[394,380],[411,397],[601,429],[662,427],[681,421]],[[336,286],[392,226],[409,179]],[[609,331],[629,316],[640,295],[556,138],[539,125]],[[120,66],[177,55],[460,94],[851,129],[883,127],[954,104]]]},"皮":{"strokes":["M 553 581 Q 616 597 679 608 Q 722 611 723 592 Q 724 576 701 510 Q 694 492 703 489 Q 712 485 724 501 Q 800 571 832 588 Q 857 597 854 612 Q 851 625 766 662 Q 741 671 712 661 Q 625 636 555 616 L 501 604 Q 425 591 329 573 C 300 567 310 522 339 528 Q 351 529 369 535 Q 436 554 501 568 L 553 581 Z","M 329 573 Q 328 574 327 574 Q 278 599 261 597 Q 240 594 256 571 Q 289 511 261 291 Q 249 234 221 166 Q 190 96 100 13 Q 85 0 82 -7 Q 79 -14 92 -14 Q 134 -14 208 62 Q 301 165 327 389 Q 336 521 339 528 C 343 558 344 566 329 573 Z","M 543 405 Q 547 496 553 581 L 555 616 Q 558 718 578 783 Q 581 795 560 811 Q 523 830 496 835 Q 478 839 470 829 Q 463 822 471 805 Q 496 769 496 745 Q 500 678 501 604 L 501 568 Q 501 486 498 393 C 497 363 542 375 543 405 Z","M 600 165 Q 640 226 669 320 Q 676 354 696 372 Q 712 385 694 401 Q 675 417 641 431 Q 620 438 599 428 Q 571 415 543 405 L 498 393 Q 408 381 397 374 Q 388 367 406 358 Q 431 345 470 357 Q 531 370 591 383 Q 612 389 612 366 Q 612 287 562 198 L 535 159 Q 477 86 305 34 Q 289 30 299 22 Q 306 16 335 20 Q 432 32 490 59 Q 533 81 568 122 L 600 165 Z","M 568 122 Q 704 -20 761 -27 Q 875 -27 945 -19 Q 958 -15 962 -7 Q 966 2 944 5 Q 886 24 822 41 Q 716 72 600 165 L 562 198 Q 544 214 527 231 Q 443 321 390 316 Q 377 316 365 312 Q 355 308 361 298 Q 367 289 378 289 Q 417 286 535 159 L 568 122 Z"],"medians":[[[344,537],[359,556],[679,630],[727,633],[750,626],[771,605],[707,497]],[[262,583],[292,559],[304,529],[302,405],[279,257],[249,169],[210,100],[157,40],[122,11],[90,-6]],[[483,819],[533,778],[522,429],[504,401]],[[402,368],[459,370],[614,407],[636,398],[650,377],[630,288],[608,231],[583,184],[545,132],[495,90],[451,67],[343,32],[305,27]],[[372,302],[395,301],[440,280],[490,238],[595,132],[661,78],[735,29],[790,11],[953,-6]]]},"衣":{"strokes":["M 446 797 Q 483 770 523 738 Q 539 725 557 728 Q 567 729 572 744 Q 576 760 564 792 Q 546 832 436 848 Q 418 851 412 847 Q 406 843 409 829 Q 415 817 446 797 Z","M 439 587 Q 550 609 667 630 Q 752 649 766 660 Q 776 669 771 678 Q 764 691 731 701 Q 697 708 662 696 Q 445 624 200 601 Q 160 595 188 576 Q 239 546 298 561 Q 343 570 390 578 L 439 587 Z","M 441 504 Q 450 516 458 523 Q 467 533 461 550 Q 451 574 439 587 C 421 611 392 608 390 578 Q 396 482 146 257 Q 56 185 56 181 Q 56 175 62 175 Q 92 175 182 238 Q 183 241 187 242 Q 250 287 337 379 L 360 404 Q 385 435 408 463 Q 415 475 424 484 L 441 504 Z","M 337 379 Q 356 342 356 307 Q 359 168 349 122 Q 343 91 330 72 Q 315 48 325 24 Q 338 -10 356 -24 Q 368 -33 382 -12 Q 419 37 547 156 Q 566 172 567 181 Q 568 196 546 183 Q 494 152 437 118 Q 416 105 407 109 Q 400 113 399 134 Q 403 299 413 340 Q 417 362 403 374 Q 381 398 360 404 C 333 416 325 406 337 379 Z","M 594 338 Q 595 339 596 339 Q 708 430 764 466 Q 783 472 779 484 Q 772 502 750 522 Q 728 541 702 543 Q 686 542 688 520 Q 691 505 681 487 Q 647 435 580 352 C 561 329 570 320 594 338 Z","M 580 352 Q 534 406 482 472 Q 466 494 441 504 C 414 518 401 503 424 484 Q 460 463 553 318 Q 610 234 716 128 Q 743 104 837 110 Q 922 116 941 122 Q 950 129 936 140 Q 920 150 783 200 Q 699 228 594 338 L 580 352 Z"],"medians":[[[419,839],[525,784],[553,747]],[[191,590],[231,581],[285,584],[517,627],[699,671],[759,672]],[[397,574],[423,548],[423,541],[383,474],[331,408],[253,326],[163,245],[60,179]],[[362,394],[383,343],[374,108],[383,65],[434,85],[558,181]],[[704,526],[726,489],[607,366],[593,344]],[[430,487],[445,486],[466,467],[600,295],[727,177],[773,155],[936,129]]]},"火":{"strokes":["M 226 483 Q 254 443 285 393 Q 295 375 312 372 Q 324 369 333 381 Q 342 396 342 430 Q 342 472 235 536 Q 220 543 213 543 Q 206 540 204 526 Q 205 513 226 483 Z","M 690 568 Q 677 547 584 441 Q 571 422 592 425 Q 638 449 738 513 Q 762 532 791 543 Q 816 553 805 575 Q 789 597 759 615 Q 731 633 715 629 Q 700 628 704 612 Q 708 590 690 568 Z","M 511 382 Q 520 439 529 618 Q 530 669 548 728 Q 554 741 543 750 Q 521 769 479 785 Q 454 795 434 789 Q 410 779 430 759 Q 464 725 465 690 Q 469 500 448 374 Q 427 209 284 106 Q 244 81 186 49 Q 170 43 167 39 Q 160 32 179 29 Q 197 28 258 48 Q 301 61 365 101 Q 414 131 442 172 Q 484 232 504 341 L 511 382 Z","M 504 341 Q 597 175 715 40 Q 740 9 767 9 Q 843 13 911 17 Q 939 18 940 25 Q 941 32 910 48 Q 753 117 709 157 Q 592 268 511 382 C 493 406 489 367 504 341 Z"],"medians":[[[216,534],[299,440],[316,391]],[[714,618],[736,593],[744,571],[696,522],[587,433]],[[436,773],[475,753],[497,733],[503,713],[488,443],[470,321],[456,275],[418,195],[368,138],[279,78],[174,36]],[[513,375],[521,341],[606,223],[689,127],[745,76],[768,60],[934,25]]]},"巾":{"strokes":["M 300 555 Q 281 574 244 572 Q 231 566 237 554 Q 279 473 246 325 Q 219 261 257 217 Q 264 204 276 210 Q 309 234 309 331 Q 310 473 313 513 C 315 543 315 543 300 555 Z","M 542 555 Q 593 562 656 568 Q 677 569 689 558 Q 707 552 711 526 Q 718 462 711 341 Q 712 313 686 313 Q 649 314 620 317 Q 601 318 607 309 Q 611 297 643 278 Q 689 247 717 212 Q 730 202 743 209 Q 771 228 784 319 Q 785 337 785 354 Q 770 540 785 563 Q 797 578 787 590 Q 774 602 724 620 Q 702 627 685 617 Q 660 610 591 601 Q 566 598 543 594 L 481 583 Q 447 579 418 573 Q 349 561 300 555 C 270 551 285 502 313 513 Q 323 514 334 522 Q 385 535 481 548 L 542 555 Z","M 481 548 Q 480 481 480 395 Q 477 -10 486 -34 Q 487 -38 491 -44 Q 507 -60 517 -38 Q 536 16 537 342 Q 538 466 542 555 L 543 594 Q 546 720 569 755 Q 576 773 555 789 Q 528 811 482 823 Q 461 829 447 813 Q 437 804 450 791 Q 478 766 481 731 Q 481 673 481 583 L 481 548 Z"],"medians":[[[247,561],[275,538],[285,493],[284,386],[270,280],[269,221]],[[307,550],[324,539],[604,584],[674,591],[721,583],[741,567],[743,556],[746,314],[725,274],[616,309]],[[456,803],[469,803],[494,788],[521,759],[511,592],[503,-37]]]}};
+const wordRuby = it => { const p = it.wpy.split(" "); return [...it.w].map((c,i) => `<ruby>${c}<rt>${p[i]}</rt></ruby>`).join(""); };
+const charSay = it => `${it.c}。${it.w}的${it.c}。`;
+
+function makeSet(game, step){
+  if (game === "char") return shuffle(CHARS);
+  if (step === 1) return shuffle(WORKSHEET.map(([m,d]) => mk(m,d)).concat(randomDates(4, WS_KEYS)));
+  return shuffle(shuffle(WORKSHEET).slice(0,3).map(([m,d]) => mk(m,d)).concat(randomDates(5, WS_KEYS)));
+}
+
+/* ---------- SAVE ---------- */
+const KEY = "bugcalendar.v1";
+let save = { rate:0.75, game:"date" };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) save = Object.assign(save, s); } catch(e){}
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch(e){} };
+
+/* ---------- SPEECH ---------- */
+const hasTTS = "speechSynthesis" in window;
+function zhVoice(){
+  const vs = speechSynthesis.getVoices();
+  return vs.find(x => /google/i.test(x.name) && /zh[-_]CN/i.test(x.lang))
+    || vs.find(x => /google/i.test(x.name) && /普通话|mandarin/i.test(x.name))
+    || vs.find(x => /^zh[-_](CN|Hans)/i.test(x.lang)) || vs.find(x => /^cmn/i.test(x.lang))
+    || vs.find(x => /^zh/i.test(x.lang) && !/HK|yue/i.test(x.lang)) || null;
+}
+if (hasTTS) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; }
+function sayZh(text, rate){
+  if (!hasTTS) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "zh-CN"; const v = zhVoice(); if (v) u.voice = v;
+  u.rate = rate || save.rate;
+  speechSynthesis.speak(u);
+}
+
+/* ---------- SOUND FX ---------- */
+let ac = null;
+function tone(f, d, type, vol, when){
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime + (when||0), o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || "triangle"; o.frequency.value = f;
+    g.gain.setValueAtTime(vol || .08, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .02);
+  } catch(e){}
+}
+const sfx = {
+  tap: () => tone(660,.05,"triangle",.05),
+  bad: () => tone(170,.22,"sawtooth",.05),
+  ok:  () => [523,659,784].forEach((f,i)=>tone(f,.15,"triangle",.08,i*.1)),
+  win: () => [523,659,784,1047,1319].forEach((f,i)=>tone(f,.2,"triangle",.08,i*.12))
+};
+
+/* ---------- ART ---------- */
+const BUGS = [
+  '<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="16" r="8" fill="#1d2b26"/><ellipse cx="30" cy="35" rx="18" ry="19" fill="#d8402f" stroke="#1d2b26" stroke-width="2"/><path d="M30 17v37" stroke="#1d2b26" stroke-width="2"/><circle cx="22" cy="30" r="4" fill="#1d2b26"/><circle cx="38" cy="30" r="4" fill="#1d2b26"/><circle cx="23" cy="43" r="3.5" fill="#1d2b26"/><circle cx="37" cy="43" r="3.5" fill="#1d2b26"/></svg>',
+  '<svg viewBox="0 0 60 60" aria-hidden="true"><ellipse cx="22" cy="20" rx="10" ry="7" fill="#d6ecf7" stroke="#5b6f66" stroke-width="1.5"/><ellipse cx="38" cy="20" rx="10" ry="7" fill="#d6ecf7" stroke="#5b6f66" stroke-width="1.5"/><ellipse cx="30" cy="36" rx="13" ry="17" fill="#f2b631" stroke="#1d2b26" stroke-width="2"/><path d="M18 32h24M18 40h24" stroke="#1d2b26" stroke-width="4"/><circle cx="30" cy="18" r="6" fill="#1d2b26"/></svg>',
+  '<svg viewBox="0 0 60 60" aria-hidden="true"><ellipse cx="17" cy="22" rx="13" ry="11" fill="#7fb6e6" stroke="#1d2b26" stroke-width="1.5"/><ellipse cx="43" cy="22" rx="13" ry="11" fill="#7fb6e6" stroke="#1d2b26" stroke-width="1.5"/><ellipse cx="20" cy="40" rx="9" ry="8" fill="#f2b631" stroke="#1d2b26" stroke-width="1.5"/><ellipse cx="40" cy="40" rx="9" ry="8" fill="#f2b631" stroke="#1d2b26" stroke-width="1.5"/><rect x="28" y="14" width="4" height="34" rx="2" fill="#1d2b26"/><path d="M29 14 L24 6 M31 14 L36 6" stroke="#1d2b26" stroke-width="1.5" fill="none"/></svg>',
+  '<svg viewBox="0 0 60 60" aria-hidden="true"><ellipse cx="18" cy="20" rx="13" ry="4.5" fill="#cfe9dc" stroke="#5fa47f" stroke-width="1.5"/><ellipse cx="42" cy="20" rx="13" ry="4.5" fill="#cfe9dc" stroke="#5fa47f" stroke-width="1.5"/><ellipse cx="19" cy="29" rx="12" ry="4" fill="#cfe9dc" stroke="#5fa47f" stroke-width="1.5"/><ellipse cx="41" cy="29" rx="12" ry="4" fill="#cfe9dc" stroke="#5fa47f" stroke-width="1.5"/><rect x="28" y="14" width="4" height="42" rx="2" fill="#23915a"/><circle cx="26.5" cy="12" r="3.5" fill="#1d2b26"/><circle cx="33.5" cy="12" r="3.5" fill="#1d2b26"/></svg>'
+];
+const PICS = {
+  tongue: '<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="58" r="46" fill="#ffd36e" stroke="#1d2b26" stroke-width="3"/><circle cx="43" cy="46" r="6" fill="#1d2b26"/><circle cx="77" cy="46" r="6" fill="#1d2b26"/><path d="M38 70 Q60 84 82 70" fill="#7a2a22" stroke="#1d2b26" stroke-width="3"/><path d="M50 75 Q50 104 60 104 Q70 104 70 75Z" fill="#f2808a" stroke="#1d2b26" stroke-width="3"/><path d="M60 80v16" stroke="#c9505c" stroke-width="2.5"/></svg>',
+  bean: '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M14 74 C20 34 70 22 104 34 C110 44 98 60 84 66 C60 78 34 90 14 74Z" fill="#7cc46a" stroke="#1d2b26" stroke-width="3"/><circle cx="40" cy="64" r="11" fill="#b3e09a" stroke="#3f7d32" stroke-width="2"/><circle cx="62" cy="56" r="11" fill="#b3e09a" stroke="#3f7d32" stroke-width="2"/><circle cx="84" cy="46" r="10" fill="#b3e09a" stroke="#3f7d32" stroke-width="2"/><path d="M104 34 q8 -6 6 -16" stroke="#3f7d32" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+  leather: '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M40 40 Q40 18 60 18 Q80 18 80 40" stroke="#6b3d1f" stroke-width="7" fill="none"/><rect x="16" y="38" width="88" height="66" rx="12" fill="#9a5a2c" stroke="#1d2b26" stroke-width="3"/><rect x="24" y="46" width="72" height="50" rx="8" fill="none" stroke="#e7c9a4" stroke-width="2" stroke-dasharray="5 4"/><rect x="52" y="38" width="16" height="22" rx="3" fill="#f2b631" stroke="#1d2b26" stroke-width="2"/></svg>',
+  clothes: '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M42 16 L20 26 L8 52 L28 60 L32 50 L32 106 L88 106 L88 50 L92 60 L112 52 L100 26 L78 16 Q60 32 42 16Z" fill="#5d9ee0" stroke="#1d2b26" stroke-width="3" stroke-linejoin="round"/><path d="M42 16 Q60 32 78 16" fill="none" stroke="#1d2b26" stroke-width="3"/><circle cx="60" cy="66" r="12" fill="#f2b631"/></svg>',
+  fire: '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 8 C66 34 96 48 92 80 C89 102 74 112 60 112 C42 112 26 100 28 78 C30 60 42 54 44 38 C52 46 54 54 54 60 C62 46 62 26 60 8Z" fill="#ef6a2b" stroke="#1d2b26" stroke-width="3" stroke-linejoin="round"/><path d="M60 54 C64 70 78 76 76 92 C74 104 66 108 60 108 C50 108 44 100 45 90 C46 80 54 76 60 54Z" fill="#ffd36e"/></svg>',
+  towel: '<svg viewBox="0 0 120 120" aria-hidden="true"><rect x="8" y="16" width="104" height="8" rx="4" fill="#8a9a92"/><path d="M24 20 L96 20 L96 104 L24 104Z" fill="#f28fa8" stroke="#1d2b26" stroke-width="3"/><path d="M24 84h72M24 92h72" stroke="#fff" stroke-width="4"/><path d="M24 104 v6 M34 104 v6 M44 104 v6 M54 104 v6 M64 104 v6 M74 104 v6 M84 104 v6 M94 104 v6" stroke="#1d2b26" stroke-width="2"/><path d="M24 20 Q30 50 24 84" stroke="#d96d88" stroke-width="2" fill="none"/></svg>'
+};
+const SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4Z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const PLAY = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3 L17 10 L5 17Z" fill="currentColor"/></svg>';
+const TILES = ["一","二","三","四","五","六","七","八","九","十"];
+
+/* ---------- STATE ---------- */
+const app = document.getElementById("app");
+let S = null;
+
+function start(game, step){
+  if (hasTTS) speechSynthesis.cancel();
+  save.game = game; persist();
+  S = { game, step, items: makeSet(game, step), i:0, miss:0 };
+  newItem();
+}
+function newItem(){
+  Object.assign(S, { typed:[], tries:0, solved:false, ghost:false, wrong:new Set(), busy:false, writer:null });
+  render();
+  if (S.step === 2) setTimeout(() => speakCur(), 350);
+}
+const cur = () => S.items[S.i];
+const speakCur = r => sayZh(S.game === "date" ? cur().zh : charSay(cur()), r);
+
+/* ---------- RENDER ---------- */
+function render(){
+  const done = S.i >= S.items.length, isDate = S.game === "date";
+  app.innerHTML = `
+    <div class="games" role="group" aria-label="Game">
+      <button id="gDate" aria-pressed="${isDate}">Dates<span>日期</span></button>
+      <button id="gChar" aria-pressed="${!isDate}">Characters<span>生字</span></button>
+    </div>
+    <header>
+      <h1>${isDate ? "Bug Calendar<small>日期复习 · 月和日</small>" : "Character Garden<small>生字复习 · 写一写</small>"}</h1>
+      <div class="prog">${done ? "" : (S.i+1) + " / " + S.items.length}</div>
+    </header>
+    <div class="steps" role="group" aria-label="Step">
+      <button id="s1" aria-pressed="${S.step===1}">Step 1: ${isDate ? "Read" : "Look"} &amp; Write<span>${isDate ? "看英文 写中文" : "看图 写生字"}</span></button>
+      <button id="s2" aria-pressed="${S.step===2}">Step 2: Listen &amp; Write<span>听普通话 默写</span></button>
+    </div>
+    <div class="dots">${S.items.map((_,k)=>`<i class="${k<S.i?"done":k===S.i?"now":""}"></i>`).join("")}</div>
+    <div id="main"></div>
+    <p class="foot">${footText()}</p>`;
+  document.getElementById("gDate").onclick = () => start("date", 1);
+  document.getElementById("gChar").onclick = () => start("char", 1);
+  document.getElementById("s1").onclick = () => start(S.game, 1);
+  document.getElementById("s2").onclick = () => start(S.game, 2);
+  const main = document.getElementById("main");
+  if (done) return renderEnd(main);
+  const it = cur();
+
+  let prompt;
+  if (S.step === 2) prompt = `<div class="listen">
+         <button class="play" id="play">${PLAY}Play</button>
+         <label class="speed" for="rate">Speed
+           <input type="range" id="rate" min="0.4" max="1.2" step="0.05" value="${save.rate}">
+           <output id="rateOut">${save.rate.toFixed(2)}x</output>
+         </label>
+         <p class="hint">Listen, then write on paper. 听一听，在纸上写出来。</p>
+       </div>`;
+  else if (isDate) prompt = `<div class="cal" aria-label="${it.en}">
+         <div class="mon">${MONTHS[it.m-1]}</div>
+         <div class="day">${it.d}</div>
+         <div class="full">${it.en}</div>
+         ${BUGS[S.i % BUGS.length]}
+       </div>`;
+  else prompt = `<div class="pic">${PICS[it.pic]}
+         <div class="txt"><span class="py">${it.py}</span><span class="enw">${it.en}</span></div>
+       </div>`;
+
+  let work = "";
+  if (S.step === 1 && isDate) work = '<div class="answer" id="answer" aria-live="polite"></div><p class="msg" id="msg"></p>';
+  if (S.step === 1 && !isDate) work = `<div class="hw" id="hw"></div><p class="msg" id="msg">Write the character. 写出这个字。</p>`;
+
+  main.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px">${prompt}${work}<div id="below"></div></div>`;
+
+  if (S.step === 2){
+    document.getElementById("play").onclick = () => speakCur();
+    const r = document.getElementById("rate"), ro = document.getElementById("rateOut");
+    r.oninput = () => { save.rate = +r.value; ro.textContent = save.rate.toFixed(2) + "x"; };
+    r.onchange = () => { persist(); speakCur(); };
+  }
+  if (S.step === 1 && isDate) paintBoxes();
+  if (S.step === 1 && !isDate) mountWriter();
+  renderBelow();
+}
+function footText(){
+  if (S.step === 2) return "Space = play again · Enter = next (after checking)";
+  return S.game === "date" ? "Keyboard: 1–9 = 一–九 · 0 = 十 · M = 月 · D = 日 · Backspace = Delete"
+                           : "Write with your finger or mouse, stroke by stroke. 用手指一笔一笔写。";
+}
+
+/* ---------- STROKE WRITING (characters, step 1) ---------- */
+function mountWriter(){
+  const el = document.getElementById("hw"), msg = document.getElementById("msg"), it = cur();
+  const size = Math.max(180, Math.min(260, app.clientWidth - 40));
+  el.style.width = el.style.height = size + "px";
+  el.innerHTML = "";
+  if (!window.HanziWriter){ msg.className = "msg warn"; msg.textContent = "The writing board could not load. Please check the internet and reload."; return; }
+  S.writer = HanziWriter.create(el, it.c, {
+    width:size, height:size, padding:Math.round(size*0.07),
+    showCharacter:false, showOutline:S.ghost,
+    strokeColor:"#1d2b26", outlineColor:"#c9e2d3", drawingColor:"#1d2b26",
+    highlightColor:"#f2b631", drawingWidth:Math.round(size/18),
+    showHintAfterMisses:3, highlightOnComplete:true, strokeAnimationSpeed:1, delayBetweenStrokes:300,
+    charDataLoader:(c, ok) => ok(HW[c])
+  });
+  S.writer.quiz({
+    onCorrectStroke: () => { sfx.tap(); msg.className = "msg"; msg.textContent = ""; },
+    onMistake: () => { S.miss++; sfx.bad(); msg.className = "msg warn"; msg.textContent = "Try again."; },
+    onComplete: () => { el.classList.add("done"); solve(); }
+  });
+}
+function showStrokes(){
+  if (!S.writer || S.solved || S.busy) return;
+  S.busy = true; S.ghost = true; S.miss++;
+  S.writer.cancelQuiz();
+  const msg = document.getElementById("msg"); msg.className = "msg"; msg.textContent = "Watch, then write. 看一看，再写。";
+  S.writer.showOutline();
+  S.writer.animateCharacter({ onComplete: () => setTimeout(() => { S.busy = false; mountWriter(); msg.textContent = "Now you write. 你来写。"; }, 600) });
+}
+
+function solve(){
+  S.solved = true; sfx.ok();
+  const msg = document.getElementById("msg");
+  if (msg){ msg.className = "msg"; msg.textContent = ["Great!","Super!","Well done!","Brilliant!","Excellent!"][Math.floor(Math.random()*5)]; }
+  if (S.game === "date" && S.step === 1) paintBoxes();
+  renderBelow();
+  setTimeout(() => speakCur(Math.max(save.rate, 0.75)), 250);
+}
+
+/* ---------- ANSWER AREA ---------- */
+function paintBoxes(){
+  const ans = [...cur().zh];
+  document.getElementById("answer").innerHTML = ans.map((c, k) => {
+    let cls = "box", ch = S.typed[k] || "";
+    if (S.solved) cls += " good";
+    else if (S.wrong.has(k)) cls += " bad";
+    else if (k === S.typed.length) cls += " cur";
+    if (!ch && S.ghost){ ch = c; cls += " ghost"; }
+    return `<div class="${cls}"><span>${ch}</span></div>`;
+  }).join("");
+}
+
+function renderBelow(){
+  const it = cur(), below = document.getElementById("below");
+  if (S.solved){
+    const head = S.game === "date"
+      ? `<span class="zh" lang="zh-Hans">${zhRuby(it.zh)}</span>`
+      : `<span class="zh big" lang="zh-Hans"><ruby>${it.c}<rt>${it.py}</rt></ruby></span>`;
+    const extra = S.game === "date" ? `<div class="en">${it.en}</div>`
+      : `<div class="word" lang="zh-Hans">${wordRuby(it)}</div><div class="en">${it.en}</div>`;
+    below.innerHTML = `<div class="result">
+      <div class="row">${S.game === "char" && S.step === 2 ? PICS[it.pic].replace("<svg", '<svg width="64" height="64"') : ""}${head}
+        <button class="say" id="sayZh" aria-label="Play Chinese">${SPEAKER}</button></div>
+      ${extra}
+      <button class="next" id="next">${S.i + 1 < S.items.length ? "Next" : "Finish"}</button>
+    </div>`;
+    document.getElementById("sayZh").onclick = () => speakCur();
+    const nx = document.getElementById("next"); nx.onclick = goNext;
+    try { nx.focus({ preventScroll:true }); } catch(e){}
+    return;
+  }
+  if (S.step === 2){
+    below.innerHTML = `<div style="display:flex;justify-content:center"><button class="next" id="check">Check answer</button></div>`;
+    document.getElementById("check").onclick = () => { S.solved = true; renderBelow(); setTimeout(() => speakCur(), 250); };
+    return;
+  }
+  if (S.game === "char"){
+    below.innerHTML = `<div class="tools">
+      <button class="btn" id="hear">${"Hear it"}</button>
+      <button class="btn" id="show">Show strokes</button>
+      <button class="btn" id="restart">Start over</button></div>`;
+    document.getElementById("hear").onclick = () => speakCur();
+    document.getElementById("show").onclick = showStrokes;
+    document.getElementById("restart").onclick = () => { if (!S.busy) mountWriter(); };
+    return;
+  }
+  below.innerHTML = `<div class="pad" id="pad">
+      ${TILES.map(t => `<button class="tile" data-c="${t}">${t}</button>`).join("")}
+      <button class="tile unit" data-c="月">月</button>
+      <button class="tile unit" data-c="日">日</button>
+      <button class="tile act" id="del">Delete</button>
+      <button class="tile act wide" id="clr">Clear</button>
+    </div>`;
+  below.querySelectorAll("[data-c]").forEach(b => b.onclick = () => type(b.dataset.c));
+  document.getElementById("del").onclick = back;
+  document.getElementById("clr").onclick = () => { if (S.busy) return; S.typed = []; S.wrong.clear(); paintBoxes(); };
+}
+
+/* ---------- DATE TILE INPUT ---------- */
+function type(c){
+  if (S.game !== "date" || S.step !== 1 || S.solved || S.busy) return;
+  const len = [...cur().zh].length;
+  if (S.typed.length >= len) return;
+  sfx.tap(); S.typed.push(c); S.wrong.clear(); paintBoxes();
+  if (S.typed.length === len) check();
+}
+function back(){
+  if (S.game !== "date" || S.step !== 1 || S.solved || S.busy || !S.typed.length) return;
+  S.typed.pop(); S.wrong.clear(); paintBoxes();
+}
+function check(){
+  const ans = [...cur().zh], msg = document.getElementById("msg");
+  const bad = []; ans.forEach((c, k) => { if (S.typed[k] !== c) bad.push(k); });
+  if (!bad.length) return solve();
+  S.tries++; S.miss++; sfx.bad();
+  S.wrong = new Set(bad); S.busy = true; paintBoxes();
+  msg.className = "msg warn";
+  if (S.tries >= 3){ S.ghost = true; msg.textContent = "Look and copy. 看着写一次。"; }
+  else msg.textContent = "Try again.";
+  setTimeout(() => { S.typed = S.typed.slice(0, bad[0]); S.wrong.clear(); S.busy = false; paintBoxes(); }, 1100);
+}
+function goNext(){ S.i++; if (S.i >= S.items.length) { render(); } else newItem(); }
+
+function renderEnd(main){
+  const isDate = S.game === "date";
+  const stars = isDate ? (S.miss <= 1 ? 3 : S.miss <= 4 ? 2 : 1) : (S.miss <= 2 ? 3 : S.miss <= 6 ? 2 : 1);
+  sfx.win();
+  main.innerHTML = `<div class="end">
+    <h2>${S.step === 1 ? "Step 1 complete!" : "All done!"}</h2>
+    ${S.step === 1 ? `<div class="stars">${[1,2,3].map(n => `<span class="${n<=stars?"on":""}">★</span>`).join("")}</div>
+    <p style="margin:0;color:var(--muted)">${S.miss === 0 ? "No mistakes. Amazing!" : S.miss + " mistake" + (S.miss>1?"s":"") + ". Keep practising!"}</p>` : '<p style="margin:0;color:var(--muted)">Check the paper together. 一起对答案吧。</p>'}
+    <div class="list">${S.items.map(it => `<span>${isDate ? it.zh : it.c + " " + it.py + " · " + it.en}</span>`).join("")}</div>
+    <div class="btnrow">
+      <button class="btn" id="again">Play again</button>
+      ${S.step === 1 ? '<button class="next" id="go2">Step 2</button>' : `<button class="btn" id="other">${isDate ? "Characters" : "Dates"}</button>`}
+    </div>
+  </div>`;
+  document.getElementById("again").onclick = () => start(S.game, S.step);
+  const g2 = document.getElementById("go2"); if (g2) g2.onclick = () => start(S.game, 2);
+  const ot = document.getElementById("other"); if (ot) ot.onclick = () => start(isDate ? "char" : "date", 1);
+}
+
+/* ---------- KEYBOARD ---------- */
+document.addEventListener("keydown", e => {
+  if (!S || e.ctrlKey || e.metaKey || e.altKey || e.target.id === "rate") return;
+  if (S.i >= S.items.length) return;
+  const k = e.key, onBtn = e.target.tagName === "BUTTON";
+  if (S.solved){ if ((k === "Enter" || k === " ") && !onBtn) { e.preventDefault(); goNext(); } return; }
+  if (S.step === 2){ if ((k === " " || k === "Enter") && !onBtn){ e.preventDefault(); speakCur(); } return; }
+  if (S.game !== "date") return;
+  let c = null;
+  if (/^[1-9]$/.test(k)) c = D[+k];
+  else if (k === "0") c = "十";
+  else if (/^m$/i.test(k)) c = "月";
+  else if (/^[dr]$/i.test(k)) c = "日";
+  else if (k.length === 1 && "一二三四五六七八九十月日".includes(k)) c = k;
+  if (c){ e.preventDefault(); type(c); }
+  else if (k === "Backspace"){ e.preventDefault(); back(); }
+});
+
+start(save.game === "char" ? "char" : "date", 1);
+</script>
+
+</body></html>

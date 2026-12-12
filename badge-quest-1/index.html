@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Badge Quest Paper 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful exercise-book; big type for a 7-year-old.
+   IDEA: Unit 2 is "Badges" - each section is a round badge that lights up when cleared.
+   PICTURE: grid of scalloped badges on the home screen; one big question card per screen.
+   COLOUR/TYPE: teal + orange from the Cambridge book, cream paper; Baloo 2 titles, Andika body.
+   LAYOUT: one 600px column; bar, progress dots, optional reading text, card, answers, result. */
+:root{color-scheme:light;
+  --paper:#fff8ee;--paper2:#f6ead6;--card:#fff;--ink:#1d2b36;--muted:#5d6b75;
+  --teal:#0f7c8a;--teal-dk:#09525c;--orange:#f08a24;--orange-dk:#b35f0c;
+  --ok:#22884f;--ok-bg:#ddf3e5;--bad:#cc3b2f;--bad-bg:#ffe2dc;--line:#e6d6bc;--sh:#dcc7a5;
+  --c1:#e94f37;--c2:#2b7de9;--c3:#22884f;--c4:#8e44ad;--c5:#e67e22;--c6:#16a085;
+  --fd:'Baloo 2','Andika',system-ui,sans-serif;--fb:'Andika',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--paper);color:var(--ink);font:17px/1.5 var(--fb);overflow-x:clip}
+[hidden]{display:none!important}
+button{font-family:inherit;color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.wrap{max-width:620px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-left)) 40px max(14px,env(safe-area-inset-right));display:flex;flex-direction:column;gap:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* home */
+.hero{text-align:center;display:flex;flex-direction:column;gap:2px;padding-top:6px}
+.hero h1{margin:0;font:800 clamp(30px,8vw,42px)/1.05 var(--fd);color:var(--teal-dk);text-wrap:balance}
+.hero p{margin:0;color:var(--muted)}
+.hero .date{font-weight:700;color:var(--orange-dk)}
+.badges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:560px){.badges{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.bdg{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px 10px;background:var(--card);border:2px solid var(--line);border-radius:18px;box-shadow:0 4px 0 var(--sh);text-align:center;min-height:44px}
+.bdg:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sh)}
+.bdg svg{width:72px;height:72px}
+.bdg b{font:700 16px/1.2 var(--fd)}
+.bdg small{color:var(--muted);font-size:13px;line-height:1.2}
+.stars{color:#e3d3b8;letter-spacing:1px;font-size:17px}.stars .on{color:#f5b301}
+.foot{display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--muted);font-size:14px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;background:var(--paper2);border-radius:14px;padding:10px 14px;font-weight:700;color:var(--ink)}
+.ctrl input[type=range]{width:140px;accent-color:var(--teal)}
+.ctrl select{font:600 15px var(--fb);padding:6px;border:2px solid var(--line);border-radius:10px;max-width:58vw;background:#fff}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:14px;padding:6px}
+
+/* stage chrome */
+.bar{display:flex;align-items:center;gap:10px}
+.btn{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:9px 14px;font-weight:700;font-size:16px;min-height:44px}
+.bar .where{flex:1;display:flex;flex-direction:column}
+.bar .where b{font:700 19px/1.2 var(--fd);color:var(--teal-dk)}
+.bar .where span{font-size:13px;color:var(--muted)}
+.count{font:800 18px var(--fd);color:var(--muted);font-variant-numeric:tabular-nums}
+.dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--paper2);border:2px solid var(--line)}
+.dots i.done{background:var(--ok);border-color:var(--ok)}.dots i.now{background:var(--orange);border-color:var(--orange-dk)}
+.tip{background:#e8f6f7;border:2px solid #b5dfe3;border-radius:14px;padding:10px 14px;font-size:15px}
+.tip summary{font-weight:700;color:var(--teal-dk);cursor:pointer}
+.tip p{margin:6px 0 0}.tip .ja{color:var(--muted)}
+.passage{background:#fffdf7;border:2px solid var(--line);border-radius:14px;padding:4px 14px 10px;font-size:16px}
+.passage summary{font:700 16px var(--fd);color:var(--orange-dk);cursor:pointer;padding:6px 0;display:flex;align-items:center;gap:8px}
+.passage h3{margin:6px 0 2px;font:800 21px var(--fd);text-align:center}
+.passage h4{margin:10px 0 2px;font:700 16px var(--fd);color:var(--teal-dk)}
+.passage ul,.passage ol{margin:2px 0;padding-left:24px}.passage p{margin:4px 0}
+
+.card{background:var(--card);border-radius:18px;padding:16px 14px;box-shadow:0 5px 0 var(--sh);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.ask{margin:0;font-weight:700;font-size:18px;text-wrap:balance}
+.sent{font:700 clamp(21px,6vw,27px)/1.5 var(--fb);text-wrap:balance}
+.blank{display:inline-block;min-width:3.2em;border-bottom:4px dashed var(--orange);color:var(--ok);padding:0 .15em}
+.blank.fill{border-bottom-style:solid;border-color:var(--ok)}
+.say{width:46px;height:46px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--teal);display:grid;place-items:center;padding:0;flex:none}
+.say svg{width:24px;height:24px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opts.row{flex-direction:row;flex-wrap:wrap;justify-content:center}
+.opt{border:3px solid var(--line);background:var(--card);border-radius:16px;padding:12px 16px;font:700 19px/1.35 var(--fb);box-shadow:0 4px 0 var(--sh);text-align:left;min-height:52px}
+.opts.row .opt{text-align:center;min-width:84px;font-size:22px}
+.opt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sh)}
+.opt.sel{border-color:var(--teal);background:#e3f4f5}
+.opt.good{border-color:var(--ok);background:var(--ok-bg)}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg);opacity:.7;animation:shake .35s}
+.opt.miss{border-color:var(--ok);border-style:dashed}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.words{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.wd{border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px 10px;font:700 22px var(--fb);min-height:48px}
+.wd.good{background:var(--ok-bg);border-color:var(--ok)}.wd.bad{background:var(--bad-bg);border-color:var(--bad);animation:shake .35s}
+.slots{width:100%;min-height:70px;border:3px dashed var(--line);border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:8px;background:#fff}
+.slots.bad{border-color:var(--bad);background:var(--bad-bg);animation:shake .35s}.slots.good{border:3px solid var(--ok);background:var(--ok-bg)}
+.slots .empty{color:var(--muted);text-align:center;padding:14px}
+.pool{display:flex;flex-direction:column;gap:8px}
+.tile{border:0;border-radius:12px;background:#fff1d9;box-shadow:0 3px 0 var(--sh);padding:10px 12px;font:700 18px/1.35 var(--fb);text-align:left;display:flex;gap:10px;align-items:flex-start;min-height:48px}
+.tile .n{font:800 16px var(--fd);background:var(--teal);color:#fff;border-radius:8px;min-width:26px;text-align:center}
+.slots .tile{background:#e3f4f5}
+.big{font:800 clamp(40px,13vw,60px)/1.1 var(--fd);color:var(--teal-dk)}
+.syl{font:800 clamp(30px,9vw,44px)/1.2 var(--fd)}
+.syl span:nth-child(6n+1){color:var(--c1)}.syl span:nth-child(6n+2){color:var(--c2)}.syl span:nth-child(6n+3){color:var(--c3)}
+.syl span:nth-child(6n+4){color:var(--c4)}.syl span:nth-child(6n+5){color:var(--c5)}.syl span:nth-child(6n){color:var(--c6)}
+.syl i{color:#c9b89a;font-style:normal;padding:0 2px}
+.spell{font:700 28px var(--fb);text-align:center;width:min(320px,100%);padding:10px;border:3px solid var(--line);border-radius:14px;letter-spacing:2px}
+.spell.bad{border-color:var(--bad);background:var(--bad-bg);animation:shake .35s}
+.diff{font:800 30px var(--fb);letter-spacing:3px}.diff .x{color:var(--bad);text-decoration:underline}
+.chk{display:flex;flex-direction:column;gap:8px;width:100%;text-align:left}
+.chk label{display:flex;gap:12px;align-items:flex-start;background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:700;min-height:48px}
+.chk input{width:24px;height:24px;accent-color:var(--ok);flex:none;margin-top:2px}
+.model{background:#fffdf7;border:2px dashed var(--line);border-radius:12px;padding:8px 14px;text-align:left;width:100%}
+.model ol,.model ul{padding-left:22px;margin:4px 0}
+.msg{margin:0;text-align:center;font-weight:700;min-height:24px;color:var(--ok)}.msg.warn{color:var(--bad)}
+.result{background:var(--card);border:3px solid var(--ok);border-radius:18px;padding:12px 14px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.result .yay{font:800 24px var(--fd);color:var(--ok)}
+.result .why{font-size:17px}
+.next{background:var(--orange);color:#fff;border:0;border-radius:14px;padding:11px 32px;font:800 21px var(--fd);box-shadow:0 4px 0 var(--orange-dk);min-height:48px}
+.next:active{transform:translateY(3px);box-shadow:0 1px 0 var(--orange-dk)}
+.next.alt{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--sh)}
+.end{background:var(--card);border-radius:18px;padding:22px 16px;box-shadow:0 5px 0 var(--sh);display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.end svg{width:110px;height:110px}
+.end h2{margin:0;font:800 28px var(--fd);color:var(--teal-dk)}
+.end .stars{font-size:44px;letter-spacing:6px}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.review{width:100%;text-align:left;font-size:15px;background:var(--paper2);border-radius:12px;padding:8px 14px}
+.review li{margin:3px 0}
+
+</style></head><body>
+<div class="wrap" id="app"><p style="text-align:center">Loading…</p></div>
+<script>
+const TYPES = ["Statement", "Question", "Command", "Exclamation"];
+const typeItem = (s, a, why) => ({ t: "mc", q: "What type of sentence is this?", s, o: TYPES, a, fix: true, row: true, why, note: s + " → <b>" + a + "</b>" });
+const syl = split => ({ t: "syl", split });
+
+const GAME = {
+  key: "haru.p1review.v1",
+  title: "Badge Quest: Paper 1",
+  sub: "English revision for Monday's exam (Non-fiction)",
+  date: "Monday 7 December",
+  passages: {
+    lemon: {
+      title: "How to Make Pink Lemonade",
+      say: "How to Make Pink Lemonade. Follow these easy steps to make a cool drink for a hot day. You will need: 3 lemons, 4 tablespoons of sugar, 1 litre of cold water, 6 strawberries, a jug and a big spoon, a knife and a chopping board. What to do. 1. First, wash the lemons and the strawberries. 2. Next, ask a grown-up to cut the lemons in half. 3. Then, squeeze the juice from the lemons into the jug. 4. After that, add the sugar and stir for two minutes. 5. Pour the cold water into the jug. 6. Squash the strawberries with the spoon and drop them in. 7. Finally, put the jug in the fridge for one hour to chill. Enjoy your pink lemonade with ice on a sunny day!",
+      html: `<h3>How to Make Pink Lemonade</h3>
+        <p><i>Follow these easy steps to make a cool drink for a hot day.</i></p>
+        <h4>You will need:</h4>
+        <ul><li>3 lemons</li><li>4 tablespoons of sugar</li><li>1 litre of cold water</li><li>6 strawberries</li><li>a jug and a big spoon</li><li>a knife and a chopping board</li></ul>
+        <h4>What to do:</h4>
+        <ol><li>First, wash the lemons and the strawberries.</li>
+        <li>Next, ask a grown-up to cut the lemons in half.</li>
+        <li>Then, squeeze the juice from the lemons into the jug.</li>
+        <li>After that, add the sugar and stir for two minutes.</li>
+        <li>Pour the cold water into the jug.</li>
+        <li>Squash the strawberries with the spoon and drop them in.</li>
+        <li>Finally, put the jug in the fridge for one hour to chill.</li></ol>
+        <p><i>Enjoy your pink lemonade with ice on a sunny day!</i></p>`
+    }
+  },
+  stages: [
+    { id: "read", icon: "1", title: "Read", sub: "Pink Lemonade", passage: "lemon", n: 10,
+      tip: "Read the question. Then look back at the text to find the answer. Check the numbers carefully!",
+      ja: "こたえは ぶんしょうの なかに あるよ。かずは よく みてね。",
+      items: [
+        { t: "mc", q: "What do you put into the jug first?", o: ["lemon juice", "cold water", "strawberries"], why: "Step 3: squeeze the juice from the lemons into the jug. The water comes later, in step 5." },
+        { t: "mc", q: "How many tablespoons of sugar do you need?", o: ["4", "3", "6"], why: "4 tablespoons of sugar. Careful: 3 is the lemons and 6 is the strawberries!" },
+        { t: "mc", q: "How long must you stir?", o: ["two minutes", "one hour", "ten minutes"], why: "Step 4: stir for two minutes." },
+        { t: "mc", q: "How long does the jug stay in the fridge?", o: ["one hour", "two minutes", "all night"], why: "Step 7: put the jug in the fridge for one hour." },
+        { t: "mc", q: "Why do you think a grown-up should cut the lemons?", o: ["Because the knife is sharp and you could cut yourself.", "Because lemons are sour.", "Because grown-ups like lemons."], why: "Knives are sharp. Start your answer with <b>Because</b>." },
+        { t: "mc", q: "Find <b>one word</b> in step 3 that means 'press hard to get the juice out'.", o: ["squeeze", "stir", "pour", "wash"], why: "<b>squeeze</b> the juice from the lemons." },
+        { t: "mc", q: "Find <b>one word</b> in step 7 that means 'make something cold'.", o: ["chill", "squash", "enjoy", "drop"], why: "put the jug in the fridge to <b>chill</b>." },
+        { t: "mc", q: "'<b>Squash</b> the strawberries.' What does squash mean?", o: ["press them until they are soft and flat", "wash them in water", "cut them in half"], why: "Squash = press until soft and flat." },
+        { t: "multi", q: "Tick the <b>three</b> bossy verbs from the text.", o: ["Wash", "Stir", "Pour", "lemons", "jug", "sunny"], a: ["Wash", "Stir", "Pour"], why: "Bossy verbs tell you what to do: wash, stir, pour." },
+        { t: "tap", q: "Tap the bossy verb.", s: "Squash the strawberries with the spoon.", a: ["Squash"], why: "<b>Squash</b> tells you what to do." },
+        { t: "mc", q: "Find <b>one</b> word with <b>three</b> syllables.", o: ["lemonade", "sugar", "water", "jug"], why: "lem-on-ade = 3 claps. su-gar 2, wa-ter 2, jug 1." },
+        { t: "mc", q: "Do you think pictures would help? Choose the best answer.", o: ["Yes, because you can see what each step should look like.", "Yes, because pictures are pink.", "No, because I don't like lemonade."], why: "Pictures show what each step should look like." },
+        { t: "mc", q: "Which part tells you the things you need?", o: ["You will need", "What to do", "the title"], why: "The <b>You will need</b> list." },
+        { t: "mc", q: "What is the last sentence for? 'Enjoy your pink lemonade…'", o: ["It tells you what you will have at the end.", "It tells you what you need.", "It is the first step."], why: "It is the summary at the end." },
+        { t: "order", keep: true, q: "Put the steps in the right order.", o: ["Wash the lemons and strawberries.", "Cut the lemons in half.", "Squeeze the juice into the jug.", "Add the sugar and stir.", "Put the jug in the fridge."], why: "Wash → cut → squeeze → add sugar → fridge." }
+      ] },
+    { id: "feat", icon: "2", title: "Instructions", sub: "Features", n: 8,
+      tip: "Instructions have: a heading <b>How to…</b>, a list of things needed, numbered steps, linking adverbs, bossy verbs, short clear sentences, pictures and a summary at the end.",
+      ja: "やりかたを おしえる ぶんしょう（non-fiction）。",
+      items: [
+        { t: "mc", q: "Which is the best heading for instructions?", o: ["How to Grow Seeds", "My Seeds", "I Like Seeds"], why: "Instruction headings often begin with <b>How to…</b>" },
+        { t: "mc", q: "Which is the best heading for instructions?", o: ["How to Make a Shadow", "The Shadow", "A Sunny Day"], why: "<b>How to…</b> tells you the goal." },
+        { t: "mc", q: "Why are the steps numbered?", o: ["So you do them in the right order.", "To make it look pretty.", "To count the lemons."], why: "Numbers show the order." },
+        { t: "mc", q: "Where does the list of things you need go?", o: ["before the steps", "after the last step", "in the title"], why: "You get everything ready first." },
+        { t: "mc", q: "Which sentence is short and clear?", o: ["Stir the soup.", "Then after that you can stir the soup if you want to and it is hot.", "The soup is in a pot in the kitchen."], why: "Short and clear, with a bossy verb." },
+        { t: "mc", q: "Each step should begin with a…", o: ["bossy verb (command)", "question", "name"], why: "Put…, Pour…, Take…" },
+        { t: "mc", q: "What does the summary at the end do?", o: ["It says what you will have made.", "It lists the equipment.", "It asks a question."], why: "e.g. Enjoy your ice cream!" },
+        { t: "multi", q: "Tick <b>all</b> the features of an instruction text.", o: ["heading: How to…", "numbered steps", "bossy verbs", "list of things needed", "Once upon a time", "characters talking"], a: ["heading: How to…", "numbered steps", "bossy verbs", "list of things needed"], why: "Once upon a time and characters talking are for stories." },
+        { t: "mc", q: "Is an instruction text fiction or non-fiction?", o: ["non-fiction", "fiction"], why: "It gives real information, so it is non-fiction." },
+        { t: "mc", q: "What is <b>equipment</b>?", o: ["special tools you need for a job", "a kind of food", "a kind of story"], why: "Key word from Unit 2." },
+        { t: "mc", q: "A flow chart uses ___ to show the order.", o: ["arrows", "speech marks", "rhymes"], why: "Boxes and arrows show the order." },
+        { t: "mc", q: "'Put your books here.' This sign is an…", o: ["instruction", "story", "poem"], why: "It tells you what to do." }
+      ] },
+    { id: "verb", icon: "3", title: "Verbs", sub: "Bossy, -ing, -ed", n: 9,
+      tip: "A verb is a doing word. <b>-ing</b> = happening now (He is checking). <b>-ed</b> = in the past (He checked). Some verbs are irregular: fly → flew, go → went, eat → ate.",
+      ja: "verb = うごきの ことば。 -ing は いま、 -ed は もう おわった こと。",
+      items: [
+        { t: "tap", q: "Tap the verb.", s: "The bubbles float in the air.", a: ["float"], why: "<b>float</b> is the doing word." },
+        { t: "tap", q: "Tap the verb.", s: "Mia jumped over the puddle.", a: ["jumped"], why: "<b>jumped</b> (past)." },
+        { t: "tap", q: "Tap the bossy verb.", s: "Put the straw in the water.", a: ["Put"], why: "<b>Put</b> tells you what to do." },
+        { t: "tap", q: "Tap the bossy verb.", s: "Carefully seal the bag with sticky tape.", a: ["seal"], why: "<b>seal</b> tells you what to do. Carefully tells you how." },
+        { t: "mc", q: "Choose the right verb.", s: "He is ___ the coins. (check)", o: ["checking", "checked", "checks"], why: "<b>is</b> + -ing = happening now." },
+        { t: "mc", q: "Choose the right verb.", s: "Yesterday he ___ the coins. (check)", o: ["checked", "checking", "check"], why: "Yesterday = past, so -ed." },
+        { t: "mc", q: "Choose the right verb.", s: "The bird is ___ in the sky. (fly)", o: ["flying", "flew", "flyed"], why: "is + flying." },
+        { t: "mc", q: "Choose the right verb.", s: "Yesterday the bird ___ over the tree. (fly)", o: ["flew", "flyed", "flying"], why: "fly → <b>flew</b> (irregular)." },
+        { t: "mc", q: "Choose the right verb.", s: "Huey ___ his shoe laces. (tie)", o: ["tied", "tieing", "tyed"], why: "tie + d = <b>tied</b>." },
+        { t: "mc", q: "Choose the right verb.", s: "We ___ pizza yesterday. (eat)", o: ["ate", "eated", "eating"], why: "eat → <b>ate</b> (irregular)." },
+        { t: "mc", q: "Choose the right spelling.", s: "I am ___ dinner now. (eat)", o: ["eating", "eatting", "ateing"], why: "eat + ing = <b>eating</b>. No double t!" },
+        { t: "mc", q: "Choose the right verb.", s: "Julian ___ off from the swing. (push)", o: ["pushed", "pushing", "push"], why: "Past: <b>pushed</b>." },
+        { t: "mc", q: "Choose the right verb.", s: "Last week we ___ to the beach. (go)", o: ["went", "goed", "go"], why: "go → <b>went</b> (irregular)." },
+        { t: "mc", q: "Choose the right spelling.", s: "Sam is ___ to the shop. (walk)", o: ["walking", "walkking", "walkeing"], why: "walk + ing." },
+        { t: "mc", q: "Choose the right verb.", s: "They ___ the pizza for us all to share. (quarter)", o: ["quartered", "quarters", "quartering"], why: "Past: <b>quartered</b>." }
+      ] },
+    { id: "syl", icon: "4", title: "Syllables", sub: "Clap the beats", n: 9,
+      tip: "Clap each beat in a word. Each clap is one syllable. sci-en-tist = 3.",
+      ja: "てを たたいて かぞえよう。 1つの ことばだけ かぞえるよ。",
+      items: [syl("sci-en-tist"), syl("ex-per-i-ment"), syl("in-struc-tions"), syl("pic-tures"), syl("e-quip-ment"), syl("ob-ser-va-tion"),
+        syl("sci-ence"), syl("find"), syl("bub-bles"), syl("fa-vour-ite"), syl("lem-on-ade"), syl("fam-i-ly"), syl("sand-wich"), syl("um-brel-la"),
+        syl("cat-er-pil-lar"), syl("shell"), syl("shell-fish"), syl("stick-y"), syl("ba-nan-a"), syl("straw"),
+        { t: "mc", q: "Which word has <b>four</b> syllables?", o: ["experiment", "scientist", "bubbles", "find"], why: "ex-per-i-ment = 4." },
+        { t: "mc", q: "Find <b>one</b> word with <b>three</b> syllables.", o: ["favourite", "sticky tape", "ice", "spoon"], why: "fa-vour-ite = 3. <i>sticky tape</i> is two words!" }] },
+    { id: "quant", icon: "5", title: "Quantifiers", sub: "How much? How many?", n: 9,
+      tip: "Quantifiers tell you how much or how many: <b>all, no, some, any, more, most, a lot of, lots of</b>. Use <b>any</b> in questions and with not.",
+      ja: "どのくらい あるか を あらわす ことば。 not や しつもんには any。",
+      items: [
+        { t: "mc", q: "Choose the right word.", s: "We don't have ___ ice cream at home.", o: ["any", "some", "all"], why: "don't … <b>any</b>." },
+        { t: "mc", q: "Choose the right word.", s: "My plate is empty. There are ___ peas on it.", o: ["no", "lots of", "most"], why: "Empty = <b>no</b> peas." },
+        { t: "mc", q: "Choose the right word.", s: "I have 10 sweets and you have 3. I have ___ sweets than you.", o: ["more", "most", "all"], why: "10 is <b>more</b> than 3." },
+        { t: "mc", q: "Choose the right word.", s: "Daisy ate ___ the peas. Her plate was empty.", o: ["all", "no", "any"], why: "Empty plate = she ate <b>all</b> the peas." },
+        { t: "mc", q: "Choose the right word.", s: "Are there ___ biscuits in the tin?", o: ["any", "no", "most"], why: "Questions use <b>any</b>." },
+        { t: "mc", q: "Choose the right word.", s: "I ate ___ olives, but I didn't like the black ones.", o: ["some", "no", "any"], why: "<b>some</b> = not all." },
+        { t: "mc", q: "Choose the right word.", s: "There are ___ things I like eating. I like hundreds of things!", o: ["lots of", "no", "any"], why: "Hundreds = <b>lots of</b>." },
+        { t: "mc", q: "Choose the right word.", s: "___ children in my class like ice cream, but two children don't.", o: ["Most", "No", "Any"], why: "Nearly all = <b>Most</b>." },
+        { t: "tap", q: "Tap the words that tell you how many.", s: "There are lots of things I like eating.", a: ["lots", "of"], why: "<b>lots of</b>." },
+        { t: "tap", q: "Tap the word that tells you how much.", s: "We don't have any ice cream at home.", a: ["any"], why: "<b>any</b>." },
+        { t: "tap", q: "Tap the word that tells you how many.", s: "I have got more sweets than you.", a: ["more"], why: "<b>more</b>." },
+        { t: "mc", q: "'Daisy ate no peas.' Is this true or false if her plate is still full of peas?", o: ["true", "false"], why: "A full plate means she ate no peas." }
+      ] },
+    { id: "link", icon: "6", title: "Linking adverbs", sub: "First, next, finally", n: 8,
+      tip: "Linking adverbs tell you what to do in what order: <b>First, Second, Then, Next, After that, Lastly, Finally</b>. Put a comma after them: <b>First,</b> wash your hands.",
+      ja: "じゅんばんを あらわす ことば。 うしろに コンマ（,）を つけよう。",
+      items: [
+        { t: "multi", q: "Tick the words that help you understand <b>order</b>.", o: ["second", "finally", "next", "then", "and", "because", "bubbles", "but"], a: ["second", "finally", "next", "then"], why: "and, because, but are connectives. bubbles is a noun." },
+        { t: "mc", q: "This is the very first step.", s: "___, make sure you have all your equipment.", o: ["First", "Finally", "Next"], why: "<b>First</b> starts the steps." },
+        { t: "mc", q: "This is the last step.", s: "___, observe. What has changed?", o: ["Lastly", "First", "Second"], why: "<b>Lastly</b> or Finally = the last step." },
+        { t: "mc", q: "Which one is written correctly?", o: ["First, wash your hands.", "First wash, your hands.", "first wash your hands"], why: "Comma straight after <b>First</b>. Capital letter and full stop." },
+        { t: "mc", q: "Which one is written correctly?", o: ["Next, add the sugar.", "Next add, the sugar.", "Next, add the sugar"], why: "Next<b>,</b> … and a full stop at the end." },
+        { t: "mc", q: "Linking adverbs can be swapped for…", o: ["numbers 1, 2, 3", "speech marks", "question marks"], why: "First = 1, Second = 2…" },
+        { t: "mc", q: "Which word is <b>not</b> a linking adverb?", o: ["because", "first", "next", "finally"], a: "because", why: "<b>because</b> is a connective." },
+        { t: "tap", q: "Tap the linking adverb.", s: "After that, put the cup on the windowsill.", a: ["After", "that"], why: "<b>After that</b>." },
+        { t: "order", q: "Put the oil and water experiment in order.", o: ["First, make sure you have all your equipment.", "Second, pour some water into a bowl.", "Then, add some cooking oil.", "Next, add some washing-up liquid and stir.", "Lastly, observe. What has changed?"], why: "From the textbook: How to Mix Oil and Water." },
+        { t: "order", q: "Put the teeth-brushing steps in order.", o: ["First, put toothpaste on your brush.", "Next, brush all your teeth.", "Then, spit and rinse your mouth.", "Finally, wash your toothbrush."], why: "First → Next → Then → Finally." }
+      ] },
+    { id: "types", icon: "7", title: "Sentences", sub: "4 types", n: 9,
+      tip: "<b>Statement</b> tells something (.) <b>Question</b> asks (?) <b>Command</b> tells you to do something (bossy verb) <b>Exclamation</b> shows a strong feeling (!)",
+      ja: "statement=ふつうの ぶん、question=しつもん、command=めいれい、exclamation=おどろき。",
+      items: [
+        typeItem("Why can I never find my keys?", "Question", "It asks something and ends with <b>?</b>"),
+        typeItem("Close your mouth and eat your food.", "Command", "It starts with a bossy verb: <b>Close</b>."),
+        typeItem("Will you listen to me, please?", "Question", "It asks something and ends with <b>?</b>"),
+        typeItem("It is amazing to see the bubbles!", "Exclamation", "Strong feeling and <b>!</b>"),
+        typeItem("Scientists ask lots of questions.", "Statement", "It tells you something and ends with a full stop."),
+        typeItem("Put on your goggles.", "Command", "Bossy verb: <b>Put</b>."),
+        typeItem("What a mess!", "Exclamation", "Strong feeling and <b>!</b>"),
+        typeItem("The pudding was ready.", "Statement", "It tells you something."),
+        typeItem("Don't stare, it's rude.", "Command", "It tells you what not to do."),
+        typeItem("Do the instructions work?", "Question", "It asks something."),
+        typeItem("My brother collects bottle tops.", "Statement", "It tells you something."),
+        typeItem("Wow, the bubbles are huge!", "Exclamation", "Wow! A strong feeling."),
+        typeItem("Wash your hands when you have finished.", "Command", "Bossy verb: <b>Wash</b>.")
+      ] },
+    { id: "conn", icon: "8", title: "Connectives", sub: "and, but, so…", n: 9,
+      tip: "Connectives join two ideas: <b>and</b> (more), <b>but</b> (different), <b>because</b> (why), <b>so</b> (what happens next), <b>when</b> (time), <b>if</b> (maybe), <b>or</b> (choice).",
+      ja: "ふたつの ぶんを つなぐ ことば。",
+      items: [
+        { t: "mc", q: "Choose the connective.", s: "Put the straw in the water ___ blow.", o: ["and", "because", "if"], why: "Two things to do: <b>and</b>." },
+        { t: "mc", q: "Choose the connective.", s: "You can make bubbles in soapy water ___ you blow down the straw.", o: ["when", "but", "so"], why: "<b>when</b> = at the time you blow." },
+        { t: "mc", q: "Choose the connective.", s: "The bubbles form ___ the soap makes the water stretchy.", o: ["because", "but", "if"], why: "<b>because</b> tells you why." },
+        { t: "mc", q: "Choose the connective.", s: "The bubbles will not form ___ you do not put liquid soap in the water.", o: ["if", "and", "so"], why: "<b>if</b> = it depends." },
+        { t: "mc", q: "Choose the connective.", s: "I like peas ___ I don't like beans.", o: ["but", "so", "because"], why: "Two different ideas: <b>but</b>." },
+        { t: "mc", q: "Choose the connective.", s: "It was raining, ___ we stayed inside.", o: ["so", "because", "if"], why: "What happened next: <b>so</b>." },
+        { t: "mc", q: "Choose the connective.", s: "He has an umbrella ___ it is raining.", o: ["because", "so", "but"], why: "Why? <b>because</b> it is raining." },
+        { t: "mc", q: "Choose the connective.", s: "We usually come to school early ___ we are late today.", o: ["but", "so", "because"], why: "Different: <b>but</b>." },
+        { t: "mc", q: "Choose the connective.", s: "My favourite colours are blue ___ orange.", o: ["and", "but", "if"], why: "<b>and</b> adds more." },
+        { t: "mc", q: "Choose the connective.", s: "You can have some pudding ___ you eat your peas.", o: ["if", "but", "so"], why: "<b>if</b>: only when you eat your peas." },
+        { t: "mc", q: "Choose the connective.", s: "Do you want milk ___ juice?", o: ["or", "because", "so"], why: "A choice: <b>or</b>." },
+        { t: "tap", q: "Tap the connective.", s: "The pudding was ready so father went for a nap.", a: ["so"], why: "<b>so</b>." },
+        { t: "tap", q: "Tap the connective.", s: "Their father was making a mess, but he did not care.", a: ["but"], why: "<b>but</b>." },
+        { t: "tap", q: "Tap the connective.", s: "Lemon juice stings if you get it in your eye.", a: ["if"], why: "<b>if</b>." }
+      ] },
+    { id: "punc", icon: "9", title: "Punctuation", sub: ". ? ! , “ ”", n: 9,
+      tip: "Start with a capital letter. End with <b>.</b> or <b>?</b> or <b>!</b> Use commas in a list: eggs, milk and bread. Speech marks go around the words someone says: “Eat your peas,” said Mum.",
+      ja: "はなした ことばは “ ” の なかに。 リストには コンマ。",
+      items: [
+        { t: "mc", q: "Which mark goes at the end?", s: "Did you hear what I said ___", o: [".", "?", "!"], a: "?", fix: true, row: true, why: "It asks something: <b>?</b>" },
+        { t: "mc", q: "Which mark goes at the end?", s: "My dog is brown ___", o: [".", "?", "!"], a: ".", fix: true, row: true, why: "A statement ends with a full stop." },
+        { t: "mc", q: "Which mark goes at the end?", s: "What a big wave ___", o: [".", "?", "!"], a: "!", fix: true, row: true, why: "Strong feeling: <b>!</b>" },
+        { t: "mc", q: "Which mark goes at the end?", s: "Where do scientists work ___", o: [".", "?", "!"], a: "?", fix: true, row: true, why: "Where…? is a question." },
+        { t: "mc", q: "Which one is correct?", o: ["What do scientists do?", "what do scientists do?", "What do scientists do."], why: "Capital letter and a question mark." },
+        { t: "mc", q: "Which list is correct?", o: ["He collects stickers, badges, pencils and feathers.", "He collects stickers badges, pencils, and, feathers.", "He collects, stickers badges pencils and feathers."], why: "Commas between the items, <b>and</b> before the last one." },
+        { t: "mc", q: "Which list is correct?", o: ["You need a bowl, water, liquid soap and a straw.", "You need a bowl water liquid soap and a straw.", "You need, a bowl, water, liquid soap, and, a straw."], why: "Commas in a list, no comma before <b>and</b>." },
+        { t: "mc", q: "Which one has the speech marks in the right place?", o: ["“Eat your peas,” said Mum.", "“Eat your peas, said Mum.”", "Eat your peas, “said Mum.”"], why: "Only Mum's words go inside: “Eat your peas,”" },
+        { t: "mc", q: "Which one is correct?", o: ["“I don't like peas,” said Daisy.", "“I don't like peas” said Daisy.", "I don't like peas, said Daisy."], why: "The comma goes <b>inside</b> the speech marks." },
+        { t: "mc", q: "Which one is correct?", o: ["Mum asked, “What do you like?”", "Mum asked, What do you like?", "Mum asked “What do you like”?"], why: "The ? goes inside the speech marks." },
+        { t: "mc", q: "Speech marks show…", o: ["the words someone says", "a list", "the end of a question"], why: "They show when someone starts and stops speaking." },
+        { t: "mc", q: "Make it two sentences: 'You need a bowl and you need a jug of water.'", o: ["You need a bowl. You need a jug of water.", "You need a bowl, you need. a jug of water", "You need a bowl and. You need a jug of water."], why: "Full stop, then a capital letter." }
+      ] },
+    { id: "write", icon: "10", title: "Write it!", sub: "Instruction writing", inOrder: true,
+      tip: "Plan: heading → You will need → numbered steps with First, Next, Then, After that, Finally → bossy verbs → summary.",
+      ja: "かく まえに じゅんばんを かんがえよう。",
+      items: [
+        { t: "mc", q: "Pick the best title for your instructions.", o: ["How to Make a Jam Sandwich", "My Lunch", "The Big Sandwich"], why: "<b>How to…</b> says the goal." },
+        { t: "multi", q: "What will you need? Tick the things for a jam sandwich.", o: ["bread", "butter", "jam", "a knife", "a football", "shoes"], a: ["bread", "butter", "jam", "a knife"], why: "Write <b>all</b> the things you need in the list." },
+        { t: "mc", q: "Which is the best first step?", o: ["First, put two slices of bread on a plate.", "I put bread on a plate.", "Bread is nice."], why: "Linking adverb + comma + bossy verb." },
+        { t: "mc", q: "Which step uses a bossy verb?", o: ["Spread the jam on the bread.", "The jam is red.", "I like jam."], why: "<b>Spread</b> is a bossy verb." },
+        { t: "order", q: "Put the steps in order.", o: ["First, put two slices of bread on a plate.", "Next, spread butter on one slice.", "Then, spread jam on the butter.", "After that, put the other slice on top.", "Finally, cut the sandwich in half."], why: "Every step on a new line, with a number." },
+        { t: "mc", q: "Which is the best summary at the end?", o: ["Now you have a yummy jam sandwich to eat!", "Get some bread.", "What is jam?"], why: "The summary says what you made." },
+        { t: "check", q: "Now write on paper: <b>How to Brush Your Teeth</b>", intro: "Tick each one when your writing has it.",
+          list: ["Heading: How to …", "A list of things needed", "Each step on a new line", "A number for each step", "Linking adverbs: First, Next, Then, After that, Finally (with a comma)", "A bossy verb at the start of each step", "Short and clear sentences", "A picture", "A summary at the end", "Capital letters and full stops"],
+          model: `<b>How to Brush Your Teeth</b><br><i>You will need:</i><ul><li>a toothbrush</li><li>toothpaste</li><li>a cup of water</li></ul><ol><li>First, put a little toothpaste on your toothbrush.</li><li>Next, brush your top teeth for one minute.</li><li>Then, brush your bottom teeth for one minute.</li><li>After that, spit and rinse your mouth with water.</li><li>Finally, wash your toothbrush and put it away.</li></ol><i>Now your teeth are clean and shiny!</i>` }
+      ] }
+  ]
+};
+
+{
+/* ===== helpers ===== */
+const app = document.getElementById("app");
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const clean = w => w.toLowerCase().replace(/[^a-z'-]/g, "");
+const SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4Z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const PRAISE = ["Great!", "Super!", "Well done!", "Brilliant!", "Excellent!", "You got it!"];
+const COLORS = ["#0f7c8a", "#f08a24", "#2b7de9", "#22884f", "#8e44ad", "#e94f37", "#16a085", "#c0392b", "#d35400", "#2c3e50"];
+
+/* ===== save ===== */
+const KEY = GAME.key;
+let save = { rate: 0.85, stars: {}, voice: "" };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
+
+/* ===== speech (British English) ===== */
+const hasTTS = "speechSynthesis" in window;
+const enVoices = () => hasTTS ? speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)) : [];
+function pickVoice() {
+  const all = enVoices();
+  if (save.voice) { const v = all.find(x => x.voiceURI === save.voice); if (v) return v; }
+  return all.find(v => /Google UK English Female/i.test(v.name)) || all.find(v => /en[-_]GB/i.test(v.lang) && /Serena|Kate|Stephanie|Libby|Sonia|Martha/i.test(v.name))
+    || all.find(v => /en[-_]GB/i.test(v.lang)) || all.find(v => /en[-_](AU|IE|NZ)/i.test(v.lang)) || all[0] || null;
+}
+function say(text, rate) {
+  if (!hasTTS || !text) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(String(text).replace(/_{2,}/g, " blank ").replace(/[“”]/g, ""));
+  const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-GB";
+  u.rate = rate || save.rate; speechSynthesis.speak(u);
+}
+if (hasTTS) speechSynthesis.addEventListener("voiceschanged", () => fillVoices());
+function fillVoices() {
+  const sel = document.getElementById("voice"); if (!sel) return;
+  const vs = enVoices(), cur = pickVoice();
+  sel.innerHTML = vs.length ? vs.map(v => `<option value="${esc(v.voiceURI)}"${cur && v.voiceURI === cur.voiceURI ? " selected" : ""}>${esc(v.name)} (${esc(v.lang)})</option>`).join("") : "<option>No English voice found</option>";
+}
+
+/* ===== sound fx ===== */
+let ac = null;
+function tone(f, d, type, vol, when) {
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime + (when || 0), o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || "triangle"; o.frequency.value = f; g.gain.setValueAtTime(vol || .07, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .02); } catch (e) {}
+}
+const sfx = { tap: () => tone(660, .05, "triangle", .05), bad: () => tone(170, .22, "sawtooth", .05),
+  ok: () => [523, 659, 784].forEach((f, i) => tone(f, .15, "triangle", .08, i * .1)),
+  win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .2, "triangle", .08, i * .12)) };
+
+/* ===== badge art ===== */
+function badge(k, lit, label) {
+  const c = lit ? COLORS[k % COLORS.length] : "#e5d8c2", pts = [];
+  for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, r = i % 2 ? 44 : 48; pts.push((50 + r * Math.cos(a)).toFixed(1) + "," + (50 + r * Math.sin(a)).toFixed(1)); }
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${pts.join(" ")}" fill="${c}"/>
+    <circle cx="50" cy="50" r="36" fill="${lit ? "#fff" : "#f4ecdf"}" stroke="${lit ? c : "#d8c8ad"}" stroke-width="4"/>
+    <circle cx="50" cy="50" r="28" fill="none" stroke="${lit ? c : "#e5d8c2"}" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <text x="50" y="${String(label).length > 2 ? 57 : 60}" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="${String(label).length > 2 ? 20 : 28}" fill="${lit ? c : "#b9a98c"}">${label}</text></svg>`;
+}
+const starRow = n => `<span class="stars">${[1, 2, 3].map(i => `<span class="${i <= n ? "on" : ""}">★</span>`).join("")}</span>`;
+
+/* ===== home ===== */
+let S = null;
+function home() {
+  if (hasTTS) speechSynthesis.cancel();
+  S = null;
+  const total = GAME.stages.reduce((t, st) => t + (save.stars[st.id] || 0), 0);
+  app.innerHTML = `<div class="hero"><h1>${GAME.title}</h1><p>${GAME.sub}</p>
+      <p class="date">${GAME.date || ""}</p><p>Stars: <b>${total}</b> / ${GAME.stages.length * 3}</p></div>
+    <div class="badges">${GAME.stages.map((st, k) => { const n = save.stars[st.id] || 0;
+      return `<button class="bdg" data-k="${k}">${badge(k, n > 0, st.icon || k + 1)}<b>${st.title}</b><small>${st.sub || ""}</small>${starRow(n)}</button>`; }).join("")}</div>
+    <div class="foot">
+      <div class="ctrl"><label for="rate">Voice speed</label><input type="range" id="rate" min="0.5" max="1.2" step="0.05" value="${save.rate}"><output id="rateOut">${save.rate.toFixed(2)}x</output></div>
+      <div class="ctrl"><label for="voice">Voice</label><select id="voice"></select><button class="btn" id="vtest" type="button">Test</button></div>
+      <span id="resetBox"><button class="link" id="reset">Reset stars</button></span>
+      <span>Open in Chrome or Safari for the voice. Progress is saved on this device.</span>
+    </div>`;
+  app.querySelectorAll(".bdg").forEach(b => b.onclick = () => start(+b.dataset.k));
+  const r = document.getElementById("rate"), ro = document.getElementById("rateOut");
+  r.oninput = () => { save.rate = +r.value; ro.textContent = save.rate.toFixed(2) + "x"; };
+  r.onchange = () => { persist(); say("Put the straw in the water and blow."); };
+  fillVoices();
+  document.getElementById("voice").onchange = e => { save.voice = e.target.value; persist(); say("Hello Haru. Let's practise!"); };
+  document.getElementById("vtest").onclick = () => say("Hello Haru. Let's practise!");
+  document.getElementById("reset").onclick = () => {
+    document.getElementById("resetBox").innerHTML = 'Clear all stars? <button class="link" id="rY">Yes</button> <button class="link" id="rN">No</button>';
+    document.getElementById("rY").onclick = () => { save.stars = {}; persist(); home(); };
+    document.getElementById("rN").onclick = home;
+  };
+}
+
+/* ===== stage flow ===== */
+function pick(st) {
+  const all = st.items.map(x => Object.assign({}, x));
+  if (st.inOrder) return all;
+  const keep = all.filter(x => x.keep), rest = shuffle(all.filter(x => !x.keep));
+  return shuffle(keep.concat(rest).slice(0, Math.max(keep.length, st.n || 8)));
+}
+function start(k) { S = { k, st: GAME.stages[k], i: 0, miss: 0, wrong: [] }; S.items = pick(S.st); item(); }
+function item() {
+  if (hasTTS) speechSynthesis.cancel();
+  Object.assign(S, { it: S.items[S.i], solved: false, tries: 0, busy: false });
+  const st = S.st, P = st.passage && GAME.passages[st.passage];
+  app.innerHTML = `<div class="bar"><button class="btn" id="toHome">Home</button>
+      <div class="where"><b>${st.title}</b><span>${st.sub || ""}</span></div><div class="count">${S.i + 1}/${S.items.length}</div></div>
+    <div class="dots">${S.items.map((_, k) => `<i class="${k < S.i ? "done" : k === S.i ? "now" : ""}"></i>`).join("")}</div>
+    ${st.tip ? `<details class="tip"${S.i === 0 ? " open" : ""}><summary>Remember</summary><p>${st.tip}</p>${st.ja ? `<p class="ja">${st.ja}</p>` : ""}</details>` : ""}
+    ${P ? `<details class="passage"${S.i === 0 || S.passOpen ? " open" : ""}><summary>Read the text: ${P.title} <button class="say" id="readP" aria-label="Read the text aloud">${SPEAKER}</button></summary>${P.html}</details>` : ""}
+    <div id="main" style="display:flex;flex-direction:column;gap:14px"></div><div id="below"></div>`;
+  document.getElementById("toHome").onclick = home;
+  if (P) { const d = app.querySelector(".passage"); d.ontoggle = () => { S.passOpen = d.open; };
+    document.getElementById("readP").onclick = e => { e.preventDefault(); say(P.say, save.rate * 0.95); }; }
+  R[S.it.t](document.getElementById("main"), S.it);
+}
+function mistake(note) { S.miss++; S.tries++; sfx.bad(); if (note && !S.wrong.includes(note)) S.wrong.push(note); }
+const qText = it => it.q || "";
+function done(why, sayText) {
+  S.solved = true; sfx.ok();
+  const below = document.getElementById("below");
+  below.innerHTML = `<div class="result"><div class="yay">${PRAISE[Math.floor(Math.random() * PRAISE.length)]}</div>
+    ${why ? `<div class="why">${why}</div>` : ""}<button class="next" id="next">${S.i + 1 < S.items.length ? "Next" : "Finish"}</button></div>`;
+  const nx = document.getElementById("next"); nx.onclick = goNext;
+  try { nx.scrollIntoView({ behavior: "smooth", block: "nearest" }); nx.focus({ preventScroll: true }); } catch (e) {}
+  if (sayText) setTimeout(() => say(sayText), 250);
+}
+function goNext() { S.i++; if (S.i >= S.items.length) finish(); else item(); }
+function finish() {
+  const n = S.items.length, stars = S.miss <= 1 ? 3 : S.miss <= Math.ceil(n / 2) ? 2 : 1, st = S.st;
+  save.stars[st.id] = Math.max(save.stars[st.id] || 0, stars); persist(); sfx.win();
+  const nk = S.k + 1 < GAME.stages.length ? S.k + 1 : null;
+  app.innerHTML = `<div class="end">${badge(S.k, true, st.icon || S.k + 1)}<h2>${st.title} badge!</h2>${starRow(stars)}
+    <p>${S.miss === 0 ? "No mistakes. Amazing!" : S.miss + " mistake" + (S.miss > 1 ? "s" : "") + ". Keep practising!"}</p>
+    ${S.wrong.length ? `<div class="review"><b>Look again at:</b><ul>${S.wrong.map(w => `<li>${w}</li>`).join("")}</ul></div>` : ""}
+    <div class="btnrow"><button class="btn" id="eH">Home</button><button class="btn" id="eA">Play again</button>
+    ${nk !== null ? `<button class="next" id="eN">Next badge</button>` : ""}</div></div>`;
+  document.getElementById("eH").onclick = home; document.getElementById("eA").onclick = () => start(S.k);
+  const en = document.getElementById("eN"); if (en) { en.onclick = () => start(nk); en.focus(); }
+}
+
+/* ===== renderers ===== */
+const sentHTML = (s, fill) => esc(s).replace(/_{2,}/, fill != null ? `<span class="blank fill">${esc(fill)}</span>` : '<span class="blank">&nbsp;</span>');
+const R = {
+  mc(main, it) {
+    const right = it.a != null ? it.a : it.o[0], opts = it.fix ? it.o : shuffle(it.o);
+    const row = it.row || opts.every(o => String(o).length <= 12);
+    main.innerHTML = `<div class="card"><p class="ask">${it.q}</p>
+        ${it.s ? `<div class="sent" id="sent">${sentHTML(it.s)}</div>` : ""}
+        <button class="say" id="hear" aria-label="Hear it">${SPEAKER}</button></div>
+      <div class="opts${row ? " row" : ""}">${opts.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join("")}</div>
+      <p class="msg" id="msg"></p>`;
+    const hearText = (it.s ? it.s + ". " : "") + (it.sayQ === false ? "" : it.q.replace(/<[^>]+>/g, ""));
+    document.getElementById("hear").onclick = () => say(it.s || hearText);
+    main.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      if (S.solved || b.classList.contains("bad")) return;
+      const v = opts[+b.dataset.i];
+      if (v === right) {
+        b.classList.add("good");
+        if (it.s && /_{2,}/.test(it.s)) document.getElementById("sent").innerHTML = sentHTML(it.s, right);
+        done(it.why, it.s ? it.s.replace(/_{2,}/, right) : null);
+      } else {
+        b.classList.add("bad"); mistake(it.note || (it.s ? it.s.replace(/_{2,}/, "<b>" + esc(right) + "</b>") : esc(it.q.replace(/<[^>]+>/g, "")) + " <b>" + esc(right) + "</b>"));
+        const m = document.getElementById("msg"); m.className = "msg warn"; m.textContent = it.hint && S.tries >= 1 ? "Hint: " + it.hint : "Not this one. Try again.";
+      }
+    });
+  },
+  tap(main, it) {
+    const words = it.s.split(" "), want = new Set(it.a.map(clean)), found = new Set();
+    main.innerHTML = `<div class="card"><p class="ask">${it.q}</p><div class="words">${words.map((w, i) => `<button class="wd" data-i="${i}">${esc(w)}</button>`).join("")}</div>
+      <button class="say" id="hear" aria-label="Hear it">${SPEAKER}</button></div><p class="msg" id="msg"></p>`;
+    document.getElementById("hear").onclick = () => say(it.s);
+    main.querySelectorAll(".wd").forEach(b => b.onclick = () => {
+      if (S.solved || b.classList.contains("good")) return;
+      const w = clean(words[+b.dataset.i]);
+      if (want.has(w)) { b.classList.add("good"); found.add(w); sfx.tap();
+        if (found.size === want.size) done(it.why, null); }
+      else { b.classList.remove("bad"); void b.offsetWidth; b.classList.add("bad"); mistake(esc(it.s) + " → <b>" + it.a.join(" ") + "</b>");
+        const m = document.getElementById("msg"); m.className = "msg warn"; m.textContent = "Not that word. Try again."; }
+    });
+  },
+  multi(main, it) {
+    const opts = shuffle(it.o), want = new Set(it.a), sel = new Set();
+    main.innerHTML = `<div class="card"><p class="ask">${it.q}</p><button class="say" id="hear" aria-label="Hear it">${SPEAKER}</button></div>
+      <div class="opts row">${opts.map((o, i) => `<button class="opt" data-i="${i}" aria-pressed="false">${esc(o)}</button>`).join("")}</div>
+      <p class="msg" id="msg">Tap all the right ones, then press Check.</p><div class="btnrow"><button class="next" id="chk">Check</button></div>`;
+    document.getElementById("hear").onclick = () => say(it.q.replace(/<[^>]+>/g, ""));
+    const btns = [...main.querySelectorAll(".opt")];
+    btns.forEach(b => b.onclick = () => { if (S.solved) return; const v = opts[+b.dataset.i];
+      btns.forEach(x => x.classList.remove("bad", "miss"));
+      sel.has(v) ? sel.delete(v) : sel.add(v); b.classList.toggle("sel"); b.setAttribute("aria-pressed", sel.has(v)); sfx.tap(); say(v); });
+    document.getElementById("chk").onclick = () => {
+      if (S.solved) return;
+      const ok = sel.size === want.size && [...sel].every(v => want.has(v)), m = document.getElementById("msg");
+      if (ok) { btns.forEach(b => { if (sel.has(opts[+b.dataset.i])) b.classList.add("good"); }); document.getElementById("chk").hidden = true; m.textContent = ""; done(it.why, null); return; }
+      mistake(esc(it.q.replace(/<[^>]+>/g, "")) + " <b>" + it.a.map(esc).join(", ") + "</b>");
+      const wrongSel = [...sel].filter(v => !want.has(v)).length, missing = [...want].filter(v => !sel.has(v)).length;
+      btns.forEach(b => { const v = opts[+b.dataset.i]; if (sel.has(v) && !want.has(v)) b.classList.add("bad"); if (S.tries >= 2 && want.has(v) && !sel.has(v)) b.classList.add("miss"); });
+      m.className = "msg warn"; m.textContent = (wrongSel ? wrongSel + " wrong. " : "") + (missing ? missing + " still missing." : "");
+    };
+  },
+  order(main, it) {
+    const n = it.o.length; let pool = shuffle(it.o.map((_, i) => i)); while (pool.every((v, i) => v === i)) pool = shuffle(pool);
+    let placed = [];
+    main.innerHTML = `<div class="card"><p class="ask">${it.q}</p><div class="slots" id="slots"></div></div><div class="pool" id="pool"></div><p class="msg" id="msg"></p>`;
+    const paint = () => {
+      const sl = document.getElementById("slots"); sl.className = "slots" + (S.solved ? " good" : "");
+      sl.innerHTML = placed.length ? placed.map((i, k) => `<button class="tile" data-i="${i}"><span class="n">${k + 1}</span><span>${esc(it.o[i])}</span></button>`).join("") : '<div class="empty">Tap the sentences below in the right order.</div>';
+      document.getElementById("pool").innerHTML = pool.map(i => `<button class="tile" data-i="${i}"><span>${esc(it.o[i])}</span></button>`).join("");
+      sl.querySelectorAll(".tile").forEach(b => b.onclick = () => { if (S.solved || S.busy) return; const i = +b.dataset.i; placed = placed.filter(x => x !== i); pool.push(i); sfx.tap(); paint(); });
+      document.querySelectorAll("#pool .tile").forEach(b => b.onclick = () => { if (S.solved || S.busy) return; const i = +b.dataset.i;
+        pool = pool.filter(x => x !== i); placed.push(i); sfx.tap(); say(it.o[i]); paint(); if (placed.length === n) check(); });
+    };
+    const check = () => {
+      if (placed.every((v, k) => v === k)) { S.solved = true; paint(); done(it.why, null); return; }
+      mistake("Order: " + it.o.map(esc).join(" → "));
+      let keep = 0; while (placed[keep] === keep) keep++;
+      document.getElementById("slots").classList.add("bad"); S.busy = true;
+      const m = document.getElementById("msg"); m.className = "msg warn"; m.textContent = keep ? `The first ${keep} ${keep > 1 ? "are" : "is"} right. Try the rest again.` : "Not quite. Think: what do you do first?";
+      setTimeout(() => { pool = pool.concat(placed.slice(keep)); placed = placed.slice(0, keep); S.busy = false; paint(); }, 1200);
+    };
+    paint();
+  },
+  syl(main, it) {
+    const parts = it.split.split("-"), right = String(parts.length);
+    main.innerHTML = `<div class="card"><p class="ask">How many syllables? Clap it!</p><div class="big">${esc(parts.join(""))}</div>
+        <div class="btnrow"><button class="say" id="hear" aria-label="Hear it">${SPEAKER}</button><button class="btn" id="slow">Say it slowly</button></div></div>
+      <div class="opts row">${["1", "2", "3", "4"].map(o => `<button class="opt" data-v="${o}">${o}</button>`).join("")}</div><p class="msg" id="msg"></p>`;
+    document.getElementById("hear").onclick = () => say(parts.join(""));
+    document.getElementById("slow").onclick = () => say(parts.join(" ... "), 0.6);
+    setTimeout(() => say(parts.join("")), 300);
+    main.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      if (S.solved || b.classList.contains("bad")) return;
+      if (b.dataset.v === right) { b.classList.add("good");
+        done(`<div class="syl">${parts.map(p => `<span>${esc(p)}</span>`).join("<i>·</i>")}</div>${right} clap${right > 1 ? "s" : ""}`, null); setTimeout(() => say(parts.join(" ... "), 0.6), 200); }
+      else { b.classList.add("bad"); mistake(esc(it.split) + " = " + right); const m = document.getElementById("msg"); m.className = "msg warn"; m.textContent = "Clap again. Press 'Say it slowly'."; }
+    });
+  },
+  spell(main, it) {
+    main.innerHTML = `<div class="card"><p class="ask">Listen and type the word.</p>
+        <div class="btnrow"><button class="say" id="hear" aria-label="Hear the word">${SPEAKER}</button><button class="btn" id="sent">Hear the sentence</button></div>
+        <div class="sent" style="font-size:20px">${esc(it.say).replace(new RegExp("\\b" + it.w + "\\b", "i"), '<span class="blank">&nbsp;</span>')}</div>
+        <input class="spell" id="inp" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type the word">
+        <div id="show"></div><button class="next" id="chk">Check</button></div><p class="msg" id="msg"></p>`;
+    const inp = document.getElementById("inp");
+    const hear = () => say(it.w, save.rate * 0.85);
+    document.getElementById("hear").onclick = hear; document.getElementById("sent").onclick = () => say(it.say);
+    setTimeout(() => { say(it.w + ". " + it.say); }, 300);
+    const check = () => {
+      if (S.solved) return; const v = inp.value.trim().toLowerCase(); if (!v) return;
+      const m = document.getElementById("msg");
+      if (v === it.w.toLowerCase()) { inp.disabled = true; document.getElementById("chk").hidden = true; done((it.why ? it.why + "<br>" : "") + `<b style="font-size:26px">${esc(it.w)}</b>`, it.w); return; }
+      mistake(`<b>${esc(it.w)}</b> (not ${esc(v)})`); inp.classList.remove("bad"); void inp.offsetWidth; inp.classList.add("bad");
+      const w = it.w.toLowerCase();
+      document.getElementById("show").innerHTML = `<div class="diff">${[...w].map((c, i) => v[i] === c ? esc(c) : `<span class="x">${esc(c)}</span>`).join("")}</div>`;
+      m.className = "msg warn"; m.textContent = S.tries >= 2 ? "Look at the word, then type it again." : "Look at the red letters. Try again.";
+      if (S.tries < 2) setTimeout(() => { const d = document.getElementById("show"); if (d && !S.solved) d.innerHTML = ""; }, 2500);
+      inp.value = ""; inp.focus();
+    };
+    document.getElementById("chk").onclick = check;
+    inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); check(); } };
+  },
+  check(main, it) {
+    main.innerHTML = `<div class="card"><p class="ask">${it.q}</p>${it.intro ? `<p style="margin:0">${it.intro}</p>` : ""}
+      <div class="chk">${it.list.map((x, i) => `<label><input type="checkbox" data-i="${i}"><span>${x}</span></label>`).join("")}</div>
+      ${it.model ? `<details class="model"><summary><b>See an example</b></summary>${it.model}</details>` : ""}
+      <button class="next" id="chk" disabled>All done</button></div>`;
+    const boxes = [...main.querySelectorAll("input")], b = document.getElementById("chk");
+    boxes.forEach(x => x.onchange = () => { sfx.tap(); b.disabled = !boxes.every(y => y.checked); });
+    b.onclick = () => { b.hidden = true; done(it.why || "Great writing! Show it to Mum or Dad.", null); };
+  }
+};
+
+document.addEventListener("keydown", e => {
+  if (S && S.solved && e.key === "Enter" && document.getElementById("next") && e.target.tagName !== "BUTTON") { e.preventDefault(); goNext(); }
+});
+home();
+}
+
+</script>
+</body></html>

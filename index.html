@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Haru's Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#24324a;--muted:#5b6b85}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Nunito','Noto Sans TC',system-ui,-apple-system,sans-serif;color:var(--ink);
+  background:linear-gradient(180deg,#fff3d6 0%,#ffe4ec 50%,#e3f1ff 100%);min-height:100vh}
+header{text-align:center;padding:calc(28px + env(safe-area-inset-top)) 16px 8px}
+h1{font-family:'Baloo 2',sans-serif;font-size:clamp(2.2rem,7vw,3.4rem);margin:0;line-height:1.1}
+header p{margin:6px 0 0;color:var(--muted);font-size:1.1rem}
+main{max-width:1100px;margin:0 auto;padding:8px 16px calc(40px + env(safe-area-inset-bottom))}
+h2{font-family:'Baloo 2','Noto Sans TC',sans-serif;font-size:1.6rem;margin:28px 4px 12px}
+h2 small{font-size:1rem;color:var(--muted);font-weight:600;margin-left:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:#fff;border-radius:22px;padding:18px 18px 16px;
+  text-decoration:none;color:var(--ink);box-shadow:0 6px 0 rgba(36,50,74,.12),0 10px 24px rgba(36,50,74,.08);
+  transition:transform .12s ease,box-shadow .12s ease;min-height:150px;-webkit-tap-highlight-color:transparent}
+.card:hover,.card:focus-visible{transform:translateY(-3px);box-shadow:0 9px 0 rgba(36,50,74,.12),0 14px 28px rgba(36,50,74,.1)}
+.card:active{transform:translateY(2px);box-shadow:0 3px 0 rgba(36,50,74,.12)}
+.emoji{font-size:2.6rem;line-height:1}
+.t{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:1.35rem;line-height:1.15;margin-top:6px}
+.s{color:var(--muted);font-size:.98rem}
+section:nth-of-type(1) .card{border-top:8px solid #ffb703}
+section:nth-of-type(2) .card{border-top:8px solid #4cc9a0}
+section:nth-of-type(3) .card{border-top:8px solid #ef476f}
+section:nth-of-type(4) .card{border-top:8px solid #8e7dff}
+@media (max-width:480px){.grid{grid-template-columns:1fr 1fr;gap:10px}.card{min-height:130px;padding:14px}.t{font-size:1.1rem}.emoji{font-size:2.1rem}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎮 Haru's Games</h1>
+  <p>揀一個遊戲開始玩！ Pick a game and let's go!</p>
+</header>
+<main><section><h2>數學 · 常識 <small>Maths & Science</small></h2><div class="grid"><a class="card" href="./maths-quest/"><span class="emoji">🔢</span><span class="t">Maths Quest</span><span class="s">P2 maths revision</span></a><a class="card" href="./maths-quest-2/"><span class="emoji">➗</span><span class="t">Maths Quest 2</span><span class="s">More P2 maths revision</span></a><a class="card" href="./science-safari/"><span class="emoji">🦁</span><span class="t">Science Safari</span><span class="s">General studies and science</span></a></div></section><section><h2>英文 <small>English</small></h2><div class="grid"><a class="card" href="./spell-quest/"><span class="emoji">⚔️</span><span class="t">Spell Quest</span><span class="s">Spelling RPG: Starters & Movers words</span></a><a class="card" href="./spell-quest-set-5/"><span class="emoji">🛡️</span><span class="t">Spell Quest Set 5</span><span class="s">Spelling RPG: Set 5</span></a><a class="card" href="./talk-time/"><span class="emoji">💬</span><span class="t">Talk Time</span><span class="s">Listen, then answer like a friend</span></a><a class="card" href="./badge-quest-1/"><span class="emoji">🏅</span><span class="t">Badge Quest Paper 1</span><span class="s">Exam revision: non-fiction</span></a><a class="card" href="./badge-quest-2/"><span class="emoji">🎖️</span><span class="t">Badge Quest Paper 2</span><span class="s">Exam revision: fiction</span></a><a class="card" href="./power-up/"><span class="emoji">⚡</span><span class="t">Power-Up</span><span class="s">Extra practice for the tricky bits</span></a><a class="card" href="./p2-english-mock-exam/"><span class="emoji">📝</span><span class="t">P2 English Mock Exam</span><span class="s">Printable Papers 1 and 2 with answers</span></a></div></section><section><h2>中文 · 普通話 <small>Chinese & Mandarin</small></h2><div class="grid"><a class="card" href="./hanzi-calendar/"><span class="emoji">📅</span><span class="t">Hanzi Calendar</span><span class="s">每日一字 · One Hanzi a Day</span></a><a class="card" href="./bug-calendar/"><span class="emoji">🐞</span><span class="t">Bug Calendar</span><span class="s">日期复习 · 生字复习</span></a><a class="card" href="./mandarin-family-words/"><span class="emoji">👪</span><span class="t">Mandarin Family Words</span><span class="s">家人怎么叫？</span></a><a class="card" href="./picture-write/"><span class="emoji">🖌️</span><span class="t">Picture Write</span><span class="s">看图写字</span></a><a class="card" href="./lantern-review/"><span class="emoji">🏮</span><span class="t">Unit 1 Lantern Review</span><span class="s">二年级普通话 · 单元评估（一）</span></a></div></section><section><h2>家長工具 <small>For Mum & Dad</small></h2><div class="grid"><a class="card" href="./sticker-book/"><span class="emoji">⭐</span><span class="t">Homework Sticker Book</span><span class="s">Log homework (for Mum and Dad)</span></a></div></section></main>
+</body>
+</html>

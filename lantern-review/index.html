@@ -1,0 +1,1101 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Unit 1 Lantern Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: one 560px column. Home = six paper lanterns (one per test section) that light up when cleared; a stage = prompt card, answer area, then a result card. Single warm "red lantern / exercise book" look, chosen on purpose. */
+:root{
+  --paper:#fbf5ea; --paper2:#f2e6d1; --card:#ffffff; --ink:#2b1d17; --muted:#7a6457;
+  --red:#c8322b; --red-dk:#8f1f1a; --gold:#f1b42f; --gold-dk:#a97510;
+  --ok:#2c8a57; --ok-bg:#def3e6; --bad:#c8322b; --bad-bg:#ffe1db;
+  --line:#e3d2b7; --sh:#d6c19f; --unlit:#eadcc4; --grid:#d98b6c; --grid-soft:#f0c9b6;
+  --p1:#ffe3a3; --p2:#cfe8ff; --p3:#d9f2d4; --p4:#f7d4ea;
+  --f-display:'Baloo 2','Andika',system-ui,sans-serif;
+  --f-body:'Andika',system-ui,sans-serif;
+  --f-zh:'Noto Sans SC','PingFang SC','Microsoft YaHei','Heiti SC',sans-serif;
+  color-scheme:light;
+}
+html,body{min-height:100%}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 32px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box}
+button{font-family:inherit;cursor:pointer;color:var(--ink)}
+button:focus-visible{outline:3px solid var(--gold-dk);outline-offset:2px}
+ruby{ruby-position:over}
+rt{font-family:var(--f-body);font-weight:700}
+
+/* ---------- HOME ---------- */
+.hero{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding-top:6px}
+.hero h1{margin:0;font:800 clamp(28px,8vw,38px)/1.05 var(--f-display);color:var(--red-dk);text-wrap:balance}
+.hero .zh{font:700 18px var(--f-zh);color:var(--muted)}
+.hero p{margin:0;color:var(--muted);font-size:14px}
+.lanterns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stage{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 8px;border-radius:18px;background:var(--card);border:2px solid var(--line);text-align:left;box-shadow:0 4px 0 var(--sh);min-width:0}
+.stage:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sh)}
+.stage:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 6px);box-sizing:border-box}
+.stage svg{width:52px;height:68px;flex:none}
+.stage.lit svg{filter:drop-shadow(0 0 8px #f1b42f99)}
+.stage .t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.stage .zh{font:700 16px/1.25 var(--f-zh)}
+.stage .en{font-size:13px;color:var(--muted);line-height:1.2}
+.stars{color:var(--unlit);font-size:17px;letter-spacing:1px}
+.stars .on{color:var(--gold)}
+.foot{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted);font-size:13px;text-align:center}
+.speed{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;color:var(--ink);background:var(--paper2);border-radius:14px;padding:8px 14px}
+.speed input{width:clamp(110px,36vw,170px);accent-color:var(--red)}
+.speed output{font-variant-numeric:tabular-nums;min-width:3.2em;color:var(--red-dk)}
+.voicebox{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;font-weight:700;font-size:15px;color:var(--ink)}
+.voicebox select{font:600 14px var(--f-body);padding:6px 8px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);max-width:min(240px,62vw)}
+.vtest{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:5px 12px;font-weight:700;font-size:14px}
+.langtog{display:inline-flex;background:var(--paper2);border-radius:12px;padding:3px;gap:3px}
+.langtog button{border:0;background:none;border-radius:9px;padding:6px 12px;font:700 15px var(--f-zh);color:var(--muted)}
+.langtog button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.vnote{margin:0;color:var(--bad);font-size:13px;font-weight:700;max-width:420px;text-align:center}
+.vnote:empty{display:none}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:13px}
+
+/* ---------- STAGE CHROME ---------- */
+.bar{display:flex;align-items:center;gap:10px}
+.btn{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;font-weight:700;font-size:15px}
+.bar .where{flex:1;min-width:0;display:flex;flex-direction:column}
+.bar .where b{font:700 18px/1.25 var(--f-zh);color:var(--red-dk)}
+.bar .where span{font-size:13px;color:var(--muted)}
+.count{font:800 18px var(--f-display);font-variant-numeric:tabular-nums;color:var(--muted)}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--paper2);border:2px solid var(--line)}
+.dots i.done{background:var(--ok);border-color:var(--ok)}
+.dots i.now{background:var(--gold);border-color:var(--gold-dk)}
+.card{background:var(--card);border-radius:18px;padding:16px 14px;box-shadow:0 5px 0 var(--sh);display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.ask{font-size:14px;color:var(--muted);margin:0}
+.ask b{font-family:var(--f-zh);color:var(--ink)}
+.msg{text-align:center;min-height:24px;font-weight:700;font-size:18px;color:var(--ok);margin:0}
+.msg.warn{color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* number card */
+.bignum{font:800 clamp(64px,22vw,96px)/1 var(--f-display);font-variant-numeric:tabular-nums;color:var(--red-dk);letter-spacing:2px}
+/* calendar card */
+.cal{width:min(230px,66vw);border-radius:14px;overflow:hidden;border:2px solid var(--line);background:var(--card)}
+.cal .mon{background:var(--red);color:#fff;font:800 22px var(--f-display);padding:6px 0 8px;text-transform:uppercase;letter-spacing:1px}
+.cal .day{font:800 76px/1 var(--f-display);padding:12px 0 2px;font-variant-numeric:tabular-nums}
+.cal .wk{font:800 22px var(--f-display);color:var(--red-dk);padding-bottom:10px}
+.cal .day.wkbig{font-size:clamp(30px,9vw,40px);padding:26px 0 4px;color:var(--red-dk)}
+.enline{font:700 22px var(--f-body);color:var(--ink)}
+
+/* 田字格 boxes */
+.answer{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 12px}
+.grp{display:flex;gap:3px}
+.box{position:relative;width:clamp(34px,9vw,52px);aspect-ratio:1;max-width:100%;background:var(--card);border:2px solid var(--grid);display:grid;place-items:center;font:700 clamp(22px,6.6vw,34px)/1 var(--f-zh);box-sizing:border-box}
+.box.wide{width:clamp(64px,17vw,96px);aspect-ratio:auto;height:clamp(34px,9vw,52px)}
+.box::before,.box::after{content:"";position:absolute;pointer-events:none}
+.box::before{left:50%;top:0;bottom:0;border-left:1.5px dashed var(--grid-soft)}
+.box::after{top:50%;left:0;right:0;border-top:1.5px dashed var(--grid-soft)}
+.box span{position:relative;z-index:1}
+.box.cur{background:#fff6d8;border-color:var(--gold-dk)}
+.box.ghost span{color:var(--grid-soft)}
+.box.bad{background:var(--bad-bg);border-color:var(--bad);animation:shake .35s}
+.box.good{background:var(--ok-bg);border-color:var(--ok)}
+
+/* tile pad */
+.pad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.tile{height:56px;border:0;border-radius:12px;background:var(--card);box-shadow:0 4px 0 var(--sh);font:700 28px var(--f-zh);padding:0}
+.tile:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sh)}
+.tile.unit{background:#fff0ea;color:var(--red-dk)}
+.tile.small{font-size:22px}
+.tile.act{font:700 15px var(--f-body);background:var(--paper2)}
+.tile.w2{grid-column:span 2}
+
+/* circle-the-answer */
+.sent{font:700 clamp(26px,7.4vw,34px)/1.9 var(--f-zh);text-wrap:balance}
+.sent rt{font-size:.42em;color:var(--muted)}
+.blank{display:inline-grid;place-items:center;min-width:2.3em;height:1.25em;padding:0 .15em;margin:0 .1em;border:3px dashed var(--gold-dk);border-radius:12px;vertical-align:middle;color:var(--red-dk);line-height:1.6}
+.blank.filled{border-style:solid;border-color:var(--ok);background:var(--ok-bg)}
+.opts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.opt{min-width:120px;border:3px solid var(--line);background:var(--card);border-radius:16px;padding:8px 18px;font:700 32px/1.7 var(--f-zh);box-shadow:0 4px 0 var(--sh)}
+.opt rt{font-size:.4em;color:var(--muted)}
+.opt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sh)}
+.opt.bad{background:var(--bad-bg);border-color:var(--bad);animation:shake .35s;opacity:.6}
+.opt.good{background:var(--ok-bg);border-color:var(--ok)}
+.opt.en{font:700 19px/1.3 var(--f-body);min-width:0;flex:1 1 40%;padding:12px 10px}
+.opt.rad{font-size:40px;line-height:1.3;min-width:72px;padding:6px 10px;flex:1 1 20%}
+.opts.four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.opts.rads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+
+/* radical prompt */
+.ch{position:relative;width:120px;height:120px;border:3px solid var(--grid);display:grid;place-items:center;font:700 80px/1 var(--f-zh);background:var(--card)}
+.ch::before,.ch::after{content:"";position:absolute;pointer-events:none}
+.ch::before{left:50%;top:0;bottom:0;border-left:1.5px dashed var(--grid-soft)}
+.ch::after{top:50%;left:0;right:0;border-top:1.5px dashed var(--grid-soft)}
+.ch span{position:relative;z-index:1}
+.pyl{font:700 26px var(--f-body);color:var(--red-dk)}
+.chain{display:flex;align-items:center;gap:10px;font:700 30px var(--f-zh)}
+.chain .r{display:inline-grid;place-items:center;min-width:1.6em;height:1.6em;border:3px dashed var(--gold-dk);border-radius:10px;color:var(--red-dk)}
+.chain .r.filled{border-style:solid;border-color:var(--ok);background:var(--ok-bg)}
+.chain .m{font:700 20px var(--f-body);color:var(--muted)}
+
+/* matching */
+.match{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.col h3{margin:0;font:700 13px var(--f-body);color:var(--muted);text-align:center;letter-spacing:.5px;text-transform:uppercase}
+.mc{min-height:62px;border:3px solid var(--line);background:var(--card);border-radius:14px;padding:8px 10px;font:700 clamp(16px,4.6vw,20px)/1.35 var(--f-zh);box-shadow:0 3px 0 var(--sh);text-align:left}
+.mc.q{border-color:#e9b9a6}
+.mc.sel{border-color:var(--gold-dk);background:#fff3cc}
+.mc.bad{background:var(--bad-bg);border-color:var(--bad);animation:shake .35s}
+.mc.done{box-shadow:none;border-color:transparent;cursor:default}
+.mc .tag{display:inline-block;font:800 13px var(--f-display);background:var(--ink);color:var(--card);border-radius:6px;padding:0 6px;margin-right:6px;vertical-align:2px}
+
+/* sentence building */
+.slots{min-height:78px;width:100%;box-sizing:border-box;border:3px dashed var(--line);border-radius:16px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;background:var(--card)}
+.slots.bad{border-color:var(--bad);background:var(--bad-bg);animation:shake .35s}
+.slots.good{border-color:var(--ok);border-style:solid;background:var(--ok-bg)}
+.slots .end{font:700 30px var(--f-zh);color:var(--muted)}
+.slots .empty{color:var(--muted);font-size:14px}
+.pool{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:64px}
+.wt{border:0;border-radius:12px;background:#fff1d9;box-shadow:0 4px 0 var(--sh);padding:4px 12px;font:700 26px/1.8 var(--f-zh)}
+.wt rt{font-size:.45em;color:var(--muted)}
+.wt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sh)}
+.slots .wt{background:var(--p2)}
+.hint{color:var(--muted);font-size:15px;margin:0;text-align:center}
+.hint b{font-family:var(--f-zh);color:var(--grid)}
+
+/* result */
+.result{display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--card);border:3px solid var(--ok);border-radius:18px;padding:12px 14px 14px;text-align:center}
+.result .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}
+.zhr{font:700 clamp(26px,7.6vw,38px)/1.8 var(--f-zh);color:var(--red-dk)}
+.zhr rt{font-size:.38em;color:var(--ink)}
+.result .en{font-weight:700;color:var(--muted)}
+.say{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--red);padding:0}
+.say svg{width:24px;height:24px}
+.next{background:var(--red);color:#fff;border:0;border-radius:14px;padding:11px 30px;font:800 20px var(--f-display);box-shadow:0 4px 0 var(--red-dk)}
+.next:active{transform:translateY(3px);box-shadow:0 1px 0 var(--red-dk)}
+.next.alt{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--sh)}
+
+/* 七 read the words */
+.bigword{font:700 clamp(56px,18vw,84px)/1.7 var(--f-zh);letter-spacing:4px}
+.bigword rt{font-size:.3em;color:var(--red-dk);letter-spacing:0}
+.hidepy rt{visibility:hidden}
+.opt.word{font-size:36px;line-height:1.4;flex:1 1 40%;min-width:0}
+.mode{font:800 13px var(--f-display);letter-spacing:1px;text-transform:uppercase;color:var(--card);background:var(--grid);border-radius:8px;padding:2px 10px}
+
+/* 八 answer the questions */
+.qline{font:700 clamp(22px,6.4vw,30px)/2 var(--f-zh);text-wrap:balance}
+.qline rt{font-size:.42em;color:var(--muted)}
+.opt.ans{font:700 clamp(18px,5vw,22px)/2 var(--f-zh);flex:1 1 100%;text-align:left;padding:4px 14px;min-width:0}
+.opt.ans rt{font-size:.5em;color:var(--muted)}
+.edit{align-self:center}
+.form{display:flex;flex-direction:column;gap:10px;width:100%;text-align:left}
+.form label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px;color:var(--muted)}
+.form label span{font-family:var(--f-zh);color:var(--ink);font-size:16px}
+.form input,.form select{font:700 18px var(--f-zh);padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%;box-sizing:border-box}
+.form .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.form .note{font-size:13px;color:var(--muted);margin:0}
+
+/* 九 picture write */
+.task{display:flex;gap:14px;align-items:center;justify-content:center;background:var(--card);border-radius:18px;padding:12px;box-shadow:0 5px 0 var(--sh)}
+.task > svg{width:clamp(96px,30vw,132px);height:auto;aspect-ratio:1;border:2px solid var(--ink);border-radius:4px;background:#fff}
+.task .side{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.task .bigpy{font:700 clamp(30px,9vw,40px) var(--f-body);color:var(--red-dk)}
+.task .en{font-size:15px;color:var(--muted);font-weight:700}
+.pwbox{display:flex;justify-content:center}
+#pwBox{position:relative;width:min(300px,78vw);aspect-ratio:1;max-width:100%;background:#fff;border:3px solid var(--grid);touch-action:none}
+#pwBox svg.grid{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#pwBox .hw{position:absolute;inset:0}
+#pwBox.good{border-color:var(--ok);background:var(--ok-bg)}
+.err{background:var(--bad-bg);color:var(--bad);border-radius:12px;padding:10px 12px;font-weight:700;text-align:center;margin:0}
+
+/* end */
+.end{display:flex;flex-direction:column;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:20px 16px;box-shadow:0 5px 0 var(--sh);text-align:center}
+.end svg{width:70px;height:92px;filter:drop-shadow(0 0 12px #f1b42faa)}
+.end h2{margin:0;font:800 28px var(--f-display);color:var(--red-dk);text-wrap:balance}
+.end .big{font-size:44px;letter-spacing:6px}
+.end p{margin:0;color:var(--muted)}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+@media (min-width:520px){.lanterns{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap" id="app"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.2/dist/hanzi-writer.min.js"></script>
+<script>
+/* ================= DATA ================= */
+const STAGES = [
+  { id:"num",    no:"一", zh:"写出中文数字",   en:"Write Chinese numbers",  src:"Workbook p.8" },
+  { id:"circle", no:"二", zh:"圈出正确的答案", en:"Circle the correct answer", src:"Workbook p.11" },
+  { id:"match",  no:"三", zh:"配对答案",       en:"Read and match",         src:"Workbook p.2" },
+  { id:"radical",no:"四", zh:"写出部首和意思", en:"Radicals and meanings",  src:"Workbook p.17" },
+  { id:"order",  no:"五", zh:"重组句子",       en:"Make a sentence",        src:"Worksheet 3" },
+  { id:"date",   no:"六", zh:"写出日期",       en:"Write the dates",        src:"Workbook p.19" },
+  { id:"read",   no:"七", zh:"认读字词",       en:"Read the words",         src:"Speaking practice p.1" },
+  { id:"answer", no:"八", zh:"回答问题",       en:"Answer the questions",   src:"Speaking practice p.1" },
+  { id:"write",  no:"九", zh:"看图写字",       en:"Write the characters",   src:"Workbook" }
+];
+
+/* 七 read the words (speaking practice sheet) */
+const WORDS = [
+  ["住在","zhù zài"],["花园","huā yuán"],["电话","diàn huà"],["号码","hào mǎ"],["哪儿","nǎ r"],
+  ["多少","duō shao"],["家人","jiā rén"],["他们","tā men"],["澳门","ào mén"],["氹仔","dàng zǎi"],
+  ["兄弟","xiōng di"],["姐妹","jiě mèi"],["伯伯","bó bo"],["爷爷","yé ye"],["奶奶","nǎi nai"],
+  ["阿姨","ā yí"],["姑姑","gū gu"],["叔叔","shū shu"],["外公","wài gōng"],["外婆","wài pó"],
+  ["舅舅","jiù jiu"],["弟弟","dì di"],["哥哥","gē ge"],["姐姐","jiě jie"],["妹妹","mèi mei"]
+];
+
+/* 八 answer the questions. a(me) builds the model answer from "My answers" */
+const QUESTIONS = [
+  { q:"你叫什么名字？", py:"nǐ jiào shén me míng zi" },
+  { q:"你今年几岁？你上几年级？", py:"nǐ jīn nián jǐ suì nǐ shàng jǐ nián jí" },
+  { q:"你家住在哪儿？", py:"nǐ jiā zhù zài nǎ r" },
+  { q:"你家有几口人？你家有谁？", py:"nǐ jiā yǒu jǐ kǒu rén nǐ jiā yǒu shéi" },
+  { q:"你妈妈/爸爸的电话号码是多少？", py:"nǐ mā ma bà ba de diàn huà hào mǎ shì duō shao", say:"你妈妈的电话号码是多少？" },
+  { q:"你有兄弟姐妹吗？有几个？", py:"nǐ yǒu xiōng dì jiě mèi ma yǒu jǐ gè" }
+];
+const BL = "____";
+const countZh = n => n === 2 ? "两" : numZh(n);
+function answersFor(me){
+  const v = s => (s || "").trim() || BL, n = s => /^\d+$/.test(String(s || "").trim()) ? +String(s).trim() : null;
+  const age = n(me.age), fam = n(me.family), sib = n(me.sib), phone = (me.phone || "").replace(/\D/g, "");
+  const a = [
+    `我叫${v(me.name)}。`,
+    `我今年${age ? numZh(age) : BL}岁。我上${v(me.grade)}。`,
+    `我家住在${v(me.district)}。`,
+    `我家有${fam ? countZh(fam) : BL}口人。我家有${v(me.members)}。`,
+    `我${me.who || "妈妈"}的电话号码是${phone || BL}。`,
+    sib === 0 ? "没有，我没有兄弟姐妹。" : `有，我有${sib ? countZh(sib) : BL}个。` + ((me.sibWords || "").trim() ? `我有${me.sibWords.trim()}。` : "")
+  ];
+  return a.map(t => ({ text:t, say:t.replace(/____/g, "").replace(/\d+/g, d => [...d].map(c => D[+c]).join("")) }));
+}
+const PY = {一:"yī",二:"èr",三:"sān",四:"sì",五:"wǔ",六:"liù",七:"qī",八:"bā",九:"jiǔ",十:"shí",百:"bǎi",零:"líng",月:"yuè",日:"rì",星:"xīng",期:"qī",天:"tiān",〇:"líng",年:"nián",号:"hào"};
+const D = "零一二三四五六七八九";
+function numZh(n){
+  const two = (x, lead) => { if (x < 10) return D[x]; const t = Math.floor(x/10), o = x % 10; return (t === 1 && !lead ? "十" : D[t] + "十") + (o ? D[o] : ""); };
+  if (n < 100) return two(n, false);
+  const h = Math.floor(n/100), r = n % 100, s = D[h] + "百";
+  if (!r) return s;
+  if (r < 10) return s + "零" + D[r];
+  return s + two(r, true);
+}
+
+/* 二 circle the correct answer.  _ = blank; py = pinyin for every other character (punctuation skipped) */
+const CIRCLE = [
+  { s:"爸爸的哥哥叫_。", py:"bà ba de gē ge jiào", o:[["伯伯","bó bo"],["叔叔","shū shu"]] },
+  { s:"爸爸的弟弟叫_。", py:"bà ba de dì di jiào", o:[["叔叔","shū shu"],["伯伯","bó bo"]] },
+  { s:"爸爸的姐姐叫_。", py:"bà ba de jiě jie jiào", o:[["姑姑","gū gu"],["阿姨","ā yí"]] },
+  { s:"妈妈的妹妹叫_。", py:"mā ma de mèi mei jiào", o:[["阿姨","ā yí"],["姑姑","gū gu"]] },
+  { s:"妈妈的爸爸叫_。", py:"mā ma de bà ba jiào", o:[["外公","wài gōng"],["爷爷","yé ye"]] },
+  { s:"爸爸的妈妈叫_。", py:"bà ba de mā ma jiào", o:[["奶奶","nǎi nai"],["外婆","wài pó"]] },
+  { s:"妈妈的哥哥叫_。", py:"mā ma de gē ge jiào", o:[["舅舅","jiù jiu"],["伯伯","bó bo"]] },
+  { s:"爷爷、奶奶_很爱我。", py:"yé ye nǎi nai hěn ài wǒ", o:[["都","dōu"],["和","hé"]] },
+  { s:"你家住在_儿？", py:"nǐ jiā zhù zài er", o:[["哪","nǎ"],["那","nà"]] },
+  { s:"姐姐喜欢_色。", py:"jiě jie xǐ huan sè", o:[["白","bái"],["百","bǎi"]] },
+  { s:"我们学校有一_个老师。", py:"wǒ men xué xiào yǒu yì ge lǎo shī", o:[["百","bǎi"],["白","bái"]] },
+  { s:"你今年_岁？", py:"nǐ jīn nián suì", o:[["几","jǐ"],["九","jiǔ"]] },
+  { s:"我家有四_人。", py:"wǒ jiā yǒu sì rén", o:[["口","kǒu"],["个","gè"]] }
+];
+
+/* 三 read and match */
+const MATCH = [
+  ["今天几月几号？","今天十月二十七日。"],
+  ["今天星期几？","今天星期五。"],
+  ["你几岁？","我七岁。"],
+  ["你叫什么名字？","我叫王小明。"],
+  ["你家有几口人？","我家有四口人。"],
+  ["你的生日是几月几日？","我的生日是五月八日。"],
+  ["你家住在哪儿？","我家住在澳门。"],
+  ["你喜欢什么颜色？","我喜欢红色。"],
+  ["你有哥哥吗？","有，我有一个哥哥。"],
+  ["他是谁？","他是我的爸爸。"]
+];
+
+/* 四 radicals: character → radical → meaning */
+const RADICAL = [
+  { c:"码", py:"mǎ",   r:"石", m:"stone" },
+  { c:"星", py:"xīng", r:"日", m:"sun" },
+  { c:"园", py:"yuán", r:"囗", m:"enclosure" },
+  { c:"路", py:"lù",   r:"⻊", m:"foot" },
+  { c:"铅", py:"qiān", r:"钅", m:"metal" },
+  { c:"爱", py:"ài",   r:"爫", m:"claw" },
+  { c:"想", py:"xiǎng",r:"心", m:"heart" },
+  { c:"你", py:"nǐ",   r:"亻", m:"standing person" },
+  { c:"河", py:"hé",   r:"氵", m:"water" },
+  { c:"说", py:"shuō", r:"讠", m:"speech" },
+  { c:"加", py:"jiā",  r:"力", m:"strength" },
+  { c:"盘", py:"pán",  r:"皿", m:"utensil" },
+  { c:"病", py:"bìng", r:"疒", m:"sickness" },
+  { c:"明", py:"míng", r:"日", m:"sun" },
+  { c:"跑", py:"pǎo",  r:"⻊", m:"foot" },
+  { c:"他", py:"tā",   r:"亻", m:"standing person" },
+  { c:"话", py:"huà",  r:"讠", m:"speech" },
+  { c:"国", py:"guó",  r:"囗", m:"enclosure" },
+  { c:"钱", py:"qián", r:"钅", m:"metal" },
+  { c:"洗", py:"xǐ",   r:"氵", m:"water" }
+];
+const RAD_MEAN = {}; RADICAL.forEach(x => RAD_MEAN[x.r] = x.m);
+const ALL_RADS = Object.keys(RAD_MEAN), ALL_MEANS = [...new Set(Object.values(RAD_MEAN))];
+
+/* 五 organise the words.  ok = every correct order */
+const ORDER = [
+  { t:["我:wǒ","爸爸:bà ba","爱:ài"], end:"。", ok:["我爱爸爸","爸爸爱我"] },
+  { t:["妹妹的:mèi mei de","今天:jīn tiān","生日:shēng rì","是:shì"], end:"。", ok:["今天是妹妹的生日","妹妹的生日是今天"] },
+  { t:["我:wǒ","七岁:qī suì","今年:jīn nián"], end:"。", ok:["我今年七岁","今年我七岁"] },
+  { t:["有:yǒu","我家:wǒ jiā","四口人:sì kǒu rén"], end:"。", ok:["我家有四口人"] },
+  { t:["住在:zhù zài","你家:nǐ jiā","哪儿:nǎ er"], end:"？", ok:["你家住在哪儿"] },
+  { t:["喜欢:xǐ huan","姐姐:jiě jie","白色:bái sè"], end:"。", ok:["姐姐喜欢白色"] },
+  { t:["都:dōu","爷爷奶奶:yé ye nǎi nai","很爱我:hěn ài wǒ"], end:"。", ok:["爷爷奶奶都很爱我"] },
+  { t:["哥哥:gē ge","我:wǒ","一个:yí gè","有:yǒu"], end:"。", ok:["我有一个哥哥"] },
+  { t:["生日:shēng rì","的:de","我:wǒ","五月八日:wǔ yuè bā rì","是:shì"], end:"。", ok:["我的生日是五月八日","五月八日是我的生日"] },
+  { t:["学校:xué xiào","我们:wǒ men","有:yǒu","一百个老师:yì bǎi gè lǎo shī"], end:"。", ok:["我们学校有一百个老师"] },
+  /* new worksheet (always in every round) */
+  { ws:1, t:["爸爸:bà ba","我爱:wǒ ài","和:hé","妈妈:mā ma"], end:"。", ok:["我爱爸爸和妈妈","我爱妈妈和爸爸"] },
+  { ws:1, t:["每天都:měi tiān dōu","喝:hē","姐姐:jiě jie","牛奶:niú nǎi"], end:"。", ok:["姐姐每天都喝牛奶"] },
+  { ws:1, t:["星期四:xīng qī sì","是:shì","今天:jīn tiān"], end:"。", ok:["今天是星期四"] },
+  { ws:1, t:["生日:shēng rì","是:shì","六月五号:liù yuè wǔ hào","我的:wǒ de"], end:"。", ok:["我的生日是六月五号","六月五号是我的生日"] },
+  { ws:1, t:["很:hěn","喜欢:xǐ huan","我:wǒ","小动物:xiǎo dòng wù"], end:"。", ok:["我很喜欢小动物"] }
+];
+const ORDER_EN = {
+  "我爱爸爸":"I love Dad.", "爸爸爱我":"Dad loves me.",
+  "今天是妹妹的生日":"Today is my little sister's birthday.", "妹妹的生日是今天":"My little sister's birthday is today.",
+  "我今年七岁":"I am seven years old this year.", "今年我七岁":"This year I am seven years old.",
+  "我家有四口人":"There are four people in my family.",
+  "你家住在哪儿":"Where do you live?",
+  "姐姐喜欢白色":"My big sister likes white.",
+  "爷爷奶奶都很爱我":"Grandpa and Grandma both love me very much.",
+  "我有一个哥哥":"I have one big brother.",
+  "我的生日是五月八日":"My birthday is on May 8.", "五月八日是我的生日":"May 8 is my birthday.",
+  "我们学校有一百个老师":"Our school has one hundred teachers.",
+  "我爱爸爸和妈妈":"I love Dad and Mum.", "我爱妈妈和爸爸":"I love Mum and Dad.",
+  "姐姐每天都喝牛奶":"My big sister drinks milk every day.",
+  "今天是星期四":"Today is Thursday.",
+  "我的生日是六月五号":"My birthday is on June 5.", "六月五号是我的生日":"June 5 is my birthday.",
+  "我很喜欢小动物":"I like small animals very much."
+};
+
+/* 六 dates */
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const DAYS_IN = [31,28,31,30,31,30,31,31,30,31,30,31];
+const WEEK_EN = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const WEEK_ZH = ["一","二","三","四","五","六","天"];
+
+/* ================= HELPERS ================= */
+const shuffle = a => { a = a.slice(); for (let i = a.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
+const rint = (a, b) => a + Math.floor(Math.random()*(b-a+1));
+const rubyChars = (chars, pys) => [...chars].map((c, i) => `<ruby>${c}<rt>${pys[i] || ""}</rt></ruby>`).join("");
+const rubyPY = s => [...s].map(c => PY[c] ? `<ruby>${c}<rt>${PY[c]}</rt></ruby>` : c).join("");
+const PUNCT = "，。、？！/";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" })[c]);
+/* pinyin for free text (parent-entered answers) via pinyin-pro; plain text if it did not load */
+function rubyAuto(str){
+  const chars = [...str], isZh = c => /[一-鿿]/.test(c);
+  let arr = null;
+  try { if (window.pinyinPro){ arr = pinyinPro.pinyin(str, { type:"array" }); if (arr.length !== chars.length) arr = chars.map(c => isZh(c) ? pinyinPro.pinyin(c) : c); } } catch(e){ arr = null; }
+  return chars.map((c, i) => arr && isZh(c) ? `<ruby>${c}<rt>${arr[i]}</rt></ruby>` : esc(c)).join("");
+}
+function sentenceHTML(s, py, fill){
+  const p = py.split(" "); let j = 0;
+  return [...s].map(c => {
+    if (c === "_") return `<span class="blank${fill ? " filled" : ""}" id="blank">${fill || ""}</span>`;
+    if (PUNCT.includes(c)) return c;
+    return `<ruby>${c}<rt>${p[j++] || ""}</rt></ruby>`;
+  }).join("");
+}
+const tileHTML = t => { const [c, p] = t.split(":"); return rubyChars(c, p.split(" ")); };
+const tileText = t => t.split(":")[0];
+
+/* ================= SAVE ================= */
+const KEY = "unit1review.v1";
+let save = { rate:0.75, stars:{} };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) save = Object.assign(save, s); } catch(e){}
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch(e){} };
+
+/* ================= SPEECH (Mandarin) =================
+   Picks a Mandarin voice and never a Cantonese one. The parent can override it
+   with the Voice menu on the home page (saved as save.voice). */
+const hasTTS = "speechSynthesis" in window;
+const isZhVoice = x => /^(zh|cmn|yue)/i.test(x.lang) || /chinese|中文|普通|國語|国语|粤|粵/i.test(x.name);
+const isCanto = x => /HK|MO|yue/i.test(x.lang) || /粤|粵|canton|香港|sinji|aasing|tracy|danny/i.test(x.name);
+function mandarinVoices(){
+  if (!hasTTS) return [];
+  return speechSynthesis.getVoices().filter(x => isZhVoice(x) && !isCanto(x));
+}
+const isYue = () => save.lang === "yue";
+function cantoVoices(){
+  if (!hasTTS) return [];
+  return speechSynthesis.getVoices().filter(x => isZhVoice(x) && isCanto(x));
+}
+function zhVoice(){
+  if (!hasTTS) return null;
+  const all = speechSynthesis.getVoices();
+  if (save.voice){ const v = all.find(x => x.voiceURI === save.voice); if (v && isCanto(v) === isYue()) return v; }
+  if (isYue()){
+    const c = cantoVoices();
+    return c.find(x => /google/i.test(x.name)) || c.find(x => /HK/i.test(x.lang)) || c[0] || null;
+  }
+  const m = mandarinVoices();
+  return m.find(x => /google/i.test(x.name) && /CN|Hans/i.test(x.lang))
+    || m.find(x => /CN|Hans/i.test(x.lang) && /tingting|ting-ting|婷婷|lili|lilian|xiaoxiao|yunxi|huihui|yaoyao|kangkang/i.test(x.name))
+    || m.find(x => /CN|Hans/i.test(x.lang)) || m.find(x => /^cmn/i.test(x.lang))
+    || m.find(x => /TW/i.test(x.lang)) || m[0] || null;
+}
+let voicesReady = false;
+if (hasTTS){
+  voicesReady = speechSynthesis.getVoices().length > 0;
+  speechSynthesis.addEventListener("voiceschanged", () => { voicesReady = true; if (typeof fillVoiceMenu === "function") fillVoiceMenu(); });
+}
+function sayZh(text, rate){
+  if (!hasTTS || !text) return;
+  const go = () => {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(text).replace(/_/g, ""));
+    const v = zhVoice();
+    if (v){ u.voice = v; u.lang = v.lang; } else u.lang = isYue() ? "zh-HK" : "zh-CN";
+    u.rate = rate || save.rate || .75;
+    speechSynthesis.speak(u);
+  };
+  /* voices load late on some phones; speaking before they arrive can fall back to the system (Cantonese) voice */
+  if (voicesReady || speechSynthesis.getVoices().length) { voicesReady = true; go(); }
+  else { let done = false; const once = () => { if (!done){ done = true; voicesReady = true; go(); } };
+    speechSynthesis.addEventListener("voiceschanged", once, { once:true }); setTimeout(once, 900); }
+}
+const VOICE_UI = `<div class="voicebox"><div class="langtog" role="group" aria-label="Reading language"><button type="button" data-lang="cmn">普通话</button><button type="button" data-lang="yue">粤语</button></div><label for="voiceSel">Voice 声音</label><select id="voiceSel"></select><button class="vtest" id="voiceTest" type="button">Test</button></div><p class="vnote" id="voiceNote"></p>`;
+function fillVoiceMenu(){
+  const sel = document.getElementById("voiceSel"); if (!sel || !hasTTS) return;
+  document.querySelectorAll(".langtog button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === (isYue() ? "yue" : "cmn"))));
+  const zh = speechSynthesis.getVoices().filter(x => isZhVoice(x) && isCanto(x) === isYue()), cur = zhVoice();
+  sel.innerHTML = zh.length
+    ? zh.map(v => `<option value="${v.voiceURI.replace(/"/g, "&quot;")}"${cur && v.voiceURI === cur.voiceURI ? " selected" : ""}>${v.name} (${v.lang})${isCanto(v) ? " · Cantonese" : ""}</option>`).join("")
+    : `<option value="">${isYue() ? "No Cantonese voice found" : "No Mandarin voice found"}</option>`;
+  const note = document.getElementById("voiceNote");
+  if (note) note.textContent = isYue()
+    ? (!cantoVoices().length ? "No Cantonese voice on this device. iPhone/iPad: Settings > Accessibility > Spoken Content > Voices > Chinese (Hong Kong), download one. Android: install Chinese (Cantonese) in Google Text-to-speech." : "")
+    : (!mandarinVoices().length ? "No Mandarin voice on this device. iPhone/iPad: Settings > Accessibility > Spoken Content > Voices > Chinese (China mainland), download one. Android: install Chinese (Mandarin) in Google Text-to-speech." : "");
+}
+function wireVoiceMenu(){
+  const sel = document.getElementById("voiceSel"); if (!sel) return;
+  if (!hasTTS){ document.getElementById("voiceNote").textContent = "This browser cannot speak."; sel.disabled = true; return; }
+  fillVoiceMenu();
+  const test = () => sayZh(isYue() ? "你好，我讲广东话。一二三四五。" : "你好，我说普通话。一二三四五。");
+  sel.onchange = () => { save.voice = sel.value; persist(); fillVoiceMenu(); test(); };
+  document.getElementById("voiceTest").onclick = test;
+  document.querySelectorAll(".langtog button").forEach(b => b.onclick = () => {
+    save.lang = b.dataset.lang; save.voice = ""; persist(); fillVoiceMenu(); test();
+  });
+}
+
+/* ================= SOUND FX ================= */
+let ac = null;
+function tone(f, d, type, vol, when){
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime + (when||0), o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || "triangle"; o.frequency.value = f;
+    g.gain.setValueAtTime(vol || .08, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .02);
+  } catch(e){}
+}
+const sfx = {
+  tap: () => tone(660,.05,"triangle",.05),
+  bad: () => tone(170,.22,"sawtooth",.05),
+  ok:  () => [523,659,784].forEach((f,i)=>tone(f,.15,"triangle",.08,i*.1)),
+  win: () => [523,659,784,1047,1319].forEach((f,i)=>tone(f,.2,"triangle",.08,i*.12))
+};
+
+/* ================= ART ================= */
+function lantern(label, lit){
+  return `<svg viewBox="0 0 64 84" aria-hidden="true">
+    <line x1="32" y1="0" x2="32" y2="10" stroke="var(--ink)" stroke-width="2"/>
+    <rect x="20" y="8" width="24" height="7" rx="2" fill="var(--gold-dk)"/>
+    <ellipse cx="32" cy="40" rx="26" ry="25" fill="${lit ? "var(--red)" : "var(--unlit)"}"/>
+    <path d="M32 15 Q12 40 32 65 M32 15 Q52 40 32 65" stroke="${lit ? "var(--red-dk)" : "var(--line)"}" fill="none" stroke-width="2"/>
+    <rect x="20" y="63" width="24" height="7" rx="2" fill="var(--gold-dk)"/>
+    <path d="M27 70 v11 M32 70 v13 M37 70 v11" stroke="var(--gold)" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="32" y="49" text-anchor="middle" font-size="24" font-weight="700" font-family="Noto Sans SC, PingFang SC, sans-serif" fill="${lit ? "#fff4d6" : "var(--muted)"}">${label}</text></svg>`;
+}
+const SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4Z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const starRow = (n, cls) => `<span class="${cls}">${[1,2,3].map(i => `<span class="${i<=n?"on":""}">★</span>`).join("")}</span>`;
+const PRAISE = ["Great!","Super!","Well done!","Brilliant!","Excellent!"];
+const praise = () => PRAISE[Math.floor(Math.random()*PRAISE.length)];
+
+/* ================= ROUND BUILDERS ================= */
+const MAKE = {
+  num(){
+    /* workbook p.8 two-digit + hundreds from p.8 and exercise 11 */
+    const two = shuffle([18,25,34,70,62,89,46,57]).slice(0,2);
+    const hundreds = shuffle([170,211,100,160,200,350,470,900]).slice(0,6);
+    return shuffle([...two, ...hundreds]).map(n => ({ n, zh:numZh(n) }));
+  },
+  circle(){ return shuffle(CIRCLE).slice(0,6); },
+  match(){ const p = shuffle(MATCH); return [p.slice(0,4), p.slice(4,8)]; },
+  radical(){
+    const byRad = {}; shuffle(RADICAL).forEach(x => { (byRad[x.r] = byRad[x.r] || []).push(x); });
+    const firsts = shuffle(Object.values(byRad).map(a => a[0]));
+    return [RADICAL[0], ...firsts.filter(x => x !== RADICAL[0])].slice(0,6).sort(() => Math.random() - .5);
+  },
+  order(){
+    const ws = ORDER.filter(x => x.ws), rest = ORDER.filter(x => !x.ws && x !== ORDER[0]);
+    return shuffle([ORDER[0], ...ws, ...shuffle(rest).slice(0,2)]);
+  },
+  date(){
+    /* worksheet 3 + workbook p.19 items; w: 0 = Monday … 6 = Sunday */
+    const WS = [{m:6,d:28},{m:8,d:3},{w:6},{w:4},{y:1988,m:5,d:12},{y:2025,m:10,d:30},{m:4,d:1,w:6}];
+    const now = new Date();
+    const today = { y:now.getFullYear(), m:now.getMonth()+1, d:now.getDate(), w:(now.getDay()+6) % 7 };
+    const m1 = rint(1,12), m2 = rint(1,12);
+    const list = [...shuffle(WS).slice(0,5), today,
+      { y:rint(1990,2030), m:m1, d:rint(1,DAYS_IN[m1-1]) },
+      { m:m2, d:rint(1,DAYS_IN[m2-1]), w:rint(0,6) }];
+    return shuffle(list).map(dateItem);
+  }
+};
+
+function dateItem(x){
+  const hasW = x.w !== undefined, g = [], alts = {};
+  if (x.y) g.push([...String(x.y)].map(c => "〇一二三四五六七八九"[+c]).concat("年"));
+  if (x.m) g.push([...numZh(x.m), "月", ...numZh(x.d), "日"]);
+  if (hasW) g.push(["星期", WEEK_ZH[x.w]]);
+  g.flat().forEach((t, i) => { if (t === "日") alts[i] = ["号"]; if (t === "天") alts[i] = ["日"]; });
+  const en = [x.m ? `${MONTHS[x.m-1]} ${x.d}${x.y ? ", " + x.y : ""}` : "", hasW ? WEEK_EN[x.w] : ""].filter(Boolean).join(" · ");
+  const datePart = g.filter(a => a[0] !== "星期").flat().join("");
+  const say = datePart + (hasW ? (datePart ? "，" : "") + "星期" + WEEK_ZH[x.w] : "");
+  return Object.assign({}, x, { hasW, groups:g, alts, en, say, yearLen: x.y ? 4 : 0 });
+}
+
+Object.assign(MAKE, {
+  read(){
+    return shuffle(WORDS).slice(0,10).map(([w, py], i) => ({ w, py, mode: i % 2 ? "listen" : "read" }));
+  },
+  answer(){ return shuffle(QUESTIONS.map((q, k) => Object.assign({ k }, q))); },
+  write(){ return shuffle(CHARS).slice(0, 8); }
+});
+
+/* =====================================================================
+   九 看图写字 CHARACTER LIST (same list as Picture Write). To add a character, add one line here.
+   c = character, py = pinyin, en = English, word/wpy = word shown after
+   writing (optional), pic = picture name in PICS below.
+   ===================================================================== */
+const CHARS = [
+  { c:"巾", py:"jīn",  en:"towel",   word:"毛巾", wpy:"máo jīn",   pic:"towel" },
+  { c:"火", py:"huǒ",  en:"fire",    word:"大火", wpy:"dà huǒ",    pic:"fire" },
+  { c:"舌", py:"shé",  en:"tongue",  word:"舌头", wpy:"shé tou",   pic:"tongue" },
+  { c:"豆", py:"dòu",  en:"bean",    word:"豆子", wpy:"dòu zi",    pic:"beans" },
+  { c:"头", py:"tóu",  en:"head",    word:"头发", wpy:"tóu fa",    pic:"head" },
+  { c:"手", py:"shǒu", en:"hand",    word:"小手", wpy:"xiǎo shǒu", pic:"hand" },
+  { c:"皮", py:"pí",   en:"skin; fur", word:"皮毛", wpy:"pí máo",  pic:"fur" },
+  { c:"衣", py:"yī",   en:"clothes", word:"衣服", wpy:"yī fu",     pic:"sweater" }
+];
+
+/* Stroke data for each character (from hanzi-writer-data), embedded so it works offline. */
+const STROKES = {"巾":{"strokes":["M 300 555 Q 281 574 244 572 Q 231 566 237 554 Q 279 473 246 325 Q 219 261 257 217 Q 264 204 276 210 Q 309 234 309 331 Q 310 473 313 513 C 315 543 315 543 300 555 Z","M 542 555 Q 593 562 656 568 Q 677 569 689 558 Q 707 552 711 526 Q 718 462 711 341 Q 712 313 686 313 Q 649 314 620 317 Q 601 318 607 309 Q 611 297 643 278 Q 689 247 717 212 Q 730 202 743 209 Q 771 228 784 319 Q 785 337 785 354 Q 770 540 785 563 Q 797 578 787 590 Q 774 602 724 620 Q 702 627 685 617 Q 660 610 591 601 Q 566 598 543 594 L 481 583 Q 447 579 418 573 Q 349 561 300 555 C 270 551 285 502 313 513 Q 323 514 334 522 Q 385 535 481 548 L 542 555 Z","M 481 548 Q 480 481 480 395 Q 477 -10 486 -34 Q 487 -38 491 -44 Q 507 -60 517 -38 Q 536 16 537 342 Q 538 466 542 555 L 543 594 Q 546 720 569 755 Q 576 773 555 789 Q 528 811 482 823 Q 461 829 447 813 Q 437 804 450 791 Q 478 766 481 731 Q 481 673 481 583 L 481 548 Z"],"medians":[[[247,561],[275,538],[285,493],[284,386],[270,280],[269,221]],[[307,550],[324,539],[604,584],[674,591],[721,583],[741,567],[743,556],[746,314],[725,274],[616,309]],[[456,803],[469,803],[494,788],[521,759],[511,592],[503,-37]]]},"火":{"strokes":["M 226 483 Q 254 443 285 393 Q 295 375 312 372 Q 324 369 333 381 Q 342 396 342 430 Q 342 472 235 536 Q 220 543 213 543 Q 206 540 204 526 Q 205 513 226 483 Z","M 690 568 Q 677 547 584 441 Q 571 422 592 425 Q 638 449 738 513 Q 762 532 791 543 Q 816 553 805 575 Q 789 597 759 615 Q 731 633 715 629 Q 700 628 704 612 Q 708 590 690 568 Z","M 511 382 Q 520 439 529 618 Q 530 669 548 728 Q 554 741 543 750 Q 521 769 479 785 Q 454 795 434 789 Q 410 779 430 759 Q 464 725 465 690 Q 469 500 448 374 Q 427 209 284 106 Q 244 81 186 49 Q 170 43 167 39 Q 160 32 179 29 Q 197 28 258 48 Q 301 61 365 101 Q 414 131 442 172 Q 484 232 504 341 L 511 382 Z","M 504 341 Q 597 175 715 40 Q 740 9 767 9 Q 843 13 911 17 Q 939 18 940 25 Q 941 32 910 48 Q 753 117 709 157 Q 592 268 511 382 C 493 406 489 367 504 341 Z"],"medians":[[[216,534],[299,440],[316,391]],[[714,618],[736,593],[744,571],[696,522],[587,433]],[[436,773],[475,753],[497,733],[503,713],[488,443],[470,321],[456,275],[418,195],[368,138],[279,78],[174,36]],[[513,375],[521,341],[606,223],[689,127],[745,76],[768,60],[934,25]]]},"舌":{"strokes":["M 516 650 Q 595 687 652 697 Q 671 698 675 706 Q 679 718 666 731 Q 597 779 563 775 Q 554 771 554 758 Q 554 718 325 610 Q 319 609 313 605 Q 307 595 314 592 Q 338 592 437 624 Q 452 628 470 633 L 516 650 Z","M 537 436 Q 642 445 903 446 Q 925 446 931 456 Q 938 469 919 484 Q 856 532 790 513 Q 690 495 541 473 L 489 466 Q 321 447 130 424 Q 108 423 124 403 Q 157 370 201 380 Q 378 428 473 429 Q 479 430 488 430 L 537 436 Z","M 519 284 Q 529 362 537 436 L 541 473 Q 547 549 567 606 Q 571 616 552 632 Q 533 644 516 650 C 488 661 455 659 470 633 Q 491 600 491 549 Q 490 510 489 466 L 488 430 Q 484 357 477 276 C 474 246 515 254 519 284 Z","M 353 262 Q 341 268 311 273 Q 298 276 295 271 Q 288 264 297 247 Q 334 168 354 40 Q 357 3 379 -24 Q 398 -46 403 -30 Q 410 -6 405 35 L 398 74 Q 376 186 370 225 C 365 255 365 257 353 262 Z","M 683 104 Q 713 198 751 229 Q 770 248 755 270 Q 683 330 636 316 Q 573 297 519 284 L 477 276 Q 416 269 353 262 C 323 259 340 221 370 225 Q 377 225 606 259 Q 633 263 643 253 Q 655 243 652 219 Q 642 159 629 110 C 622 81 674 76 683 104 Z","M 405 35 Q 450 50 700 62 Q 713 63 715 73 Q 715 82 683 104 C 665 117 658 116 629 110 Q 500 85 398 74 C 368 71 376 27 405 35 Z"],"medians":[[[664,712],[589,726],[514,678],[420,635],[317,599]],[[127,413],[162,404],[190,405],[439,445],[816,482],[859,480],[918,463]],[[478,630],[508,618],[525,603],[502,310],[483,284]],[[303,263],[332,239],[341,219],[392,-24]],[[361,258],[383,246],[509,261],[620,286],[648,287],[671,279],[700,249],[664,134],[636,116]],[[406,42],[419,58],[625,84],[674,83],[706,73]]]},"豆":{"strokes":["M 357 744 Q 309 735 344 714 Q 401 683 471 702 Q 559 720 651 739 Q 693 749 699 755 Q 711 765 704 777 Q 694 792 657 801 Q 623 807 534 778 Q 444 753 357 744 Z","M 330 555 Q 314 558 294 558 Q 281 561 277 554 Q 271 547 282 530 Q 315 484 341 402 Q 348 377 365 363 Q 387 341 391 359 Q 392 365 392 373 L 387 412 Q 366 488 360 518 C 354 547 353 551 330 555 Z","M 673 442 Q 709 511 741 528 Q 762 547 746 569 Q 728 585 671 616 Q 650 628 557 594 Q 388 557 330 555 C 300 553 330 513 360 518 Q 366 518 603 564 Q 628 570 639 559 Q 646 550 642 534 Q 629 491 615 456 C 604 428 659 416 673 442 Z","M 392 373 Q 393 374 398 374 Q 486 393 678 410 Q 690 411 691 421 Q 691 428 673 442 L 615 456 Q 609 457 604 455 Q 486 427 387 412 C 357 407 362 368 392 373 Z","M 346 238 Q 362 211 379 181 Q 389 163 405 160 Q 415 157 425 169 Q 434 182 433 215 Q 432 234 409 255 Q 384 271 354 288 Q 341 295 333 295 Q 326 292 324 279 Q 325 266 346 238 Z","M 562 122 Q 644 239 689 287 Q 708 300 699 311 Q 686 327 657 341 Q 629 354 602 349 Q 586 343 593 321 Q 600 306 596 285 Q 577 221 532 118 C 520 90 545 97 562 122 Z","M 532 118 Q 528 119 523 118 Q 339 99 123 78 Q 98 77 116 55 Q 152 19 198 29 Q 513 108 937 87 Q 961 87 967 97 Q 974 110 954 127 Q 882 182 834 163 Q 728 147 562 122 L 532 118 Z"],"medians":[[[343,727],[427,724],[633,769],[691,768]],[[287,547],[311,533],[332,506],[378,364]],[[343,550],[371,539],[558,572],[595,586],[652,588],[664,582],[691,550],[661,485],[624,460]],[[394,380],[411,397],[601,429],[662,427],[681,421]],[[336,286],[392,226],[409,179]],[[609,331],[629,316],[640,295],[556,138],[539,125]],[[120,66],[177,55],[460,94],[851,129],[883,127],[954,104]]]},"头":{"strokes":["M 328 678 Q 409 600 438 602 Q 454 602 459 625 Q 459 641 446 664 Q 430 683 400 692 Q 351 708 331 710 Q 319 711 320 697 Q 319 687 328 678 Z","M 285 512 Q 319 484 357 450 Q 372 437 388 438 Q 400 438 405 452 Q 409 468 399 499 Q 387 535 279 563 Q 263 566 256 563 Q 250 559 252 545 Q 256 535 285 512 Z","M 548 340 Q 623 346 882 347 Q 906 347 911 357 Q 918 370 898 387 Q 837 435 793 424 Q 702 406 559 385 L 497 377 Q 496 378 494 377 Q 325 356 127 334 Q 102 331 120 311 Q 136 295 158 288 Q 183 281 202 287 Q 341 323 486 334 L 548 340 Z","M 486 334 Q 443 175 276 82 Q 237 63 186 39 Q 171 35 167 30 Q 160 24 179 20 Q 276 14 422 114 Q 449 136 470 162 Q 509 210 548 340 L 559 385 Q 559 386 593 611 Q 597 660 619 718 Q 626 731 616 740 Q 597 759 556 778 Q 532 791 513 785 Q 489 778 507 757 Q 538 721 536 687 Q 527 501 497 377 L 486 334 Z","M 605 213 Q 681 138 772 31 Q 790 7 806 2 Q 816 1 825 11 Q 840 24 828 75 Q 815 144 608 248 Q 598 255 595 240 Q 594 225 605 213 Z"],"medians":[[[329,700],[412,650],[436,624]],[[262,555],[356,497],[388,456]],[[124,322],[182,312],[388,345],[805,386],[857,379],[898,364]],[[514,770],[551,748],[570,726],[574,705],[534,410],[518,339],[488,256],[442,177],[367,109],[280,60],[207,33],[174,27]],[[607,234],[700,162],[765,101],[790,69],[808,19]]],"radStrokes":[2,3,4]},"手":{"strokes":["M 502 718 Q 550 731 590 746 Q 641 759 683 764 Q 701 763 706 771 Q 710 781 700 795 Q 679 814 634 837 Q 619 847 605 847 Q 596 844 594 832 Q 591 802 411 730 Q 365 714 310 696 Q 303 687 310 684 Q 328 678 449 707 Q 458 708 468 711 L 502 718 Z","M 555 563 Q 697 591 706 599 Q 716 606 711 616 Q 704 628 674 636 Q 644 643 547 611 L 506 600 Q 496 599 486 596 Q 413 580 327 574 Q 290 568 315 550 Q 358 528 428 540 Q 468 549 513 554 L 555 563 Z","M 575 389 Q 687 398 843 397 Q 927 394 935 406 Q 942 419 923 436 Q 863 479 820 471 Q 723 452 571 429 L 525 422 Q 513 422 503 420 Q 325 398 115 373 Q 90 372 108 351 Q 124 335 145 329 Q 169 322 187 328 Q 352 373 527 385 L 575 389 Z","M 527 385 Q 536 154 492 78 Q 488 69 479 66 Q 467 62 376 87 Q 369 88 366 85 Q 365 81 373 73 Q 437 19 470 -22 Q 482 -35 489 -33 Q 505 -32 532 -3 Q 590 57 589 171 Q 590 237 575 389 L 571 429 Q 562 519 555 563 L 547 611 Q 541 650 540 680 Q 540 699 528 706 Q 515 713 502 718 C 475 730 454 737 468 711 Q 486 687 506 600 L 513 554 Q 520 493 525 422 L 527 385 Z"],"medians":[[[696,777],[623,796],[504,743],[388,705],[314,690]],[[319,563],[387,557],[515,578],[654,611],[700,610]],[[111,362],[168,352],[395,390],[830,435],[869,430],[926,412]],[[474,710],[512,683],[538,532],[557,281],[556,186],[548,115],[520,46],[492,22],[372,81]]]},"皮":{"strokes":["M 553 581 Q 616 597 679 608 Q 722 611 723 592 Q 724 576 701 510 Q 694 492 703 489 Q 712 485 724 501 Q 800 571 832 588 Q 857 597 854 612 Q 851 625 766 662 Q 741 671 712 661 Q 625 636 555 616 L 501 604 Q 425 591 329 573 C 300 567 310 522 339 528 Q 351 529 369 535 Q 436 554 501 568 L 553 581 Z","M 329 573 Q 328 574 327 574 Q 278 599 261 597 Q 240 594 256 571 Q 289 511 261 291 Q 249 234 221 166 Q 190 96 100 13 Q 85 0 82 -7 Q 79 -14 92 -14 Q 134 -14 208 62 Q 301 165 327 389 Q 336 521 339 528 C 343 558 344 566 329 573 Z","M 543 405 Q 547 496 553 581 L 555 616 Q 558 718 578 783 Q 581 795 560 811 Q 523 830 496 835 Q 478 839 470 829 Q 463 822 471 805 Q 496 769 496 745 Q 500 678 501 604 L 501 568 Q 501 486 498 393 C 497 363 542 375 543 405 Z","M 600 165 Q 640 226 669 320 Q 676 354 696 372 Q 712 385 694 401 Q 675 417 641 431 Q 620 438 599 428 Q 571 415 543 405 L 498 393 Q 408 381 397 374 Q 388 367 406 358 Q 431 345 470 357 Q 531 370 591 383 Q 612 389 612 366 Q 612 287 562 198 L 535 159 Q 477 86 305 34 Q 289 30 299 22 Q 306 16 335 20 Q 432 32 490 59 Q 533 81 568 122 L 600 165 Z","M 568 122 Q 704 -20 761 -27 Q 875 -27 945 -19 Q 958 -15 962 -7 Q 966 2 944 5 Q 886 24 822 41 Q 716 72 600 165 L 562 198 Q 544 214 527 231 Q 443 321 390 316 Q 377 316 365 312 Q 355 308 361 298 Q 367 289 378 289 Q 417 286 535 159 L 568 122 Z"],"medians":[[[344,537],[359,556],[679,630],[727,633],[750,626],[771,605],[707,497]],[[262,583],[292,559],[304,529],[302,405],[279,257],[249,169],[210,100],[157,40],[122,11],[90,-6]],[[483,819],[533,778],[522,429],[504,401]],[[402,368],[459,370],[614,407],[636,398],[650,377],[630,288],[608,231],[583,184],[545,132],[495,90],[451,67],[343,32],[305,27]],[[372,302],[395,301],[440,280],[490,238],[595,132],[661,78],[735,29],[790,11],[953,-6]]]},"衣":{"strokes":["M 446 797 Q 483 770 523 738 Q 539 725 557 728 Q 567 729 572 744 Q 576 760 564 792 Q 546 832 436 848 Q 418 851 412 847 Q 406 843 409 829 Q 415 817 446 797 Z","M 439 587 Q 550 609 667 630 Q 752 649 766 660 Q 776 669 771 678 Q 764 691 731 701 Q 697 708 662 696 Q 445 624 200 601 Q 160 595 188 576 Q 239 546 298 561 Q 343 570 390 578 L 439 587 Z","M 441 504 Q 450 516 458 523 Q 467 533 461 550 Q 451 574 439 587 C 421 611 392 608 390 578 Q 396 482 146 257 Q 56 185 56 181 Q 56 175 62 175 Q 92 175 182 238 Q 183 241 187 242 Q 250 287 337 379 L 360 404 Q 385 435 408 463 Q 415 475 424 484 L 441 504 Z","M 337 379 Q 356 342 356 307 Q 359 168 349 122 Q 343 91 330 72 Q 315 48 325 24 Q 338 -10 356 -24 Q 368 -33 382 -12 Q 419 37 547 156 Q 566 172 567 181 Q 568 196 546 183 Q 494 152 437 118 Q 416 105 407 109 Q 400 113 399 134 Q 403 299 413 340 Q 417 362 403 374 Q 381 398 360 404 C 333 416 325 406 337 379 Z","M 594 338 Q 595 339 596 339 Q 708 430 764 466 Q 783 472 779 484 Q 772 502 750 522 Q 728 541 702 543 Q 686 542 688 520 Q 691 505 681 487 Q 647 435 580 352 C 561 329 570 320 594 338 Z","M 580 352 Q 534 406 482 472 Q 466 494 441 504 C 414 518 401 503 424 484 Q 460 463 553 318 Q 610 234 716 128 Q 743 104 837 110 Q 922 116 941 122 Q 950 129 936 140 Q 920 150 783 200 Q 699 228 594 338 L 580 352 Z"],"medians":[[[419,839],[525,784],[553,747]],[[191,590],[231,581],[285,584],[517,627],[699,671],[759,672]],[[397,574],[423,548],[423,541],[383,474],[331,408],[253,326],[163,245],[60,179]],[[362,394],[383,343],[374,108],[383,65],[434,85],[558,181]],[[704,526],[726,489],[607,366],[593,344]],[[430,487],[445,486],[466,467],[600,295],[727,177],[773,155],[936,129]]]}};
+
+/* Pictures, drawn on a 120 x 120 grid */
+const PICS = {
+  towel:`<rect x="18" y="20" width="84" height="7" rx="3.5" fill="#8a8f96"/><circle cx="20" cy="24" r="7" fill="none" stroke="#5c6168" stroke-width="4"/><circle cx="100" cy="24" r="7" fill="none" stroke="#5c6168" stroke-width="4"/>
+    <path d="M36 27h48v70a4 4 0 0 1-4 4H40a4 4 0 0 1-4-4Z" fill="#7fc4e8" stroke="#2f6f93" stroke-width="3"/><path d="M60 27v74" stroke="#2f6f93" stroke-width="2.5"/>
+    <path d="M36 82h48M36 89h48" stroke="#fff" stroke-width="4"/><path d="M42 101v6M50 101v6M58 101v6M66 101v6M74 101v6" stroke="#2f6f93" stroke-width="2.5" stroke-linecap="round"/>`,
+  fire:`<path d="M60 106c-24 0-36-15-34-34 1-12 9-19 12-30 6 8 6 14 6 18 4-10 10-24 18-36 4 14 14 22 18 36 2-6 2-10 1-16 9 9 15 20 15 32 0 18-13 30-36 30Z" fill="#e8492f"/>
+    <path d="M60 106c-14 0-22-9-21-21 1-9 7-13 9-21 4 6 5 10 5 14 3-7 7-14 11-20 3 9 10 15 12 24 1-3 1-6 1-9 6 6 9 13 9 19 0 9-10 14-26 14Z" fill="#f59a2c"/>
+    <path d="M60 106c-7 0-11-5-10-11 1-6 5-8 7-14 2 4 3 6 3 8 2-3 4-6 6-9 2 5 6 9 6 14 0 7-5 12-12 12Z" fill="#ffd84a"/>`,
+  tongue:`<path d="M14 46c10-10 26-14 46-14s36 4 46 14c-4 30-24 46-46 46S18 76 14 46Z" fill="#7a2230" stroke="#3b1018" stroke-width="3"/>
+    <path d="M22 48c10-6 24-8 38-8s28 2 38 8" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+    <path d="M36 66c6-8 16-11 24-11s18 3 24 11c-2 12-12 20-24 20s-22-8-24-20Z" fill="#f2798c" stroke="#b8435a" stroke-width="2.5"/><path d="M60 58v18" stroke="#b8435a" stroke-width="2.5" stroke-linecap="round"/>`,
+  beans:`<path d="M30 22c14-4 26 6 24 22-1 8-6 10-6 18s6 12 4 24c-2 14-16 20-28 16S8 84 8 66c0-22 6-40 22-44Z" fill="#7a4a2a" stroke="#3e2512" stroke-width="3"/><path d="M22 34c-6 8-8 20-6 30" stroke="#a87650" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M90 22c-14-4-26 6-24 22 1 8 6 10 6 18s-6 12-4 24c2 14 16 20 28 16s16-18 16-36c0-22-6-40-22-44Z" fill="#f6efe2" stroke="#6b5a45" stroke-width="3"/><path d="M98 34c6 8 8 20 6 30" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+  head:`<path d="M24 116c4-16 18-22 36-22s32 6 36 22Z" fill="#5d8fd1" stroke="#2c4f80" stroke-width="3"/>
+    <circle cx="60" cy="56" r="36" fill="#f3c9a0" stroke="#8a5a34" stroke-width="3"/>
+    <path d="M24 52c0-22 16-34 36-34s36 12 36 34c-6-8-14-12-22-12l-4-8-6 8c-8 0-16-4-20-8-4 6-12 12-20 20Z" fill="#4a3426"/>
+    <circle cx="47" cy="60" r="4.5" fill="#1f2a26"/><circle cx="73" cy="60" r="4.5" fill="#1f2a26"/>
+    <path d="M58 68q2 3 4 0" stroke="#8a5a34" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M48 78q12 9 24 0" stroke="#8a3a2a" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="38" cy="72" r="5" fill="#f2a08c" opacity=".7"/><circle cx="82" cy="72" r="5" fill="#f2a08c" opacity=".7"/>`,
+  hand:`<path d="M40 112V78c-6-4-14-10-18-18-3-6 4-10 9-5l9 10V30a6 6 0 0 1 12 0v26-34a6 6 0 0 1 12 0v34-30a6 6 0 0 1 12 0v32-24a6 6 0 0 1 12 0v46c0 14-6 22-16 28v14Z" fill="#f3c9a0" stroke="#8a5a34" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M52 56V40M64 56V34M76 58V40" stroke="#c99a70" stroke-width="2" stroke-linecap="round"/>`,
+  fur:`<path d="M60 18c6 0 9 5 9 10 0 4-2 6-2 8 6 2 10 8 12 14 6-6 12-10 20-12 5-1 7 5 3 8-6 4-12 9-16 16 4 6 6 12 6 20 6 4 14 8 18 14 3 5-2 9-7 6-6-4-12-6-18-6-4 6-10 10-16 12 0 6-2 10-6 14-3 4-9 4-12 0-4-4-6-8-6-14-6-2-12-6-16-12-6 0-12 2-18 6-5 3-10-1-7-6 4-6 12-10 18-14 0-8 2-14 6-20-4-7-10-12-16-16-4-3-2-9 3-8 8 2 14 6 20 12 2-6 6-12 12-14 0-2-2-4-2-8 0-5 3-10 9-10Z" fill="#9a6a3c" stroke="#4e3218" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="56" cy="27" r="1.8" fill="#1f2a26"/><circle cx="64" cy="27" r="1.8" fill="#1f2a26"/><path d="M48 60c8 6 16 6 24 0M46 74c9 6 19 6 28 0" stroke="#c49364" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+  sweater:`<path d="M44 20h32l8 6 22 10 8 50-14 4-8-36v62H28V54l-8 36-14-4 8-50 22-10Z" fill="#e8574a" stroke="#7a221b" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M46 20c2 8 8 12 14 12s12-4 14-12" fill="#f9d1cc" stroke="#7a221b" stroke-width="3"/>
+    <path d="M28 106h64M28 100h64" stroke="#fff" stroke-width="3" opacity=".8"/><path d="M8 82l12 3M112 82l-12 3" stroke="#fff" stroke-width="3" opacity=".8"/>`
+};
+const pic = (name, label) => PICS[name]
+  ? `<svg viewBox="0 0 120 120" role="img" aria-label="${label}">${PICS[name]}</svg>`
+  : `<svg viewBox="0 0 120 120" role="img" aria-label="${label}"><rect x="4" y="4" width="112" height="112" rx="10" fill="#f7f4ea"/><text x="60" y="68" text-anchor="middle" font-size="18" font-weight="700" font-family="Andika, sans-serif" fill="#66706a">${label}</text></svg>`;
+
+/* ================= APP ================= */
+const app = document.getElementById("app");
+let S = null;
+
+function home(){
+  if (hasTTS) speechSynthesis.cancel();
+  S = null;
+  app.innerHTML = `
+    <div class="hero">
+      <h1>Lantern Review</h1>
+      <div class="zh">二年级普通话 · 单元评估（一）</div>
+      <p>Clear a section to light its lantern.</p>
+    </div>
+    <div class="lanterns">
+      ${STAGES.map((st, k) => { const n = save.stars[st.id] || 0; return `
+        <button class="stage${n ? " lit" : ""}" data-k="${k}">
+          ${lantern(st.no, n > 0)}
+          <span class="t"><span class="zh">${st.zh}</span><span class="en">${st.en}</span>${starRow(n, "stars")}</span>
+        </button>`; }).join("")}
+    </div>
+    <div class="foot">
+      <label class="speed" for="rate">Voice speed
+        <input type="range" id="rate" min="0.4" max="1.2" step="0.05" value="${save.rate}">
+        <output id="rateOut">${save.rate.toFixed(2)}x</output>
+      </label>
+      ${VOICE_UI}
+      <span id="resetBox"><button class="link" id="reset">Reset stars</button></span>
+    </div>`;
+  app.querySelectorAll(".stage").forEach(b => b.onclick = () => startStage(+b.dataset.k));
+  wireVoiceMenu();
+  const r = document.getElementById("rate"), ro = document.getElementById("rateOut");
+  r.oninput = () => { save.rate = +r.value; ro.textContent = save.rate.toFixed(2) + "x"; };
+  r.onchange = () => { persist(); sayZh("二百一十一"); };
+  document.getElementById("reset").onclick = () => {
+    document.getElementById("resetBox").innerHTML = 'Clear all stars? <button class="link" id="rYes">Yes, reset</button> <button class="link" id="rNo">Cancel</button>';
+    document.getElementById("rYes").onclick = () => { save.stars = {}; persist(); home(); };
+    document.getElementById("rNo").onclick = home;
+  };
+}
+
+function startStage(k){
+  if (hasTTS) speechSynthesis.cancel();
+  const st = STAGES[k];
+  S = { k, st, items: MAKE[st.id](), i:0, miss:0 };
+  newItem();
+}
+function newItem(){
+  Object.assign(S, { it:S.items[S.i], solved:false, tries:0, busy:false, onKey:null });
+  const st = S.st;
+  app.innerHTML = `
+    <div class="bar">
+      <button class="btn" id="toHome">Home</button>
+      <div class="where"><b>${st.no}、${st.zh}</b><span>${st.en} · ${st.src}</span></div>
+      <div class="count">${S.i+1} / ${S.items.length}</div>
+    </div>
+    <div class="dots">${S.items.map((_, k) => `<i class="${k<S.i?"done":k===S.i?"now":""}"></i>`).join("")}</div>
+    <div id="main" style="display:flex;flex-direction:column;gap:14px"></div>
+    <div id="below"></div>`;
+  document.getElementById("toHome").onclick = home;
+  RENDER[st.id](document.getElementById("main"));
+}
+
+function showResult(html, say, extra){
+  S.solved = true; S.onKey = null; sfx.ok();
+  const below = document.getElementById("below");
+  below.innerHTML = `<div class="result">
+    <p class="msg">${praise()}</p>
+    <div class="row"><span class="zhr" lang="zh-Hans">${html}</span><button class="say" id="sayIt" aria-label="Play">${SPEAKER}</button></div>
+    ${extra ? `<div class="en">${extra}</div>` : ""}
+    <button class="next" id="next">${S.i + 1 < S.items.length ? "Next" : "Finish"}</button></div>`;
+  document.getElementById("sayIt").onclick = () => sayZh(say);
+  const nx = document.getElementById("next"); nx.onclick = goNext;
+  try { nx.focus({ preventScroll:true }); } catch(e){}
+  setTimeout(() => sayZh(say), 250);
+}
+function goNext(){ S.i++; if (S.i >= S.items.length) endStage(); else newItem(); }
+function mistake(){ S.miss++; sfx.bad(); }
+
+function endStage(){
+  const n = S.items.length, stars = S.miss <= 1 ? 3 : S.miss <= Math.ceil(n*0.7) ? 2 : 1, st = S.st;
+  save.stars[st.id] = Math.max(save.stars[st.id] || 0, stars); persist(); sfx.win();
+  const nextK = S.k + 1 < STAGES.length ? S.k + 1 : null;
+  app.innerHTML = `<div class="end">
+    ${lantern(st.no, true)}
+    <h2>${st.zh} done!</h2>
+    ${starRow(stars, "stars big")}
+    <p>${S.miss === 0 ? "No mistakes. Amazing!" : S.miss + " mistake" + (S.miss > 1 ? "s" : "") + ". Keep practising!"}</p>
+    <div class="btnrow">
+      <button class="btn" id="eHome">Home</button>
+      <button class="btn" id="eAgain">Play again</button>
+      ${nextK !== null ? `<button class="next" id="eNext">Next: ${STAGES[nextK].no}</button>` : ""}
+    </div></div>`;
+  document.getElementById("eHome").onclick = home;
+  document.getElementById("eAgain").onclick = () => startStage(S.k);
+  const en = document.getElementById("eNext"); if (en) { en.onclick = () => startStage(nextK); en.focus(); }
+}
+
+/* ---------- shared tile writer (一 numbers, 六 dates) ---------- */
+function tileWriter(main, prompt, groups, alts, padHTML, keymap){
+  const target = groups.flat();
+  const ok = (k, v) => v === target[k] || (alts[k] || []).includes(v);
+  S.typed = []; S.wrong = new Set(); S.ghost = false;
+  main.innerHTML = `${prompt}<div class="answer" id="answer" aria-live="polite"></div><p class="msg" id="msg"></p><div class="pad" id="pad">${padHTML}</div>`;
+  const paint = () => {
+    let k = 0;
+    document.getElementById("answer").innerHTML = groups.map(g => `<div class="grp">${g.map(tok => {
+      const idx = k++; let cls = "box" + (tok.length > 1 ? " wide" : ""), ch = S.typed[idx] || "";
+      if (S.solved) cls += " good"; else if (S.wrong.has(idx)) cls += " bad"; else if (idx === S.typed.length) cls += " cur";
+      if (!ch && S.ghost){ ch = tok; cls += " ghost"; }
+      if (ch.length > 1 && !cls.includes("wide")) cls += " wide";
+      return `<div class="${cls}"><span>${ch}</span></div>`; }).join("")}</div>`).join("");
+  };
+  const check = () => {
+    const msg = document.getElementById("msg");
+    if (target.every((t, k) => ok(k, S.typed[k]))){ paint(); return true; }
+    const bad = []; target.forEach((t, k) => { if (!ok(k, S.typed[k])) bad.push(k); });
+    if (!bad.length) bad.push(target.length - 1);
+    S.tries++; mistake(); S.wrong = new Set(bad); S.busy = true; paint();
+    msg.className = "msg warn";
+    if (S.tries >= 3){ S.ghost = true; msg.textContent = "Look and copy. 看着写一次。"; } else msg.textContent = "Try again.";
+    setTimeout(() => { S.typed = S.typed.slice(0, bad[0]); S.wrong.clear(); S.busy = false; paint(); }, 1100);
+    return false;
+  };
+  const type = c => {
+    if (S.solved || S.busy || S.typed.length >= target.length) return;
+    sfx.tap(); S.typed.push(c); S.wrong.clear(); paint();
+    if (S.typed.length === target.length && check()) S.done();
+  };
+  const back = () => { if (S.solved || S.busy || !S.typed.length) return; S.typed.pop(); S.wrong.clear(); paint(); };
+  main.querySelectorAll("[data-c]").forEach(b => b.onclick = () => type(b.dataset.c));
+  document.getElementById("del").onclick = back;
+  const clr = document.getElementById("clr"); if (clr) clr.onclick = () => { if (S.busy || S.solved) return; S.typed = []; S.wrong.clear(); paint(); };
+  S.onKey = e => {
+    if (e.key === "Backspace"){ e.preventDefault(); back(); return; }
+    const c = keymap(e.key); if (c){ e.preventDefault(); type(c); }
+  };
+  paint();
+}
+const digitKey = k => /^[1-9]$/.test(k) ? D[+k] : k === "0" ? "十" : null;
+
+/* ================= STAGE RENDERERS ================= */
+const RENDER = {
+  num(main){
+    const it = S.it;
+    const pad = ["一","二","三","四","五","六","七","八","九","十"].map(t => `<button class="tile" data-c="${t}">${t}</button>`).join("")
+      + `<button class="tile unit" data-c="百">百</button><button class="tile act w2" id="del">Delete</button><button class="tile act w2" id="clr">Clear</button>`;
+    S.done = () => showResult(rubyPY(it.zh), it.zh, String(it.n));
+    tileWriter(main,
+      `<div class="card"><p class="ask">Write the number in Chinese. <b>写出中文数字。</b></p><div class="bignum">${it.n}</div></div>`,
+      [[...it.zh]], {}, pad,
+      k => digitKey(k) || (/^b$/i.test(k) ? "百" : null));
+  },
+
+  date(main){
+    const it = S.it;
+    const units = ["〇","年","月","日","号"].map(t => `<button class="tile unit" data-c="${t}">${t}</button>`).join("");
+    const pad = ["一","二","三","四","五","六","七","八","九","十"].map(t => `<button class="tile" data-c="${t}">${t}</button>`).join("")
+      + units + `<button class="tile unit small" data-c="星期">星期</button><button class="tile unit" data-c="天">天</button><button class="tile act w2" id="del">Delete</button><button class="tile act" id="clr">Clear</button>`;
+    const notes = [it.m ? "日 = 号" : "", it.w === 6 ? "星期天 = 星期日" : ""].filter(Boolean).join(" · ");
+    S.done = () => showResult(it.groups.map(g => rubyPY(g.join(""))).join(" "), it.say, it.en + (notes ? "<br>" + notes : ""));
+    const card = it.m
+      ? `<div class="cal" aria-label="${it.en}"><div class="mon">${MONTHS[it.m-1]}${it.y ? " " + it.y : ""}</div><div class="day">${it.d}</div><div class="wk">${it.hasW ? WEEK_EN[it.w] : "&nbsp;"}</div></div>`
+      : `<div class="cal" aria-label="${it.en}"><div class="mon">Day of the week</div><div class="day wkbig">${WEEK_EN[it.w]}</div><div class="wk">&nbsp;</div></div>`;
+    const ask = it.y ? "Write the year, month and day. <b>写出年、月、日。</b>" : it.m ? "Write the date in Chinese. <b>写出日期。</b>" : "Write the day of the week. <b>写出星期几。</b>";
+    tileWriter(main,
+      `<div class="card"><p class="ask">${ask}</p>${card}<div class="enline">${it.en}</div></div>
+       <p class="hint">Keys: 1–9 · 0 = 十 (〇 in a year) · Y = 年 · M = 月 · D = 日 · H = 号 · W = 星期 · T = 天</p>`,
+      it.groups, it.alts, pad,
+      k => {
+        if (k === "0") return S.typed.length < it.yearLen ? "〇" : "十";
+        return digitKey(k) || ({ y:"年", m:"月", d:"日", h:"号", w:"星期", t:"天" })[k.toLowerCase()] || null;
+      });
+  },
+
+  circle(main){
+    const it = S.it, right = it.o[0][0];
+    const opts = shuffle(it.o);
+    main.innerHTML = `<div class="card"><p class="ask">Circle the correct answer. <b>圈出正确的答案。</b></p>
+        <div class="sent" lang="zh-Hans" id="sent">${sentenceHTML(it.s, it.py)}</div>
+        <button class="say" id="hear" aria-label="Hear the sentence">${SPEAKER}</button></div>
+      <div class="opts">${opts.map(([w, p]) => `<button class="opt" data-w="${w}" lang="zh-Hans">${rubyChars(w, p.split(" "))}</button>`).join("")}</div>
+      <p class="msg" id="msg"></p>`;
+    document.getElementById("hear").onclick = () => sayZh(it.s.replace("_", "什么"));
+    main.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      if (S.solved) return;
+      if (b.dataset.w === right){
+        b.classList.add("good");
+        document.getElementById("sent").innerHTML = sentenceHTML(it.s, it.py, right);
+        showResult(sentenceHTML(it.s, it.py, right).replace(/class="blank filled" id="blank"/, 'style="color:var(--ok)"'), it.s.replace("_", right));
+      } else {
+        if (b.classList.contains("bad")) return;
+        mistake(); b.classList.add("bad"); sayZh(b.dataset.w);
+        const m = document.getElementById("msg"); m.className = "msg warn"; m.textContent = "Not this one. Try again.";
+      }
+    });
+  },
+
+  match(main){
+    const pairs = S.it, qs = pairs.map((p, i) => ({ i, t:p[0] })), as = shuffle(pairs.map((p, i) => ({ i, t:p[1] })));
+    const LET = ["A","B","C","D"], colors = ["var(--p1)","var(--p2)","var(--p3)","var(--p4)"];
+    let selQ = null, matched = 0;
+    main.innerHTML = `<div class="card"><p class="ask">Tap a question, then its answer. <b>配对答案。</b><br>Each card reads itself aloud.</p></div>
+      <div class="match">
+        <div class="col"><h3>Questions 问题</h3>${qs.map((q, n) => `<button class="mc q" data-q="${q.i}" lang="zh-Hans"><span class="tag">${n+1}</span>${q.t}</button>`).join("")}</div>
+        <div class="col"><h3>Answers 答案</h3>${as.map((a, n) => `<button class="mc a" data-a="${a.i}" lang="zh-Hans"><span class="tag">${LET[n]}</span>${a.t}</button>`).join("")}</div>
+      </div><p class="msg" id="msg"></p>`;
+    const msg = document.getElementById("msg");
+    main.querySelectorAll(".mc.q").forEach(b => b.onclick = () => {
+      if (b.classList.contains("done") || S.solved) return;
+      main.querySelectorAll(".mc.q").forEach(x => x.classList.remove("sel"));
+      b.classList.add("sel"); selQ = +b.dataset.q; sayZh(pairs[selQ][0]); msg.textContent = "";
+    });
+    main.querySelectorAll(".mc.a").forEach(b => b.onclick = () => {
+      if (b.classList.contains("done") || S.solved) return;
+      const ai = +b.dataset.a; sayZh(pairs[ai][1]);
+      if (selQ === null){ msg.className = "msg warn"; msg.textContent = "Tap a question first."; return; }
+      const qb = main.querySelector(`.mc.q[data-q="${selQ}"]`);
+      if (ai === selQ){
+        sfx.tap(); const c = colors[matched % 4];
+        [qb, b].forEach(x => { x.classList.remove("sel"); x.classList.add("done"); x.style.background = c; });
+        matched++; selQ = null; msg.className = "msg"; msg.textContent = "Match!";
+        if (matched === pairs.length){
+          S.solved = true; sfx.ok(); msg.textContent = praise();
+          document.getElementById("below").innerHTML = `<div class="result"><p class="msg">All matched!</p><button class="next" id="next">${S.i + 1 < S.items.length ? "Next board" : "Finish"}</button></div>`;
+          const nx = document.getElementById("next"); nx.onclick = goNext; try { nx.focus({ preventScroll:true }); } catch(e){}
+        }
+      } else {
+        mistake(); b.classList.remove("bad"); void b.offsetWidth; b.classList.add("bad");
+        msg.className = "msg warn"; msg.textContent = "Not a match. Try again.";
+      }
+    });
+  },
+
+  radical(main){
+    const it = S.it;
+    const rads = shuffle([it.r, ...shuffle(ALL_RADS.filter(r => r !== it.r)).slice(0,3)]);
+    const means = shuffle([it.m, ...shuffle(ALL_MEANS.filter(m => m !== it.m)).slice(0,3)]);
+    main.innerHTML = `<div class="card"><p class="ask">Write the radical and its meaning. <b>写出部首和意思。</b></p>
+        <div class="row" style="display:flex;align-items:center;gap:14px">
+          <div class="ch" lang="zh-Hans"><span>${it.c}</span></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:8px"><span class="pyl">${it.py}</span><button class="say" id="hear" aria-label="Hear it">${SPEAKER}</button></div>
+        </div>
+        <div class="chain" lang="zh-Hans">${it.c}（<span class="r" id="rBox">?</span>）<span class="m" id="mBox">________</span></div></div>
+      <p class="hint" id="q">Step 1: Which part is the radical? <b>部首是哪个？</b></p>
+      <div class="opts rads" id="opts">${rads.map(r => `<button class="opt rad" data-v="${r}" lang="zh-Hans">${r}</button>`).join("")}</div>
+      <p class="msg" id="msg"></p>`;
+    document.getElementById("hear").onclick = () => sayZh(it.c);
+    setTimeout(() => sayZh(it.c), 300);
+    const msg = document.getElementById("msg");
+    const wire = (val, onRight) => document.querySelectorAll("#opts .opt").forEach(b => b.onclick = () => {
+      if (S.solved) return;
+      if (b.dataset.v === val){ b.classList.add("good"); sfx.tap(); msg.textContent = ""; onRight(); }
+      else if (!b.classList.contains("bad")){ mistake(); b.classList.add("bad"); msg.className = "msg warn"; msg.textContent = "Try again."; }
+    });
+    wire(it.r, () => {
+      const rb = document.getElementById("rBox"); rb.textContent = it.r; rb.classList.add("filled");
+      setTimeout(() => {
+        document.getElementById("q").innerHTML = `Step 2: What does <b>${it.r}</b> mean? <b>意思是什么？</b>`;
+        const o = document.getElementById("opts"); o.className = "opts four";
+        o.innerHTML = means.map(m => `<button class="opt en" data-v="${m}">${m}</button>`).join("");
+        wire(it.m, () => {
+          document.getElementById("mBox").textContent = it.m;
+          showResult(`<ruby>${it.c}<rt>${it.py}</rt></ruby>（${it.r}）`, it.c, `Radical ${it.r} = ${it.m}`);
+        });
+      }, 450);
+    });
+  },
+
+  order(main){
+    const it = S.it, n = it.t.length;
+    let pool = shuffle(it.t.map((_, i) => i));
+    while (it.ok.includes(pool.map(i => tileText(it.t[i])).join(""))) pool = shuffle(pool);
+    let placed = [];
+    S.ghost = false;
+    main.innerHTML = `<div class="card"><p class="ask">Put the words in order. <b>重组句子。</b></p>
+        <div class="slots" id="slots" lang="zh-Hans"></div>
+        <p class="hint" id="ghost" hidden></p></div>
+      <div class="pool" id="pool" lang="zh-Hans"></div>
+      <p class="msg" id="msg"></p>`;
+    const msg = document.getElementById("msg");
+    const paint = () => {
+      const sl = document.getElementById("slots");
+      sl.className = "slots" + (S.solved ? " good" : "");
+      sl.innerHTML = (placed.length ? placed.map(i => `<button class="wt" data-i="${i}">${tileHTML(it.t[i])}</button>`).join("") : '<span class="empty">Tap the words below.</span>') + `<span class="end">${it.end}</span>`;
+      document.getElementById("pool").innerHTML = pool.map(i => `<button class="wt" data-i="${i}">${tileHTML(it.t[i])}</button>`).join("");
+      sl.querySelectorAll(".wt").forEach(b => b.onclick = () => { if (S.solved || S.busy) return; const i = +b.dataset.i; placed = placed.filter(x => x !== i); pool.push(i); sfx.tap(); paint(); });
+      document.querySelectorAll("#pool .wt").forEach(b => b.onclick = () => {
+        if (S.solved || S.busy) return; const i = +b.dataset.i;
+        pool = pool.filter(x => x !== i); placed.push(i); sfx.tap(); sayZh(tileText(it.t[i])); paint();
+        if (placed.length === n) check();
+      });
+    };
+    const check = () => {
+      const str = placed.map(i => tileText(it.t[i])).join("");
+      if (it.ok.includes(str)){ S.solved = true; paint(); showResult(str + it.end, str + it.end, ORDER_EN[str] || ""); return; }
+      S.tries++; mistake();
+      let keep = 0;
+      it.ok.forEach(a => { let cum = "", k = 0; for (const i of placed){ cum += tileText(it.t[i]); if (a.startsWith(cum)) k++; else break; } keep = Math.max(keep, k); });
+      const sl = document.getElementById("slots"); sl.classList.add("bad"); S.busy = true;
+      msg.className = "msg warn"; msg.textContent = "Not quite. Try again.";
+      if (S.tries >= 3){ const g = document.getElementById("ghost"); g.hidden = false; g.innerHTML = `Hint: <b>${it.ok[0]}${it.end}</b>`; }
+      setTimeout(() => { pool = pool.concat(placed.slice(keep)); placed = placed.slice(0, keep); S.busy = false; paint(); }, 1100);
+    };
+    paint();
+  }
+};
+
+Object.assign(RENDER, {
+  read(main){
+    const it = S.it, word = rubyChars(it.w, it.py.split(" "));
+    if (it.mode === "listen"){
+      const opts = shuffle([it.w, ...shuffle(WORDS.map(x => x[0]).filter(x => x !== it.w)).slice(0,3)]);
+      main.innerHTML = `<div class="card"><span class="mode">Listen</span><p class="ask">Listen and tap the word. <b>听一听，选词语。</b></p>
+          <button class="say" id="hear" aria-label="Hear the word">${SPEAKER}</button></div>
+        <div class="opts">${opts.map(w => `<button class="opt word" data-w="${w}" lang="zh-Hans">${w}</button>`).join("")}</div>
+        <p class="msg" id="msg"></p>`;
+      document.getElementById("hear").onclick = () => sayZh(it.w);
+      setTimeout(() => sayZh(it.w), 300);
+      main.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+        if (S.solved) return;
+        if (b.dataset.w === it.w){ b.classList.add("good"); showResult(word, it.w); }
+        else if (!b.classList.contains("bad")){ mistake(); b.classList.add("bad"); const m = document.getElementById("msg"); m.className = "msg warn"; m.textContent = "Listen again."; setTimeout(() => sayZh(it.w), 400); }
+      });
+      return;
+    }
+    main.innerHTML = `<div class="card"><span class="mode">Read</span><p class="ask">Read it out loud. <b>大声读出来。</b></p>
+        <div class="bigword hidepy" id="bw" lang="zh-Hans">${word}</div>
+        <div class="btnrow" id="acts"><button class="btn" id="pyBtn">Show pinyin</button><button class="next" id="chk">Check</button></div></div>
+      <p class="msg" id="msg"></p>`;
+    const bw = document.getElementById("bw");
+    document.getElementById("pyBtn").onclick = e => { bw.classList.toggle("hidepy"); e.target.textContent = bw.classList.contains("hidepy") ? "Show pinyin" : "Hide pinyin"; };
+    document.getElementById("chk").onclick = () => {
+      bw.classList.remove("hidepy"); sayZh(it.w);
+      const acts = document.getElementById("acts");
+      acts.innerHTML = `<button class="btn" id="again">Hear again</button><button class="next alt" id="no">Not yet</button><button class="next" id="yes">I said it right</button>`;
+      document.getElementById("msg").textContent = "Did you say it the same way?";
+      document.getElementById("again").onclick = () => sayZh(it.w);
+      document.getElementById("yes").onclick = () => { S.solved = true; sfx.ok(); goNext(); };
+      document.getElementById("no").onclick = () => {
+        mistake(); S.solved = true;
+        if (!it.again) S.items.push(Object.assign({}, it, { again:true }));
+        const m = document.getElementById("msg"); m.className = "msg warn";
+        m.textContent = it.again ? "Listen and say it 3 times." : "Listen and say it 3 times. It comes back later.";
+        acts.innerHTML = `<button class="btn" id="again2">Hear again</button><button class="next" id="next">Next</button>`;
+        document.getElementById("again2").onclick = () => sayZh(it.w);
+        document.getElementById("next").onclick = goNext;
+        setTimeout(() => sayZh(it.w), 300);
+      };
+    };
+  },
+
+  answer(main){
+    const it = S.it, A = answersFor(save.me || {});
+    const others = shuffle(QUESTIONS.map((_, k) => k).filter(k => k !== it.k)).slice(0,2);
+    const opts = shuffle([it.k, ...others]);
+    const qsay = it.say || it.q;
+    main.innerHTML = `<div class="card"><p class="ask">Listen to the question and pick the answer. <b>听问题，选答案。</b></p>
+        <div class="qline" lang="zh-Hans">${sentenceHTML(it.q, it.py)}</div>
+        <button class="say" id="hear" aria-label="Hear the question">${SPEAKER}</button></div>
+      <div class="opts">${opts.map(k => `<button class="opt ans" data-k="${k}" lang="zh-Hans">${rubyAuto(A[k].text)}</button>`).join("")}</div>
+      <p class="msg" id="msg"></p>
+      <button class="link edit" id="editMe">Edit my answers (name, age, phone…)</button>`;
+    document.getElementById("hear").onclick = () => sayZh(qsay);
+    document.getElementById("editMe").onclick = () => editMe(main);
+    setTimeout(() => sayZh(qsay), 300);
+    main.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      if (S.solved) return;
+      if (+b.dataset.k === it.k){
+        b.classList.add("good");
+        showResult(rubyAuto(A[it.k].text), A[it.k].say, "Now say your own answer out loud. 自己说一次。");
+      } else if (!b.classList.contains("bad")){
+        mistake(); b.classList.add("bad"); const m = document.getElementById("msg"); m.className = "msg warn"; m.textContent = "That answers a different question. Try again.";
+      }
+    });
+  }
+});
+
+function editMe(main){
+  const me = Object.assign({ grade:"二年级", district:"澳门", who:"妈妈" }, save.me || {});
+  const opt = (arr, cur) => arr.map(x => `<option${x === cur ? " selected" : ""}>${x}</option>`).join("");
+  document.getElementById("below").innerHTML = "";
+  main.innerHTML = `<div class="card"><p class="ask"><b>My answers</b> · For Mum or Dad to fill in. Saved only on this device.</p>
+    <form class="form" id="meForm">
+      <label>Name<span>你叫什么名字？</span><input id="f-name" value="${esc(me.name || "")}" placeholder="中文名字" autocomplete="off"></label>
+      <div class="two">
+        <label>Age<span>几岁？</span><input id="f-age" inputmode="numeric" value="${esc(me.age || "")}" placeholder="7"></label>
+        <label>Grade<span>几年级？</span><input id="f-grade" value="${esc(me.grade)}"></label>
+      </div>
+      <label>Lives in<span>你家住在哪儿？</span><select id="f-district">${opt(["澳门","氹仔","路环"], me.district)}</select></label>
+      <div class="two">
+        <label>People at home<span>几口人？</span><input id="f-family" inputmode="numeric" value="${esc(me.family || "")}" placeholder="4"></label>
+        <label>Phone of<span>谁的电话？</span><select id="f-who">${opt(["妈妈","爸爸"], me.who)}</select></label>
+      </div>
+      <label>Who is at home<span>你家有谁？</span><input id="f-members" value="${esc(me.members || "")}" placeholder="爸爸、妈妈、哥哥和我" autocomplete="off"></label>
+      <label>Phone number<span>电话号码</span><input id="f-phone" inputmode="numeric" value="${esc(me.phone || "")}" placeholder="8 digits" autocomplete="off"></label>
+      <div class="two">
+        <label>Brothers and sisters<span>有几个？(0 = 没有)</span><input id="f-sib" inputmode="numeric" value="${esc(me.sib ?? "")}" placeholder="1"></label>
+        <label>Who<span>是谁？</span><input id="f-sibWords" value="${esc(me.sibWords || "")}" placeholder="一个哥哥" autocomplete="off"></label>
+      </div>
+      <p class="note">Blank fields show as ____ in the answers.</p>
+      <div class="btnrow"><button type="button" class="btn" id="meCancel">Cancel</button><button type="submit" class="next">Save</button></div>
+    </form></div>`;
+  document.getElementById("meCancel").onclick = newItem;
+  document.getElementById("meForm").onsubmit = e => {
+    e.preventDefault();
+    const g = id => document.getElementById("f-" + id).value.trim();
+    save.me = { name:g("name"), age:g("age"), grade:g("grade"), district:g("district"), family:g("family"), who:g("who"), members:g("members"), phone:g("phone"), sib:g("sib"), sibWords:g("sibWords") };
+    persist(); newItem();
+  };
+}
+
+/* ---------- 九 看图写字 ---------- */
+const PW_GRID = '<svg class="grid" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0V100M0 50H100" stroke="#f0c9b6" stroke-width=".8" stroke-dasharray="3 3"/><path d="M0 0L100 100M100 0L0 100" stroke="#f6dccf" stroke-width=".6" stroke-dasharray="3 3"/></svg>';
+RENDER.write = function(main){
+  const x = S.it; let errs = 0, writer = null, outline = !!save.pwOutline;
+  main.innerHTML = `<div class="task">${pic(x.pic, x.en)}
+      <div class="side"><span class="bigpy">${x.py}</span><span class="en">${x.en}</span>
+        <button class="say" id="hear" aria-label="Hear it">${SPEAKER}</button></div></div>
+    <div class="pwbox"><div id="pwBox">${PW_GRID}<div class="hw" id="hw"></div></div></div>
+    <p class="msg" id="msg">Write the character. 写出来。</p>
+    <div class="btnrow" id="tools"><button class="btn" id="show">Show me</button><button class="btn" id="again">Start again</button>
+      <button class="btn" id="outl">${outline ? "Hide" : "Show"} outline</button></div>`;
+  document.getElementById("hear").onclick = () => sayZh(x.c);
+  setTimeout(() => sayZh(x.c), 300);
+  const msg = (t, warn) => { const m = document.getElementById("msg"); if (m){ m.className = "msg" + (warn ? " warn" : ""); m.textContent = t; } };
+  if (typeof HanziWriter === "undefined" || !STROKES[x.c]){
+    document.getElementById("msg").outerHTML = `<p class="err">${typeof HanziWriter === "undefined" ? "The writing pad did not load. Check the internet connection and reload." : "No stroke data for " + x.c + " yet."}</p>`;
+    document.getElementById("tools").hidden = true;
+    return;
+  }
+  const size = document.getElementById("pwBox").clientWidth;
+  writer = HanziWriter.create("hw", x.c, {
+    width:size, height:size, padding:Math.round(size*.06),
+    showCharacter:false, showOutline:outline,
+    strokeColor:"#2b1d17", outlineColor:"#eadcc4", drawingColor:"#2b1d17", highlightColor:"#f1b42f",
+    drawingWidth:Math.max(14, Math.round(size/14)),
+    charDataLoader:(c, onLoad) => onLoad(STROKES[c])
+  });
+  const quiz = () => writer.quiz({
+    showHintAfterMisses:2, highlightOnComplete:true, leniency:1.1,
+    onCorrectStroke:d => { sfx.tap(); msg(d.strokesRemaining ? `Good! ${d.strokesRemaining} more.` : ""); },
+    onMistake:d => { errs++; sfx.bad(); msg(d.mistakesOnStroke >= 2 ? "Follow the yellow stroke." : "Try that stroke again.", true); },
+    onComplete:() => {
+      if (errs >= 3) S.miss++;
+      document.getElementById("pwBox").classList.add("good");
+      document.getElementById("tools").hidden = true; msg("");
+      const word = x.word ? "　" + rubyChars(x.word, x.wpy.split(" ")) : "";
+      showResult(`<ruby>${x.c}<rt>${x.py}</rt></ruby>${word}`, x.word ? `${x.c}，${x.word}` : x.c,
+        x.en + (errs ? ` · ${errs} wrong stroke${errs > 1 ? "s" : ""}` : " · No mistakes!"));
+      try { document.getElementById("next").scrollIntoView({ behavior:"smooth", block:"nearest" }); } catch(e){}
+    }
+  });
+  quiz();
+  document.getElementById("show").onclick = () => {
+    if (S.solved) return;
+    writer.cancelQuiz(); msg("Watch the strokes.");
+    writer.animateCharacter({ onComplete:() => setTimeout(() => { if (S.solved) return; writer.hideCharacter(); quiz(); msg("Your turn!"); }, 500) });
+  };
+  document.getElementById("again").onclick = () => { if (S.solved) return; writer.cancelQuiz(); writer.hideCharacter(); quiz(); msg("Write the character. 写出来。"); };
+  document.getElementById("outl").onclick = e => {
+    outline = !outline; save.pwOutline = outline; persist();
+    outline ? writer.showOutline() : writer.hideOutline();
+    e.target.textContent = (outline ? "Hide" : "Show") + " outline";
+  };
+};
+
+/* ================= KEYBOARD ================= */
+document.addEventListener("keydown", e => {
+  if (!S || e.ctrlKey || e.metaKey || e.altKey || e.target.id === "rate") return;
+  if (S.solved && document.getElementById("next")){
+    if ((e.key === "Enter" || e.key === " ") && e.target.tagName !== "BUTTON"){ e.preventDefault(); goNext(); }
+    return;
+  }
+  if (S.onKey) S.onKey(e);
+});
+
+home();
+</script>
+
+</body></html>
