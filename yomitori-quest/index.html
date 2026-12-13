@@ -74,6 +74,14 @@ body.nofuri rt{visibility:hidden}
 .passage{background:#fffdf7;border:2px solid var(--line);border-radius:14px;padding:4px 14px 10px}
 .passage summary{font:700 16px var(--fd);color:var(--orange-dk);cursor:pointer;padding:6px 0;display:flex;align-items:center;gap:8px;line-height:1.9}
 .passage h3{margin:8px 0 4px;font:900 23px/2 var(--fk);text-align:center}
+.passage .ill{display:block;width:100%;max-width:520px;margin:4px auto 8px;border-radius:14px;border:2px solid var(--line);background:#fff}
+.passage .page{min-height:120px}
+.pnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 4px}
+.pnav .btn[disabled]{opacity:.35}
+.pdots{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.pd{width:16px;height:16px;border-radius:50%;border:2px solid var(--orange);background:#fff;padding:0}
+.pd.on{background:var(--orange)}
+.jawarn{background:#fff1d9;border:2px solid var(--orange);border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.8;color:#6b3d08;text-align:left}
 .passage p{margin:2px 0;text-indent:1em;font:700 19px/2.3 var(--fk)}
 
 .card{background:var(--card);border-radius:18px;padding:16px 14px;box-shadow:0 5px 0 var(--sh);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
@@ -136,6 +144,7 @@ const GAME = {
   passages: {
     tebukuro: {
       title: "{赤|あか}い {手|て}ぶくろ",
+      pages: [[0, 1], [2, 3], [4, 5, 6], [7, 8], [9, 10, 11, 12, 13]], pics: ["t1", "t2", "t3", "t4", "t5"],
       paras: [
         "{冬|ふゆ}の {朝|あさ}の ことです。そとは とても さむくて、{白|しろ}い いきが {出|で}ました。",
         "たくみは、{妹|いもうと}の ゆいと いっしょに {学校|がっこう}へ {歩|ある}いて いきました。",
@@ -156,6 +165,7 @@ const GAME = {
     },
     mushi: {
       title: "{虫|むし}たちの {冬|ふゆ}ごし",
+      pages: [[0], [1], [2], [3], [4]], pics: ["m1", "m2", "m3", "m4", "m5"],
       paras: [
         "{冬|ふゆ}に なると、{虫|むし}を あまり {見|み}なく なります。{虫|むし}たちは、どこで どのように して {冬|ふゆ}を すごして いるのでしょう。",
         "テントウムシは、{石|いし}の {下|した}や おちばの {下|した}に {何|なん}びきも あつまって、じっと して います。",
@@ -466,9 +476,158 @@ const glr = s => gl(s, true);
 // per item: kotoba / hantai items stay plain, because a meaning there would give the answer away
 const G = it => it && it.noGloss ? rb : gl;
 const GR = it => it && it.noGloss ? reveal : glr;
+/* ===== pictures (hand-made SVG) ===== */
+const SKIN = "#ffd9b8";
+function kid(x, y, h, o) {
+  // x = centre, y = feet, h = height
+  o = Object.assign({ hair: "#3b2a20", top: "#2b7de9", bottom: "#33475b", mood: "happy", style: "short", scarf: "", arm: "down", look: 0 }, o);
+  const r = h * 0.19, hy = y - h + r, by = hy + r * 0.9, bh = h * 0.42, bw = h * 0.36, ly = by + bh;
+  let s = "";
+  // legs
+  s += `<rect x="${x - bw * 0.32}" y="${ly - 2}" width="${bw * 0.24}" height="${y - ly + 2}" rx="${bw * 0.1}" fill="${o.bottom}"/><rect x="${x + bw * 0.08}" y="${ly - 2}" width="${bw * 0.24}" height="${y - ly + 2}" rx="${bw * 0.1}" fill="${o.bottom}"/>`;
+  s += `<ellipse cx="${x - bw * 0.22}" cy="${y}" rx="${bw * 0.2}" ry="${h * 0.035}" fill="#5a3b2a"/><ellipse cx="${x + bw * 0.22}" cy="${y}" rx="${bw * 0.2}" ry="${h * 0.035}" fill="#5a3b2a"/>`;
+  // arms
+  const ax = bw * 0.5, ay = by + bh * 0.18, aw = h * 0.06;
+  const arm = (side, kind) => {
+    const sx = x + side * ax * 0.85;
+    let ex = sx + side * h * 0.1, ey = ay + h * 0.28;
+    if (kind === "up") { ex = sx + side * h * 0.2; ey = ay - h * 0.22; }
+    if (kind === "front") { ex = x + side * h * 0.05; ey = ay + h * 0.12; }
+    if (kind === "point") { ex = sx + side * h * 0.34; ey = ay - h * 0.02; }
+    if (kind === "eye") { ex = x + side * r * 0.45; ey = hy + r * 0.25; }
+    return `<line x1="${sx}" y1="${ay}" x2="${ex}" y2="${ey}" stroke="${o.top}" stroke-width="${aw}" stroke-linecap="round"/><circle cx="${ex}" cy="${ey}" r="${aw * 0.62}" fill="${SKIN}"/>`;
+  };
+  const arms = Array.isArray(o.arm) ? o.arm : [o.arm, o.arm];
+  s += arm(-1, arms[0]) + arm(1, arms[1]);
+  // body
+  s += o.skirt ? `<path d="M${x - bw * 0.4} ${by} h${bw * 0.8} l${bw * 0.18} ${bh} h-${bw * 1.16} Z" fill="${o.top}"/>`
+               : `<rect x="${x - bw / 2}" y="${by}" width="${bw}" height="${bh}" rx="${bw * 0.25}" fill="${o.top}"/>`;
+  if (o.scarf) s += `<rect x="${x - bw * 0.42}" y="${by - 2}" width="${bw * 0.84}" height="${h * 0.07}" rx="4" fill="${o.scarf}"/><rect x="${x + bw * 0.12}" y="${by + 2}" width="${h * 0.06}" height="${h * 0.16}" rx="3" fill="${o.scarf}"/>`;
+  // head
+  const lx = o.look * r * 0.18;
+  if (o.style === "long") s += `<path d="M${x - r * 1.05} ${hy} q0 ${r * 1.9} ${r * 0.4} ${r * 1.7} h${r * 1.3} q${r * 0.4} ${r * 0.2} ${r * 0.4} -${r * 1.7} Z" fill="${o.hair}"/>`;
+  if (o.style === "pig") s += `<circle cx="${x - r * 1.05}" cy="${hy + r * 0.15}" r="${r * 0.42}" fill="${o.hair}"/><circle cx="${x + r * 1.05}" cy="${hy + r * 0.15}" r="${r * 0.42}" fill="${o.hair}"/>`;
+  s += `<circle cx="${x}" cy="${hy}" r="${r}" fill="${SKIN}"/>`;
+  s += o.style === "bun" ? `<circle cx="${x}" cy="${hy - r * 1.05}" r="${r * 0.42}" fill="${o.hair}"/><path d="M${x - r} ${hy} a${r} ${r} 0 0 1 ${2 * r} 0 q-${r} -${r * 0.45} -${2 * r} 0Z" fill="${o.hair}"/>`
+                         : `<path d="M${x - r * 1.02} ${hy + r * 0.1} a${r * 1.02} ${r * 1.02} 0 0 1 ${2.04 * r} 0 q-${r * 0.6} -${r * 0.55} -${r * 1.3} -${r * 0.25} q-${r * 0.3} ${r * 0.2} -${r * 0.74} ${r * 0.25}Z" fill="${o.hair}"/>`;
+  if (o.hat) s += `<path d="M${x - r * 1.05} ${hy - r * 0.15} a${r * 1.05} ${r * 1.05} 0 0 1 ${2.1 * r} 0Z" fill="${o.hat}"/><circle cx="${x}" cy="${hy - r * 1.05}" r="${r * 0.22}" fill="#fff"/>`;
+  // face
+  const ex = r * 0.38, ey = hy + r * 0.08, er = r * 0.11;
+  const m = o.mood;
+  if (m === "cry") {
+    s += `<path d="M${x - ex - er * 1.5 + lx} ${ey} q${er * 1.5} ${er * 1.4} ${er * 3} 0 M${x + ex - er * 1.5 + lx} ${ey} q${er * 1.5} ${er * 1.4} ${er * 3} 0" stroke="#3b2a20" stroke-width="${r * 0.08}" fill="none" stroke-linecap="round"/>`;
+    s += `<path d="M${x - ex + lx} ${ey + er * 1.6} q-${er * 1.2} ${er * 3} 0 ${er * 3.6} q${er * 1.2} -${er * 0.6} 0 -${er * 3.6}Z M${x + ex + lx} ${ey + er * 1.6} q-${er * 1.2} ${er * 3} 0 ${er * 3.6} q${er * 1.2} -${er * 0.6} 0 -${er * 3.6}Z" fill="#6cc4ff"/>`;
+    s += `<path d="M${x - r * 0.22 + lx} ${hy + r * 0.62} q${r * 0.22} -${r * 0.2} ${r * 0.44} 0" stroke="#a0522d" stroke-width="${r * 0.08}" fill="none" stroke-linecap="round"/>`;
+  } else {
+    s += `<circle cx="${x - ex + lx}" cy="${ey}" r="${er}" fill="#3b2a20"/><circle cx="${x + ex + lx}" cy="${ey}" r="${er}" fill="#3b2a20"/>`;
+    if (m === "worried") s += `<path d="M${x - ex - er * 1.6 + lx} ${ey - er * 2.6} l${er * 2.6} ${er * 0.9} M${x + ex + er * 1.6 + lx} ${ey - er * 2.6} l-${er * 2.6} ${er * 0.9}" stroke="#3b2a20" stroke-width="${r * 0.06}" stroke-linecap="round"/><path d="M${x - r * 0.2 + lx} ${hy + r * 0.6} q${r * 0.2} -${r * 0.15} ${r * 0.4} 0" stroke="#a0522d" stroke-width="${r * 0.08}" fill="none" stroke-linecap="round"/>`;
+    else if (m === "wow") s += `<ellipse cx="${x + lx}" cy="${hy + r * 0.55}" rx="${r * 0.13}" ry="${r * 0.17}" fill="#a0522d"/>`;
+    else s += `<path d="M${x - r * 0.28 + lx} ${hy + r * 0.45} q${r * 0.28} ${r * 0.32} ${r * 0.56} 0" stroke="#a0522d" stroke-width="${r * 0.09}" fill="none" stroke-linecap="round"/>`;
+    s += `<circle cx="${x - ex * 1.55 + lx}" cy="${ey + r * 0.3}" r="${r * 0.13}" fill="#ff9e9e" opacity=".7"/><circle cx="${x + ex * 1.55 + lx}" cy="${ey + r * 0.3}" r="${r * 0.13}" fill="#ff9e9e" opacity=".7"/>`;
+  }
+  return s;
+}
+const glove = (x, y, s, rot) => `<g transform="translate(${x} ${y}) rotate(${rot || 0}) scale(${s})"><path d="M-9 14 v-14 q0 -12 9 -12 q9 0 9 12 v14 Z" fill="#e53935"/><ellipse cx="-11" cy="2" rx="4" ry="6" transform="rotate(-25 -11 2)" fill="#e53935"/><rect x="-10" y="11" width="20" height="6" rx="2" fill="#fff" opacity=".9"/><path d="M-5 -2 h10 M-5 4 h10" stroke="#ff8a80" stroke-width="1.6"/></g>`;
+const tree = (x, y, s, bare) => bare
+  ? `<g transform="translate(${x} ${y}) scale(${s})" stroke="#7a5233" stroke-linecap="round" fill="none"><path d="M0 0 V-46" stroke-width="7"/><path d="M0 -30 l-16 -16 M0 -38 l14 -14 M-9 -39 l-6 -10 M7 -45 l8 -6" stroke-width="3.5"/></g>`
+  : `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-4" y="-26" width="8" height="26" fill="#7a5233"/><circle cx="0" cy="-40" r="20" fill="#3f9d5a"/><circle cx="-12" cy="-30" r="12" fill="#3f9d5a"/><circle cx="12" cy="-30" r="12" fill="#3f9d5a"/></g>`;
+const snow = (n, seed) => { let s = "", v = seed || 7; for (let i = 0; i < n; i++) { v = (v * 9301 + 49297) % 233280; const x = v / 233280 * 320; v = (v * 9301 + 49297) % 233280; const y = v / 233280 * 120; s += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${i % 3 ? 2 : 3}" fill="#fff" opacity=".9"/>`; } return s; };
+const gate = (x, y) => `<g><rect x="${x}" y="${y - 70}" width="22" height="70" fill="#b0a493"/><rect x="${x - 3}" y="${y - 76}" width="28" height="8" rx="2" fill="#968a79"/><rect x="${x + 22}" y="${y - 40}" width="70" height="6" fill="#8b7b65"/><rect x="${x + 22}" y="${y - 20}" width="70" height="6" fill="#8b7b65"/>${[0, 1, 2, 3].map(i => `<rect x="${x + 32 + i * 16}" y="${y - 46}" width="5" height="46" fill="#8b7b65"/>`).join("")}<text x="${x + 11}" y="${y - 40}" font-size="11" text-anchor="middle" fill="#fff" font-weight="900">公</text><text x="${x + 11}" y="${y - 26}" font-size="11" text-anchor="middle" fill="#fff" font-weight="900">園</text></g>`;
+const breath = (x, y) => `<g fill="#fff" opacity=".9"><circle cx="${x}" cy="${y}" r="4"/><circle cx="${x + 8}" cy="${y - 4}" r="5.5"/><circle cx="${x + 17}" cy="${y - 7}" r="6.5"/></g>`;
+const heart = (x, y, s, c) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 6 C-10 -2 -8 -12 0 -7 C8 -12 10 -2 0 6Z" fill="${c || "#ff6b8a"}"/>`;
+const ladybug = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><circle cx="0" cy="-7" r="4" fill="#222"/><ellipse cx="0" cy="0" rx="8" ry="7" fill="#e53935"/><path d="M0 -7 V7" stroke="#222" stroke-width="1.2"/><circle cx="-4" cy="-1" r="1.7" fill="#222"/><circle cx="4" cy="-1" r="1.7" fill="#222"/><circle cx="-3" cy="4" r="1.4" fill="#222"/><circle cx="3" cy="4" r="1.4" fill="#222"/></g>`;
+const mantis = (x, y, s, flip) => `<g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})" stroke="#4caf50" stroke-linecap="round" fill="none"><path d="M-14 0 Q0 -3 10 -2" stroke-width="5"/><path d="M10 -2 L14 -12" stroke-width="3"/><circle cx="15" cy="-14" r="3.2" fill="#4caf50" stroke="none"/><path d="M13 -9 l6 2 l-2 6 M11 -7 l4 5" stroke-width="2"/><path d="M-6 0 l-4 8 M2 -1 l3 8 M-12 0 l-6 6" stroke-width="1.8"/><path d="M17 -17 l4 -7 M14 -17 l-1 -8" stroke-width="1"/></g>`;
+const butterfly = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0 C-18 -24 -30 -6 -20 4 C-28 14 -12 22 0 6 C12 22 28 14 20 4 C30 -6 18 -24 0 0Z" fill="#ffd54f" stroke="#222" stroke-width="2"/><path d="M-6 -6 l-12 -6 M6 -6 l12 -6 M-8 8 l-8 6 M8 8 l8 6" stroke="#222" stroke-width="2.5"/><ellipse cx="0" cy="2" rx="2.4" ry="10" fill="#222"/><path d="M0 -8 l-4 -8 M0 -8 l4 -8" stroke="#222" stroke-width="1.2"/></g>`;
+const pupa = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -16 C8 -12 9 4 3 14 Q0 18 -3 14 C-9 4 -8 -12 0 -16Z" fill="#a1887f" stroke="#6d4c41" stroke-width="1.5"/><path d="M-5 -4 h10 M-6 2 h12 M-4 8 h8" stroke="#6d4c41" stroke-width="1"/><path d="M0 -16 L-10 -22" stroke="#bbb" stroke-width="1"/></g>`;
+const eggcase = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="0" rx="16" ry="11" fill="#e8d6b0" stroke="#c4a771" stroke-width="2"/><path d="M-12 -2 q12 -6 24 0 M-12 4 q12 -6 24 0" stroke="#c4a771" stroke-width="1.5" fill="none"/></g>`;
+const sky = (c1, c2) => `<defs><linearGradient id="g${c1.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="320" height="180" fill="url(#g${c1.slice(1)})"/>`;
+const svgw = (inner, label) => `<svg class="ill" viewBox="0 0 320 180" role="img" aria-label="${label}" font-family="M PLUS Rounded 1c, sans-serif">${inner}</svg>`;
+
+const ILL = {
+  // 冬の朝、学校へ
+  t1: () => svgw(sky("#bfe3ff", "#eaf6ff") + snow(26, 3)
+    + `<rect x="236" y="52" width="70" height="80" fill="#f4c98b"/><path d="M230 56 L271 30 L312 56Z" fill="#c0392b"/><circle cx="271" cy="46" r="7" fill="#fff"/><path d="M271 41 v5 h4" stroke="#333" stroke-width="1.5" fill="none"/>${[0, 1].map(i => `<rect x="${246 + i * 30}" y="66" width="18" height="16" fill="#9fd3ff"/>`).join("")}<rect x="262" y="100" width="18" height="32" fill="#8d6e63"/>`
+    + `<rect y="132" width="320" height="48" fill="#fff"/><path d="M0 132 Q160 122 320 132" fill="#fff"/>`
+    + tree(30, 134, 1.1, true)
+    + kid(120, 160, 86, { top: "#2b7de9", scarf: "#e53935", hat: "#1e5bb8", look: 1 }) + breath(146, 96)
+    + kid(172, 162, 66, { top: "#ff8fb1", hair: "#4a2c1d", style: "pig", scarf: "#ffd54f", skirt: true, bottom: "#7a4d9e", look: 1 }) + breath(193, 120),
+    "ふゆの あさ、たくみと ゆいが がっこうへ あるいて いく"),
+  // 手ぶくろを 見つける
+  t2: () => svgw(sky("#cfeaff", "#f2f9ff") + snow(14, 11)
+    + `<rect y="120" width="320" height="60" fill="#d9d4cc"/><rect y="116" width="320" height="6" fill="#bdb5a8"/>`
+    + gate(24, 120) + tree(140, 118, 1.2) + tree(176, 116, 0.9)
+    + glove(236, 154, 0.95, -18)
+    + kid(298, 172, 70, { top: "#ff8fb1", style: "pig", scarf: "#ffd54f", skirt: true, bottom: "#7a4d9e", mood: "wow", arm: ["point", "down"], look: -1 })
+    + `<g transform="translate(262 84)"><circle r="13" fill="#fff" stroke="#f08a24" stroke-width="2.5"/><text y="6" text-anchor="middle" font-size="18" font-weight="900" fill="#f08a24">!</text></g>`,
+    "こうえんの まえの みちに、あかい てぶくろが おちて いる"),
+  // 門の上に おく
+  t3: () => svgw(sky("#cfeaff", "#f2f9ff") + snow(12, 5)
+    + `<rect y="132" width="320" height="48" fill="#d9d4cc"/>`
+    + `<rect x="110" y="56" width="40" height="80" fill="#b0a493"/><rect x="104" y="48" width="52" height="12" rx="3" fill="#968a79"/><rect x="150" y="96" width="120" height="8" fill="#8b7b65"/><rect x="150" y="118" width="120" height="8" fill="#8b7b65"/>${[0, 1, 2, 3, 4, 5].map(i => `<rect x="${160 + i * 20}" y="88" width="6" height="44" fill="#8b7b65"/>`).join("")}`
+    + glove(130, 34, 1.15, 0) + `<path d="M118 22 l-6 -6 M142 22 l6 -6 M130 18 v-8" stroke="#ffd54f" stroke-width="3" stroke-linecap="round"/>`
+    + kid(74, 168, 88, { top: "#2b7de9", scarf: "#e53935", hat: "#1e5bb8", arm: ["down", "up"], look: 1 })
+    + kid(214, 170, 66, { top: "#ff8fb1", style: "pig", scarf: "#ffd54f", skirt: true, bottom: "#7a4d9e", look: -1 }),
+    "たくみが てぶくろを こうえんの もんの うえに そっと おく"),
+  // 帰り道、ないて いる 女の子
+  t4: () => svgw(sky("#ffcf9e", "#ffeedd")
+    + `<circle cx="276" cy="40" r="20" fill="#ff9f43" opacity=".85"/><rect y="132" width="320" height="48" fill="#d9cfc2"/>`
+    + gate(20, 134)
+    + kid(170, 170, 110, { top: "#8e7dff", style: "bun", hair: "#2d1f17", skirt: true, bottom: "#5e548e", mood: "worried", look: 1 })
+    + kid(222, 170, 58, { top: "#ffd54f", style: "long", hair: "#5b3a29", skirt: true, bottom: "#e57373", mood: "cry", arm: ["eye", "eye"] }),
+    "かえりみち、ちいさな おんなのこが ないて いて、おかあさんが こまった かおを して いる"),
+  // ありがとう
+  t5: () => svgw(sky("#ffe8c7", "#fff6ea")
+    + `<rect y="134" width="320" height="46" fill="#e2d6c5"/>`
+    + kid(110, 170, 60, { top: "#ffd54f", style: "long", hair: "#5b3a29", skirt: true, bottom: "#e57373", arm: ["front", "front"] }) + glove(110, 132, 0.8, 0)
+    + kid(52, 170, 100, { top: "#8e7dff", style: "bun", hair: "#2d1f17", skirt: true, bottom: "#5e548e" })
+    + kid(214, 170, 86, { top: "#2b7de9", scarf: "#e53935", hat: "#1e5bb8", look: -1 })
+    + kid(262, 170, 64, { top: "#ff8fb1", style: "pig", scarf: "#ffd54f", skirt: true, bottom: "#7a4d9e", look: -1 })
+    + heart(214, 112, 1.3) + heart(150, 70, 1.1, "#ff8fab") + heart(176, 44, 0.8, "#ffb3c6")
+    + `<g transform="translate(150 40)"><rect x="-44" y="-16" width="88" height="28" rx="14" fill="#fff" stroke="#f08a24" stroke-width="2"/><text y="4" text-anchor="middle" font-size="13" font-weight="900" fill="#b35f0c">ありがとう</text></g>`,
+    "おんなのこが てぶくろを だきしめて「ありがとう」。たくみの こころは ぽかぽか"),
+  // 冬、虫は どこ？
+  m1: () => svgw(sky("#d7ecff", "#f4faff") + snow(30, 9)
+    + `<rect y="136" width="320" height="44" fill="#fff"/>` + tree(70, 138, 1.6, true) + tree(250, 138, 1.3, true)
+    + `<g transform="translate(160 86)"><circle r="34" fill="#fff" stroke="#0f7c8a" stroke-width="3"/><text y="14" text-anchor="middle" font-size="42" font-weight="900" fill="#0f7c8a">?</text></g>`
+    + ladybug(112, 60, 1.1) + butterfly(214, 56, 0.8) + mantis(150, 150, 1.1),
+    "ふゆに なると、むしは どこに いるのかな？"),
+  // テントウムシ、石の 下
+  m2: () => svgw(`<rect width="320" height="180" fill="#e9f5ff"/><rect y="70" width="320" height="110" fill="#a67c52"/><rect y="70" width="320" height="10" fill="#fff"/>`
+    + `<path d="M60 74 Q120 30 190 60 Q230 74 220 84 Z" fill="#9e9e9e"/><path d="M60 74 Q60 96 120 98 Q200 100 220 84Z" fill="#8a8a8a"/>`
+    + [[96, 90], [114, 88], [132, 91], [150, 89], [168, 92], [122, 101], [142, 102]].map(([x, y]) => ladybug(x, y + 6, 0.85)).join("")
+    + `<g fill="#c77d2e"><ellipse cx="258" cy="78" rx="22" ry="7" transform="rotate(-8 258 78)"/><ellipse cx="282" cy="80" rx="18" ry="6" fill="#d9a441" transform="rotate(10 282 80)"/></g>` + ladybug(268, 92, 0.8) + ladybug(286, 94, 0.8)
+    + `<text x="20" y="160" font-size="13" font-weight="900" fill="#fff">いしの した</text><text x="236" y="160" font-size="13" font-weight="900" fill="#fff">おちばの した</text>`,
+    "テントウムシが いしや おちばの したに あつまって いる"),
+  // カマキリの たまご → 春
+  m3: () => svgw(`<rect width="320" height="180" fill="#f5f0e6"/><rect x="0" y="0" width="160" height="180" fill="#e9eef5"/>`
+    + `<path d="M10 70 Q80 64 150 74" stroke="#7a5233" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M90 68 l18 -26" stroke="#7a5233" stroke-width="5" stroke-linecap="round"/>` + eggcase(70, 86, 1.6)
+    + `<text x="80" y="150" text-anchor="middle" font-size="14" font-weight="900" fill="#5d6b75">あき・ふゆ</text>`
+    + `<path d="M150 90 h20" stroke="#f08a24" stroke-width="5" stroke-linecap="round"/><path d="M168 82 l10 8 l-10 8" fill="#f08a24"/>`
+    + `<path d="M180 60 Q250 54 312 64" stroke="#7a5233" stroke-width="8" fill="none" stroke-linecap="round"/>` + eggcase(230, 76, 1.2)
+    + mantis(204, 106, 0.6) + mantis(236, 118, 0.6, true) + mantis(268, 100, 0.6) + mantis(286, 126, 0.55, true) + mantis(214, 134, 0.55)
+    + `<circle cx="300" cy="30" r="5" fill="#ff8fb1"/><circle cx="290" cy="26" r="4" fill="#ffc1d6"/><text x="246" y="166" text-anchor="middle" font-size="14" font-weight="900" fill="#5d6b75">はる</text>`,
+    "カマキリの たまごは あわに つつまれて えだに つく。はるに ちいさな カマキリが たくさん でて くる"),
+  // アゲハチョウ さなぎ → チョウ
+  m4: () => svgw(`<rect width="320" height="180" fill="#e9eef5"/><rect x="160" width="160" height="180" fill="#fff6d9"/>`
+    + `<path d="M60 20 V170" stroke="#7a5233" stroke-width="7" stroke-linecap="round"/>` + pupa(80, 86, 1.8)
+    + `<text x="80" y="160" text-anchor="middle" font-size="14" font-weight="900" fill="#5d6b75">さなぎ（ふゆ）</text>`
+    + `<path d="M150 90 h20" stroke="#f08a24" stroke-width="5" stroke-linecap="round"/><path d="M168 82 l10 8 l-10 8" fill="#f08a24"/>`
+    + `<circle cx="292" cy="32" r="16" fill="#ffd54f"/>` + butterfly(238, 84, 1.7) + `<path d="M196 150 q8 -16 16 0 q8 -16 16 0" stroke="#4caf50" stroke-width="4" fill="none"/><circle cx="270" cy="142" r="6" fill="#ff8fb1"/>`
+    + `<text x="240" y="166" text-anchor="middle" font-size="14" font-weight="900" fill="#5d6b75">チョウ（はる）</text>`,
+    "アゲハチョウは さなぎで ふゆを こし、はるに チョウが でて くる"),
+  // まとめ
+  m5: () => svgw(`<rect width="320" height="180" fill="#f6ead6"/>`
+    + [0, 1, 2].map(i => `<rect x="${12 + i * 102}" y="18" width="94" height="144" rx="14" fill="#fff" stroke="#e5d8c2" stroke-width="2"/>`).join("")
+    + ladybug(46, 78, 1.4) + ladybug(72, 84, 1.3) + `<path d="M26 104 h72" stroke="#8a8a8a" stroke-width="8" stroke-linecap="round"/>`
+    + `<path d="M124 64 h72" stroke="#7a5233" stroke-width="6" stroke-linecap="round"/>` + eggcase(160, 86, 1.3)
+    + `<path d="M266 30 V112" stroke="#7a5233" stroke-width="6" stroke-linecap="round"/>` + pupa(280, 76, 1.5)
+    + `<text x="59" y="146" text-anchor="middle" font-size="12" font-weight="900" fill="#0f7c8a">あつまる</text><text x="161" y="146" text-anchor="middle" font-size="12" font-weight="900" fill="#0f7c8a">たまご</text><text x="263" y="146" text-anchor="middle" font-size="12" font-weight="900" fill="#0f7c8a">さなぎ</text>`,
+    "テントウムシは あつまって、カマキリは たまごで、アゲハチョウは さなぎで ふゆを こす")
+};
+
 Object.values(GAME.passages).forEach(P => {
-  P.html = `<h3>${rb(P.title)}</h3>` + P.paras.map(p => `<p>${gl(p)}</p>`).join("");
-  P.say = toSay(P.title) + "。" + P.paras.map(toSay).join(" ");
+  P.pageHTML = P.pages.map((ix, k) => (ILL[P.pics[k]] ? ILL[P.pics[k]]() : "") + ix.map(i => `<p>${gl(P.paras[i])}</p>`).join(""));
+  P.pageSay = P.pages.map((ix, k) => (k === 0 ? toSay(P.title) + "。" : "") + ix.map(i => toSay(P.paras[i])).join(" "));
 });
 
 const SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4Z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
@@ -485,7 +644,9 @@ applyFuri();
 
 /* ===== speech (Japanese) ===== */
 const hasTTS = "speechSynthesis" in window;
-const jaVoices = () => hasTTS ? speechSynthesis.getVoices().filter(v => /^ja/i.test(v.lang)) : [];
+const isJa = v => /^ja([-_]|$)/i.test(v.lang || "") || /日本語|japan/i.test(v.name || "");
+const jaVoices = () => hasTTS ? speechSynthesis.getVoices().filter(isJa) : [];
+if (hasTTS) speechSynthesis.getVoices();
 function pickVoice() {
   const all = jaVoices();
   if (save.voice) { const v = all.find(x => x.voiceURI === save.voice); if (v) return v; }
@@ -495,10 +656,16 @@ function say(text, rate) {
   if (!hasTTS || !text) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(String(text));
-  const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "ja-JP";
+  const v = pickVoice(); u.lang = "ja-JP"; if (v) u.voice = v;
   u.rate = rate || save.rate; speechSynthesis.speak(u);
 }
-if (hasTTS) speechSynthesis.addEventListener("voiceschanged", () => fillVoices());
+if (hasTTS) speechSynthesis.addEventListener("voiceschanged", () => { fillVoices(); jaCheck(); });
+// tell the parent when the device has no Japanese voice (it would read in another language)
+function jaCheck(final) {
+  const box = document.getElementById("jaWarn"); if (!box) return;
+  const none = !hasTTS || (speechSynthesis.getVoices().length > 0 || final) && jaVoices().length === 0;
+  box.hidden = !none;
+}
 function fillVoices() {
   const sel = document.getElementById("voice"); if (!sel) return;
   const vs = jaVoices(), cur = pickVoice();
@@ -541,6 +708,7 @@ function home() {
       <div class="ctrl"><span>ふりがな</span><span class="seg"><button id="fOn" aria-pressed="${save.furi}">あり</button><button id="fOff" aria-pressed="${!save.furi}">なし</button></span></div>
       <div class="ctrl"><label for="rate">よむ はやさ</label><input type="range" id="rate" min="0.5" max="1.2" step="0.05" value="${save.rate}"><output id="rateOut">${save.rate.toFixed(2)}x</output></div>
       <div class="ctrl"><label for="voice">こえ</label><select id="voice"></select><button class="btn" id="vtest" type="button">ためす</button></div>
+      <div class="jawarn" id="jaWarn" hidden>家長請注意：呢部機搵唔到日文語音，所以可能會用國語或者其他語言讀出嚟。<br>Android：打開「設定」，搜尋「文字轉語音」，揀「Google 語音服務」入面嘅「安裝語音資料」，下載「日本語」，然後重新打開呢頁。<br>請用 Chrome 打開，唔好喺 WhatsApp 等 App 入面直接開。</div>
       <span id="resetBox"><button class="link" id="reset">ほしを けす</button></span>
       <span>Chrome か Safari で ひらくと こえが でます。きろくは この きかいに のこります。</span>
     </div>`;
@@ -551,7 +719,7 @@ function home() {
   const r = document.getElementById("rate"), ro = document.getElementById("rateOut");
   r.oninput = () => { save.rate = +r.value; ro.textContent = save.rate.toFixed(2) + "x"; };
   r.onchange = () => { persist(); say("ふゆの あさの ことです。"); };
-  fillVoices();
+  fillVoices(); jaCheck(); setTimeout(() => jaCheck(true), 2500);
   document.getElementById("voice").onchange = e => { save.voice = e.target.value; persist(); say("こんにちは。いっしょに よもう！"); };
   document.getElementById("vtest").onclick = () => say("こんにちは。いっしょに よもう！");
   document.getElementById("reset").onclick = () => {
@@ -576,16 +744,29 @@ function item() {
   Object.assign(S, { it: S.items[S.i], solved: false, tries: 0, busy: false });
   const st = S.st, pk = S.it.p || st.passage, P = pk && GAME.passages[pk];
   if (pk !== S.lastP) { S.passOpen = true; S.lastP = pk; }
+  S.pg = S.pg || {}; if (pk && S.pg[pk] == null) S.pg[pk] = 0;
   app.innerHTML = `<div class="bar"><button class="btn" id="toHome">ホーム</button>
       <div class="where"><b class="ja">${rb(st.title)}</b><span class="ja">${rb(st.sub || "")}</span></div><div class="count">${S.i + 1}/${S.items.length}</div></div>
     <div class="dots">${S.items.map((_, k) => `<i class="${k < S.i ? "done" : k === S.i ? "now" : ""}"></i>`).join("")}</div>
     ${st.tip ? `<details class="tip"${S.i === 0 ? " open" : ""}><summary>ポイント</summary><p class="ja">${(st.noGloss ? rb : gl)(st.tip)}</p></details>` : ""}
-    ${P ? `<details class="passage"${S.passOpen ? " open" : ""}><summary>よもう：<span class="ja">${rb(P.title)}</span> <button class="say" id="readP" aria-label="よみあげる">${SPEAKER}</button></summary><div class="ja">${P.html}</div></details>` : ""}
+    ${P ? `<details class="passage"${S.passOpen ? " open" : ""}><summary>よもう：<span class="ja">${rb(P.title)}</span> <button class="say" id="readP" aria-label="よみあげる">${SPEAKER}</button></summary><div class="ja" id="pbody"></div></details>` : ""}
     <div id="main" style="display:flex;flex-direction:column;gap:14px"></div><div id="below"></div>`;
   document.getElementById("toHome").onclick = home;
   if (P) { const d = app.querySelector(".passage"); d.ontoggle = () => { S.passOpen = d.open; };
-    document.getElementById("readP").onclick = e => { e.preventDefault(); say(P.say, save.rate * 0.95); }; }
+    document.getElementById("readP").onclick = e => { e.preventDefault(); say(P.pageSay[S.pg[pk]], save.rate * 0.95); };
+    paintPage(P, pk); }
   R[S.it.t](document.getElementById("main"), S.it);
+}
+function paintPage(P, pk) {
+  const n = P.pages.length, k = S.pg[pk], box = document.getElementById("pbody"); if (!box) return;
+  box.innerHTML = `<h3>${rb(P.title)}</h3><div class="page">${P.pageHTML[k]}</div>
+    <div class="pnav"><button class="btn" id="pPrev"${k === 0 ? " disabled" : ""}>◀ まえ</button>
+    <span class="pdots" aria-label="${k + 1} / ${n} ページ">${P.pages.map((_, i) => `<button class="pd${i === k ? " on" : ""}" data-p="${i}" aria-label="${i + 1}ページ"></button>`).join("")}</span>
+    <button class="btn" id="pNext"${k === n - 1 ? " disabled" : ""}>つぎ ▶</button></div>`;
+  const go = i => { if (i < 0 || i >= n) return; if (hasTTS) speechSynthesis.cancel(); S.pg[pk] = i; sfx.tap(); paintPage(P, pk); };
+  document.getElementById("pPrev").onclick = () => go(k - 1);
+  document.getElementById("pNext").onclick = () => go(k + 1);
+  box.querySelectorAll(".pd").forEach(b => b.onclick = () => go(+b.dataset.p));
 }
 function mistake(note) { S.miss++; S.tries++; sfx.bad(); if (note && !S.wrong.includes(note)) S.wrong.push(note); }
 function done(why, sayText) {
