@@ -3,26 +3,38 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>よみとりクエスト</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
 /* Japanese grade 2 reading + kanji review, built on the Badge Quest engine.
-   Klee One (textbook-like) for reading text and kanji, Zen Maru Gothic for the UI. */
+   M PLUS Rounded 1c (bold, rounded) for all text. */
 :root{color-scheme:light;
   --paper:#fff8ee;--paper2:#f6ead6;--card:#fff;--ink:#1d2b36;--muted:#5d6b75;
   --teal:#0f7c8a;--teal-dk:#09525c;--orange:#f08a24;--orange-dk:#b35f0c;
   --ok:#22884f;--ok-bg:#ddf3e5;--bad:#cc3b2f;--bad-bg:#ffe2dc;--line:#e6d6bc;--sh:#dcc7a5;
-  --fd:'Zen Maru Gothic',system-ui,sans-serif;--fb:'Zen Maru Gothic',system-ui,sans-serif;--fk:'Klee One','Zen Maru Gothic',serif}
+  --fd:'M PLUS Rounded 1c',system-ui,sans-serif;--fb:'M PLUS Rounded 1c',system-ui,sans-serif;--fk:'M PLUS Rounded 1c',system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;min-height:100%}
-body{background:var(--paper);color:var(--ink);font:500 17px/1.6 var(--fb);overflow-x:clip}
+body{background:var(--paper);color:var(--ink);font:700 17px/1.6 var(--fb);overflow-x:clip}
 [hidden]{display:none!important}
 button{font-family:inherit;color:var(--ink);cursor:pointer}
 button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .wrap{max-width:620px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-left)) 40px max(14px,env(safe-area-inset-right));display:flex;flex-direction:column;gap:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-ruby rt{font-size:.5em;font-weight:500;color:#6a5a44;letter-spacing:0}
+ruby rt{font-size:.5em;font-weight:700;color:#6a5a44;letter-spacing:0}
 body.nofuri rt{visibility:hidden}
 .tg{color:var(--orange-dk);background:#fff1d9;border-bottom:3px solid var(--orange);border-radius:4px;padding:0 .12em}
+.gw{cursor:pointer;border-bottom:2px dotted #e2b77a;border-radius:3px}
+.gw:hover,.gw.on{background:#fff1d9}
+#gpop{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100vw - 24px));background:#fff;border:3px solid var(--teal);border-radius:18px;box-shadow:0 10px 30px rgba(60,40,10,.25);padding:12px 16px 14px;z-index:50}
+#gpop[hidden]{display:none}
+#gpop .gh{display:flex;align-items:center;gap:10px}
+#gpop .gword{font:900 28px/2.1 var(--fk);color:var(--teal-dk);flex:1}
+#gpop .gx{border:0;background:var(--paper2);border-radius:10px;font:800 18px var(--fd);width:40px;height:40px;color:var(--muted)}
+#gpop .gl{margin:4px 0 0;font:700 18px/2.1 var(--fk);display:flex;gap:10px;align-items:baseline}
+#gpop .gl i{font:800 13px/1.6 var(--fd);font-style:normal;color:#fff;background:var(--orange);border-radius:8px;padding:1px 8px;flex:none}
+#gpop .gl.en i{background:var(--teal)}
+#gpop .gl.en span{font-family:system-ui,sans-serif;font-weight:700}
+#gpop rt{visibility:visible!important}
 .ja{word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
 
 /* home */
@@ -40,7 +52,7 @@ body.nofuri rt{visibility:hidden}
 .foot{display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--muted);font-size:14px;text-align:center}
 .ctrl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;background:var(--paper2);border-radius:14px;padding:10px 14px;font-weight:700;color:var(--ink)}
 .ctrl input[type=range]{width:140px;accent-color:var(--teal)}
-.ctrl select{font:600 15px var(--fb);padding:6px;border:2px solid var(--line);border-radius:10px;max-width:58vw;background:#fff}
+.ctrl select{font:700 15px var(--fb);padding:6px;border:2px solid var(--line);border-radius:10px;max-width:58vw;background:#fff}
 .seg{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
 .seg button{border:0;background:#fff;padding:8px 14px;font-weight:700;min-height:40px}
 .seg button[aria-pressed=true]{background:var(--teal);color:#fff}
@@ -61,17 +73,17 @@ body.nofuri rt{visibility:hidden}
 .tip p{margin:6px 0 0}
 .passage{background:#fffdf7;border:2px solid var(--line);border-radius:14px;padding:4px 14px 10px}
 .passage summary{font:700 16px var(--fd);color:var(--orange-dk);cursor:pointer;padding:6px 0;display:flex;align-items:center;gap:8px;line-height:1.9}
-.passage h3{margin:8px 0 4px;font:600 23px/2 var(--fk);text-align:center}
-.passage p{margin:2px 0;text-indent:1em;font:400 19px/2.3 var(--fk)}
+.passage h3{margin:8px 0 4px;font:900 23px/2 var(--fk);text-align:center}
+.passage p{margin:2px 0;text-indent:1em;font:700 19px/2.3 var(--fk)}
 
 .card{background:var(--card);border-radius:18px;padding:16px 14px;box-shadow:0 5px 0 var(--sh);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 .ask{margin:0;font-weight:700;font-size:18px;line-height:2}
-.sent{font:600 clamp(22px,6.2vw,28px)/2.1 var(--fk)}
+.sent{font:800 clamp(22px,6.2vw,28px)/2.1 var(--fk)}
 .say{width:46px;height:46px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--teal);display:grid;place-items:center;padding:0;flex:none}
 .say svg{width:24px;height:24px}
 .opts{display:flex;flex-direction:column;gap:10px}
 .opts.row{flex-direction:row;flex-wrap:wrap;justify-content:center}
-.opt{border:3px solid var(--line);background:var(--card);border-radius:16px;padding:8px 16px;font:600 19px/2 var(--fk);box-shadow:0 4px 0 var(--sh);text-align:left;min-height:52px}
+.opt{border:3px solid var(--line);background:var(--card);border-radius:16px;padding:8px 16px;font:700 19px/2 var(--fk);box-shadow:0 4px 0 var(--sh);text-align:left;min-height:52px}
 .opts.row .opt{text-align:center;min-width:84px;font-size:22px}
 .opts.kj .opt{font-size:34px;line-height:1.5;min-width:96px;padding:8px 18px}
 .opt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sh)}
@@ -81,19 +93,19 @@ body.nofuri rt{visibility:hidden}
 .opt.miss{border-color:var(--ok);border-style:dashed}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .words{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.wd{border:2px solid var(--line);background:#fff;border-radius:12px;padding:4px 12px;font:600 23px/2 var(--fk);min-height:48px}
+.wd{border:2px solid var(--line);background:#fff;border-radius:12px;padding:4px 12px;font:700 23px/2 var(--fk);min-height:48px}
 .wd.good{background:var(--ok-bg);border-color:var(--ok)}.wd.bad{background:var(--bad-bg);border-color:var(--bad);animation:shake .35s}
 .slots{width:100%;min-height:70px;border:3px dashed var(--line);border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:8px;background:#fff}
 .slots.bad{border-color:var(--bad);background:var(--bad-bg);animation:shake .35s}.slots.good{border:3px solid var(--ok);background:var(--ok-bg)}
 .slots .empty{color:var(--muted);text-align:center;padding:14px}
 .pool{display:flex;flex-direction:column;gap:8px}
-.tile{border:0;border-radius:12px;background:#fff1d9;box-shadow:0 3px 0 var(--sh);padding:6px 12px;font:600 18px/2 var(--fk);text-align:left;display:flex;gap:10px;align-items:center;min-height:48px}
+.tile{border:0;border-radius:12px;background:#fff1d9;box-shadow:0 3px 0 var(--sh);padding:6px 12px;font:700 18px/2 var(--fk);text-align:left;display:flex;gap:10px;align-items:center;min-height:48px}
 .tile .n{font:700 16px/1.6 var(--fd);background:var(--teal);color:#fff;border-radius:8px;min-width:26px;text-align:center;flex:none}
 .slots .tile{background:#e3f4f5}
 .msg{margin:0;text-align:center;font-weight:700;min-height:24px;color:var(--ok);line-height:2}.msg.warn{color:var(--bad)}
 .result{background:var(--card);border:3px solid var(--ok);border-radius:18px;padding:12px 14px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .result .yay{font:900 24px var(--fd);color:var(--ok)}
-.result .why{font:600 18px/2.1 var(--fk)}
+.result .why{font:700 18px/2.1 var(--fk)}
 .next{background:var(--orange);color:#fff;border:0;border-radius:14px;padding:11px 32px;font:700 21px var(--fd);box-shadow:0 4px 0 var(--orange-dk);min-height:48px}
 .next:active{transform:translateY(3px);box-shadow:0 1px 0 var(--orange-dk)}
 .end{background:var(--card);border-radius:18px;padding:22px 16px;box-shadow:0 5px 0 var(--sh);display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
@@ -101,7 +113,7 @@ body.nofuri rt{visibility:hidden}
 .end h2{margin:0;font:900 26px/1.6 var(--fd);color:var(--teal-dk)}
 .end .stars{font-size:44px;letter-spacing:6px}
 .btnrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.review{width:100%;text-align:left;font:600 16px/2.1 var(--fk);background:var(--paper2);border-radius:12px;padding:8px 14px}
+.review{width:100%;text-align:left;font:700 16px/2.1 var(--fk);background:var(--paper2);border-radius:12px;padding:8px 14px}
 .review ul{padding-left:20px;margin:4px 0}
 </style></head><body>
 <div class="wrap" id="app"><p style="text-align:center">よみこみちゅう…</p></div>
@@ -186,7 +198,7 @@ const GAME = {
         { t: "multi", q: "{正|ただ}しい ものを <b>2つ</b> えらびましょう。", o: ["カマキリは たまごで {冬|ふゆ}を こす。", "アゲハチョウは さなぎで {冬|ふゆ}を こす。", "テントウムシは たまごで {冬|ふゆ}を こす。", "カマキリは {石|いし}の {下|した}で {冬|ふゆ}を こす。"], a: ["カマキリは たまごで {冬|ふゆ}を こす。", "アゲハチョウは さなぎで {冬|ふゆ}を こす。"], why: "テントウムシは、たまごでは なく、{石|いし}や おちばの {下|した}で じっと して います。" },
         { t: "mc", q: "この {文|ぶん}しょうで いちばん {言|い}いたい ことは どれですか。", o: ["{虫|むし}たちは それぞれ ちがう すがたで {冬|ふゆ}を こす。", "{冬|ふゆ}に なると、{虫|むし}は みんな いなく なる。", "テントウムシは {石|いし}が すき。"], why: "さいごの「このように、〜」の {文|ぶん}に まとめて あります。" }
       ] },
-    { id: "kotoba", icon: "こ", title: "ことばの いみ", sub: "ようすを あらわす ことば", n: 10,
+    { id: "kotoba", icon: "こ", title: "ことばの いみ", sub: "ようすを あらわす ことば", n: 10, noGloss: true,
       tip: "ことばの まえと あとを よく {読|よ}むと、いみが わかるよ。",
       items: [
         { t: "mc", q: "「{手|て}ぶくろを <b>そっと</b> おきました。」<br>「そっと」の いみは？", o: ["しずかに、やさしく", "らんぼうに", "いそいで"], why: "そっと ＝ おとを たてないで、やさしく" },
@@ -260,7 +272,7 @@ const GAME = {
         okuri("<<おおきい>> {木|き}。", ["大きい", "大い", "大おきい"]),
         okuri("{家|いえ}に <<かえる>>。", ["帰る", "帰える", "帰かえる"])
       ] },
-    { id: "hantai", icon: "⇔", title: "はんたいの ことば", sub: "ペアで おぼえよう", n: 8,
+    { id: "hantai", icon: "⇔", title: "はんたいの ことば", sub: "ペアで おぼえよう", n: 8, noGloss: true,
       tip: "{大|おお}きい ⇔ {小|ちい}さい のように、はんたいの いみの ことばを ペアで おぼえよう。",
       items: [
         hantai("{大|おお}きい", ["{小|ちい}さい", "{多|おお}い", "{高|たか}い"]),
@@ -281,6 +293,7 @@ const GAME = {
   ]
 };
 // boss = a copy of every other stage's items (story items keep their passage)
+GAME.stages.forEach(st => { if (st.noGloss) st.items.forEach(it => { it.noGloss = true; }); });
 { const b = GAME.stages.find(s => s.boss);
   GAME.stages.forEach(st => { if (!st.boss) st.items.forEach(it => { if (it.t !== "order") b.items.push(Object.assign({ p: st.passage }, it, { keep: false })); }); }); }
 
@@ -299,11 +312,162 @@ const reveal = s => rb(String(s).replace(/\[([^|\[\]]+)\|([^\[\]]+)\]/g, '<span 
 // text for the voice: kanji as written, tested kanji by its reading
 const toSay = s => String(s)
   .replace(/\{([^|{}]+)\|([^{}]+)\}/g, "$1").replace(/\[([^|\[\]]+)\|([^\[\]]+)\]/g, "$2").replace(/<<(.+?)>>/g, "$1")
-  .replace(/<br>/g, "。").replace(/<[^>]+>/g, "").replace(/[\/「」（）()⇔]/g, " ").replace(/\s+/g, " ").trim();
+  .replace(/<br>/g, "。").replace(/<[^>]+>/g, "").replace(/[\/「」（）()⇔〜]/g, " ").replace(/\s+/g, " ").trim();
 // plain text (for length / comparing)
 const plain = s => String(s).replace(/\{([^|{}]+)\|([^{}]+)\}/g, "$1").replace(/\[([^|\[\]]+)\|([^\[\]]+)\]/g, "$1").replace(/<<(.+?)>>/g, "$1").replace(/<[^>]+>/g, "").replace(/\//g, "");
+/* ===== glossary: tap a word to see its meaning =====
+   [keys (~ between forms; » = must be followed by), dictionary form, にほんご, English] */
+const GLOSS = [
+  ["{冬|ふゆ}", "{冬|ふゆ}", "{一年|いちねん}で いちばん さむい きせつ。", "winter"],
+  ["{冬|ふゆ}ごし", "{冬|ふゆ}ごし", "さむい {冬|ふゆ}の あいだを すごす こと。", "getting through the winter"],
+  ["{朝|あさ}", "{朝|あさ}", "{日|ひ}が のぼって、{一日|いちにち}が はじまる ころ。", "morning"],
+  ["さむ", "さむい", "きおんが ひくくて、つめたく かんじる。", "cold (weather)"],
+  ["{白|しろ}い", "{白|しろ}い", "ゆきのような いろ。", "white"],
+  ["いき»が", "いき", "{口|くち}や はなから すったり はいたり する {空気|くうき}。", "breath"],
+  ["{出|で}", "{出|で}る", "{中|なか}から そとへ {行|い}く。すがたを あらわす。", "to come out; to appear"],
+  ["{妹|いもうと}", "{妹|いもうと}", "じぶんより {年|とし}が {下|した}の {女|おんな}の きょうだい。", "younger sister"],
+  ["いっしょに", "いっしょに", "ふたり いじょうで おなじ ことを する ようす。", "together"],
+  ["{学校|がっこう}", "{学校|がっこう}", "べんきょうを しに {行|い}く ところ。", "school"],
+  ["{歩|ある}", "{歩|ある}く", "{足|あし}を うごかして すすむ。", "to walk"],
+  ["{公園|こうえん}", "{公園|こうえん}", "みんなが あそんだり やすんだり できる ひろい ところ。", "park"],
+  ["{前|まえ}", "{前|まえ}", "{顔|かお}の むいて いる ほう。", "front; in front of"],
+  ["とおった", "とおる", "ある ところを すぎて {行|い}く。", "to pass by"],
+  ["{言|い}", "{言|い}う", "ことばに {出|だ}して はなす。", "to say"],
+  ["みち»の", "みち", "{人|ひと}や くるまが とおる ところ。", "road; path"],
+  ["すみ»に", "すみ", "はしっこの ところ。", "corner; edge"],
+  ["{小|ちい}さ", "{小|ちい}さい", "{大|おお}きく ない。", "small; little"],
+  ["{赤|あか}い", "{赤|あか}い", "りんごや ポストのような いろ。", "red"],
+  ["{手|て}ぶくろ", "{手|て}ぶくろ", "さむい とき、{手|て}に はめる もの。", "glove"],
+  ["{手|て}", "{手|て}", "ものを もったり つかんだり する ところ。", "hand"],
+  ["{一|ひと}つ", "{一|ひと}つ", "かずが 1。", "one (thing)"],
+  ["おちて~おちる", "おちる", "{上|うえ}から {下|した}へ うごく。じめんに ある。", "to fall; to be lying on the ground"],
+  ["おとし", "おとす", "もって いた ものを うっかり おとして なくす。", "to drop; to lose"],
+  ["ふま", "ふむ", "{足|あし}で {上|うえ}から おさえる。", "to step on"],
+  ["ひろって", "ひろう", "おちて いる ものを とって もつ。", "to pick up"],
+  ["{門|もん}", "{門|もん}", "たてものや {公園|こうえん}の {入|い}り{口|ぐち}。", "gate"],
+  ["{上|うえ}", "{上|うえ}", "たかい ほう。", "on top; above"],
+  ["{下|した}", "{下|した}", "ひくい ほう。", "under; below"],
+  ["そっと", "そっと", "しずかに、やさしく。", "gently; quietly"],
+  ["おきました~おいた", "おく", "ものを ある ところに のせる。", "to put; to place"],
+  ["{人|ひと}", "{人|ひと}", "にんげん。", "person"],
+  ["{見|み}つけ", "{見|み}つける", "さがして いた ものが {見|み}える。", "to find"],
+  ["{見|み}", "{見|み}る", "{目|め}で たしかめる。", "to look; to see"],
+  ["にっこり", "にっこり", "うれしそうに ほほえむ ようす。", "with a big smile"],
+  ["わら", "わらう", "うれしくて {顔|かお}が にこにこ する。", "to smile; to laugh"],
+  ["{日|ひ}", "{日|ひ}", "{一日|いちにち}。「その {日|ひ}」は おなじ {日|ひ}の こと。", "day"],
+  ["{帰|かえ}り{道|みち}", "{帰|かえ}り{道|みち}", "{家|いえ}へ {帰|かえ}る ときの みち。", "the way home"],
+  ["{帰|かえ}", "{帰|かえ}る", "じぶんの {家|いえ}に もどる。", "to go home"],
+  ["{女|おんな}の{子|こ}", "{女|おんな}の{子|こ}", "{小|ちい}さい {女|おんな}の {人|ひと}。", "girl"],
+  ["ないて", "なく", "かなしくて、{目|め}から なみだが {出|で}る。", "to cry"],
+  ["お{母|かあ}さん", "お{母|かあ}さん", "ママ。", "mother; mom"],
+  ["となり»で", "となり", "すぐ よこ。", "next to; beside"],
+  ["こまった", "こまる", "どう したら よいか わからなく なる。", "to be in trouble; not know what to do"],
+  ["{顔|かお}", "{顔|かお}", "{目|め}や {口|くち}が ある ところ。", "face"],
+  ["あたり»を", "あたり", "その ちかく。まわり。", "the area around"],
+  ["なくした", "なくす", "どこに あるか わからなく なる。", "to lose"],
+  ["おばあちゃん", "おばあちゃん", "お{父|とう}さんや お{母|かあ}さんの お{母|かあ}さん。", "grandma"],
+  ["あんで", "あむ", "けいとで セーターや {手|て}ぶくろを つくる。", "to knit"],
+  ["はっと", "はっと", "きゅうに {気|き}が つく ようす。", "suddenly realizing"],
+  ["かけより", "かけよる", "はしって ちかくへ {行|い}く。", "to run up to"],
+  ["ぎゅっと", "ぎゅっと", "つよく。", "tightly"],
+  ["だきしめ", "だきしめる", "うでで つよく だく。", "to hug tightly"],
+  ["ありがとう", "ありがとう", "おれいを {言|い}う ことば。", "thank you"],
+  ["{家|いえ}", "{家|いえ}", "すんで いる ところ。", "home; house"],
+  ["つめた", "つめたい", "さわると ひやっと する。", "cold (to touch)"],
+  ["{心|こころ}", "{心|こころ}", "おもったり かんじたり する ところ。", "heart; feelings"],
+  ["ぽかぽか", "ぽかぽか", "あたたかい ようす。", "warm and cosy"],
+  ["あたたか", "あたたかい", "ほどよく あつい。さむく ない。", "warm"],
+  ["{虫|むし}", "{虫|むし}", "{小|ちい}さな いきもの。アリや チョウなど。", "insect; bug"],
+  ["あまり", "あまり 〜ない", "すこししか 〜ない。", "not much; not often"],
+  ["すごして", "すごす", "その {時|とき}を くらす。", "to spend (time)"],
+  ["テントウムシ", "テントウムシ", "{赤|あか}い せなかに {黒|くろ}い てんが ある {小|ちい}さな {虫|むし}。", "ladybug"],
+  ["{石|いし}", "{石|いし}", "じめんに ある かたい かたまり。", "stone; rock"],
+  ["おちば", "おちば", "{木|き}から おちた は。", "fallen leaves"],
+  ["{何|なん}びきも", "{何|なん}びきも", "たくさん。", "many (insects or animals)"],
+  ["あつまって", "あつまる", "{一|ひと}つの ところに よって くる。", "to gather"],
+  ["じっと", "じっと", "うごかないで いる ようす。", "still; without moving"],
+  ["カマキリ", "カマキリ", "{前|まえ}あしが かまのような かたちの、みどりいろの {虫|むし}。", "praying mantis"],
+  ["{秋|あき}", "{秋|あき}", "{夏|なつ}の つぎの きせつ。", "autumn"],
+  ["たまご", "たまご", "{虫|むし}や {鳥|とり}の あかちゃんが {出|で}て くる もの。", "egg"],
+  ["うみます", "うむ", "たまごを からだから {出|だ}す。", "to lay (eggs)"],
+  ["あわ»の", "あわ", "{小|ちい}さな まるい つぶが たくさん あつまった もの。", "foam; bubbles"],
+  ["つつまれて", "つつむ", "まわりを ぜんぶ おおう。", "to wrap; to cover"],
+  ["{木|き}", "{木|き}", "{大|おお}きく そだつ しょくぶつ。", "tree"],
+  ["えだ", "えだ", "{木|き}の みきから わかれて のびた ところ。", "branch"],
+  ["{春|はる}", "{春|はる}", "{冬|ふゆ}の つぎの きせつ。", "spring"],
+  ["たくさん", "たくさん", "とても {多|おお}い。", "a lot; many"],
+  ["アゲハチョウ", "アゲハチョウ", "{黄色|きいろ}と {黒|くろ}の もようの {大|おお}きな チョウ。", "swallowtail butterfly"],
+  ["さなぎ", "さなぎ", "{虫|むし}が チョウに なる {前|まえ}の、うごかない すがた。", "pupa; chrysalis"],
+  ["すがた", "すがた", "かたち。{見|み}た かんじ。", "form; shape"],
+  ["こします~こして~こす", "こす", "{時|とき}を すごして のりきる。「{冬|ふゆ}を こす」＝ {冬|ふゆ}を すごす。", "to get through (a season)"],
+  ["チョウ", "チョウ", "きれいな はねで とぶ {虫|むし}。", "butterfly"],
+  ["このように", "このように", "いままで かいた ように。まとめる ときの ことば。", "in this way"],
+  ["それぞれ", "それぞれ", "{一|ひと}つ {一|ひと}つ。", "each"],
+  ["ちがう", "ちがう", "おなじで ない。", "different"],
+  ["いつ", "いつ", "どんな ときかを たずねる ことば。", "when"],
+  ["だれか", "だれか", "だれだか わからない {人|ひと}。", "someone"],
+  ["だれ", "だれ", "どの {人|ひと}かを たずねる ことば。", "who"],
+  ["どこ", "どこ", "どの ばしょかを たずねる ことば。", "where"],
+  ["なぜ", "なぜ", "どうしてかを たずねる ことば。", "why"],
+  ["どんな", "どんな", "どのような。", "what kind of"],
+  ["どのように", "どのように", "どんな やりかたで。", "how"],
+  ["なに", "なに", "どんな ものかを たずねる ことば。", "what"],
+  ["{気|き}もち", "{気|き}もち", "{心|こころ}で かんじる こと。", "feeling"],
+  ["おはなし", "おはなし", "ものがたり。", "story"],
+  ["{文|ぶん}しょう", "{文|ぶん}しょう", "{文|ぶん}が いくつか ならんだ もの。", "text; passage"],
+  ["{正|ただ}し", "{正|ただ}しい", "まちがって いない。", "correct"],
+  ["うれしい", "うれしい", "よろこぶ {気|き}もち。", "happy; glad"],
+  ["かなしい", "かなしい", "なきたい {気|き}もち。", "sad"],
+  ["こわい", "こわい", "おそろしい {気|き}もち。", "scared"],
+  ["ねむい", "ねむい", "ねたい {気|き}もち。", "sleepy"],
+  ["つかれ", "つかれる", "からだを たくさん つかって、{元気|げんき}が なく なる。", "to get tired"],
+  ["{思|おも}い{出|だ}", "{思|おも}い{出|だ}す", "わすれて いた ことを また おもう。", "to remember"],
+  ["つたえ", "つたえる", "{人|ひと}に しらせる。", "to tell; to get across"],
+  ["たすけ", "たすける", "こまって いる {人|ひと}を てつだう。", "to help"],
+  ["{夏|なつ}", "{夏|なつ}", "{一年|いちねん}で いちばん あつい きせつ。", "summer"],
+  ["{夜|よる}", "{夜|よる}", "{日|ひ}が しずんで くらい あいだ。", "night"],
+  ["{昼|ひる}", "{昼|ひる}", "{日|ひ}が {出|で}て いる あかるい あいだ。", "daytime; noon"],
+  ["{中|なか}", "{中|なか}", "うちがわ。", "inside"],
+  ["{友|とも}だち", "{友|とも}だち", "いっしょに あそぶ、なかよしの {人|ひと}。", "friend"],
+  ["{大|おお}き", "{大|おお}きい", "{小|ちい}さく ない。", "big"],
+  ["{青|あお}い", "{青|あお}い", "{空|そら}や {海|うみ}のような いろ。", "blue"],
+  ["{声|こえ}", "{声|こえ}", "{口|くち}から {出|で}る おと。", "voice"],
+  ["{水|みず}", "{水|みず}", "のんだり あらったり する もの。", "water"],
+  ["{読|よ}", "{読|よ}む", "かいて ある じを {見|み}て、ことばに する。", "to read"],
+  ["しつもん", "しつもん", "わからない ことを たずねる こと。", "question"],
+  ["ばしょ", "ばしょ", "ところ。", "place"],
+  ["ヒント", "ヒント", "こたえを {見|み}つける てがかり。", "hint"],
+  ["じゅんばん", "じゅんばん", "さきの ものから あとの ものへの ならび。", "order; sequence"],
+  ["ならべ", "ならべる", "じゅんに おく。", "to put in order"],
+  ["えらび", "えらぶ", "いくつかの {中|なか}から きめる。", "to choose"],
+  ["たずねて", "たずねる", "わからない ことを きく。", "to ask"],
+  ["いちばん", "いちばん", "ほかの どれよりも。", "the most; best"]
+];
+const GL = [];
+GLOSS.forEach((e, id) => e[0].split("~").forEach(k => { const [w, af] = k.split("»"); GL.push({ w, af: af || "", id }); }));
+GL.sort((a, b) => b.w.length - a.w.length);
+const BND = " 　「」、。（）『・！？→\n";
+// markup -> HTML with tappable words. Tested kanji, words to write and tags are never glossed.
+function gl(s, rev) {
+  return String(s).split(/(\[[^|\[\]]+\|[^\[\]]+\]|<<.+?>>|<[^>]+>)/).map((p, i) => {
+    if (i % 2) return /^<[^<]/.test(p) ? p : (rev ? reveal(p) : rb(p));
+    let out = "", last = 0, j = 0;
+    while (j < p.length) {
+      if (j === 0 || BND.indexOf(p[j - 1]) >= 0) {
+        const m = GL.find(g => p.startsWith(g.w, j) && p.startsWith(g.af, j + g.w.length));
+        if (m) { out += rb(p.slice(last, j)) + `<span class="gw" data-g="${m.id}" role="button" tabindex="0">${rb(m.w)}</span>`; j += m.w.length; last = j; continue; }
+      }
+      j++;
+    }
+    return out + rb(p.slice(last));
+  }).join("");
+}
+const glr = s => gl(s, true);
+// per item: kotoba / hantai items stay plain, because a meaning there would give the answer away
+const G = it => it && it.noGloss ? rb : gl;
+const GR = it => it && it.noGloss ? reveal : glr;
 Object.values(GAME.passages).forEach(P => {
-  P.html = `<h3>${rb(P.title)}</h3>` + P.paras.map(p => `<p>${rb(p)}</p>`).join("");
+  P.html = `<h3>${rb(P.title)}</h3>` + P.paras.map(p => `<p>${gl(p)}</p>`).join("");
   P.say = toSay(P.title) + "。" + P.paras.map(toSay).join(" ");
 });
 
@@ -360,14 +524,14 @@ function badge(k, lit, label) {
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${pts.join(" ")}" fill="${c}"/>
     <circle cx="50" cy="50" r="36" fill="${lit ? "#fff" : "#f4ecdf"}" stroke="${lit ? c : "#d8c8ad"}" stroke-width="4"/>
     <circle cx="50" cy="50" r="28" fill="none" stroke="${lit ? c : "#e5d8c2"}" stroke-width="1.5" stroke-dasharray="3 3"/>
-    <text x="50" y="61" text-anchor="middle" font-family="Klee One, Zen Maru Gothic, sans-serif" font-weight="600" font-size="30" fill="${lit ? c : "#b9a98c"}">${label}</text></svg>`;
+    <text x="50" y="61" text-anchor="middle" font-family="M PLUS Rounded 1c, sans-serif" font-weight="900" font-size="30" fill="${lit ? c : "#b9a98c"}">${label}</text></svg>`;
 }
 const starRow = n => `<span class="stars">${[1, 2, 3].map(i => `<span class="${i <= n ? "on" : ""}">★</span>`).join("")}</span>`;
 
 /* ===== home ===== */
 let S = null;
 function home() {
-  if (hasTTS) speechSynthesis.cancel();
+  if (hasTTS) speechSynthesis.cancel(); closeGloss();
   S = null;
   const total = GAME.stages.reduce((t, st) => t + (save.stars[st.id] || 0), 0);
   app.innerHTML = `<div class="hero"><h1>📖 ${GAME.title}</h1><p class="ja">${rb(GAME.sub)}</p><p>ほし: <b>${total}</b> / ${GAME.stages.length * 3}</p></div>
@@ -408,14 +572,14 @@ function pick(st) {
 }
 function start(k) { S = { k, st: GAME.stages[k], i: 0, miss: 0, wrong: [] }; S.items = pick(S.st); item(); }
 function item() {
-  if (hasTTS) speechSynthesis.cancel();
+  if (hasTTS) speechSynthesis.cancel(); closeGloss();
   Object.assign(S, { it: S.items[S.i], solved: false, tries: 0, busy: false });
   const st = S.st, pk = S.it.p || st.passage, P = pk && GAME.passages[pk];
   if (pk !== S.lastP) { S.passOpen = true; S.lastP = pk; }
   app.innerHTML = `<div class="bar"><button class="btn" id="toHome">ホーム</button>
       <div class="where"><b class="ja">${rb(st.title)}</b><span class="ja">${rb(st.sub || "")}</span></div><div class="count">${S.i + 1}/${S.items.length}</div></div>
     <div class="dots">${S.items.map((_, k) => `<i class="${k < S.i ? "done" : k === S.i ? "now" : ""}"></i>`).join("")}</div>
-    ${st.tip ? `<details class="tip"${S.i === 0 ? " open" : ""}><summary>ポイント</summary><p class="ja">${rb(st.tip)}</p></details>` : ""}
+    ${st.tip ? `<details class="tip"${S.i === 0 ? " open" : ""}><summary>ポイント</summary><p class="ja">${(st.noGloss ? rb : gl)(st.tip)}</p></details>` : ""}
     ${P ? `<details class="passage"${S.passOpen ? " open" : ""}><summary>よもう：<span class="ja">${rb(P.title)}</span> <button class="say" id="readP" aria-label="よみあげる">${SPEAKER}</button></summary><div class="ja">${P.html}</div></details>` : ""}
     <div id="main" style="display:flex;flex-direction:column;gap:14px"></div><div id="below"></div>`;
   document.getElementById("toHome").onclick = home;
@@ -428,7 +592,7 @@ function done(why, sayText) {
   S.solved = true; sfx.ok();
   const below = document.getElementById("below");
   below.innerHTML = `<div class="result"><div class="yay">${PRAISE[Math.floor(Math.random() * PRAISE.length)]}</div>
-    ${why ? `<div class="why ja">${reveal(why)}</div>` : ""}<button class="next" id="next">${S.i + 1 < S.items.length ? "つぎへ" : "おわり"}</button></div>`;
+    ${why ? `<div class="why ja">${GR(S.it)(why)}</div>` : ""}<button class="next" id="next">${S.i + 1 < S.items.length ? "つぎへ" : "おわり"}</button></div>`;
   const nx = document.getElementById("next"); nx.onclick = goNext;
   try { nx.scrollIntoView({ behavior: "smooth", block: "nearest" }); nx.focus({ preventScroll: true }); } catch (e) {}
   if (sayText) setTimeout(() => say(sayText), 250);
@@ -452,8 +616,8 @@ const R = {
   mc(main, it) {
     const right = it.a != null ? it.a : it.o[0], opts = it.fix ? it.o : shuffle(it.o);
     const row = it.kj || it.row || opts.every(o => plain(o).length <= 6);
-    main.innerHTML = `<div class="card"><p class="ask ja">${rb(it.q)}</p>
-        ${it.s ? `<div class="sent ja" id="sent">${rb(it.s)}</div>` : ""}
+    main.innerHTML = `<div class="card"><p class="ask ja">${G(it)(it.q)}</p>
+        ${it.s ? `<div class="sent ja" id="sent">${G(it)(it.s)}</div>` : ""}
         <button class="say" id="hear" aria-label="きく">${SPEAKER}</button></div>
       <div class="opts${row ? " row" : ""}${it.kj ? " kj" : ""}">${opts.map((o, i) => `<button class="opt ja" data-i="${i}">${rb(o)}</button>`).join("")}</div>
       <p class="msg" id="msg"></p>`;
@@ -463,7 +627,7 @@ const R = {
       const v = opts[+b.dataset.i];
       if (v === right) {
         b.classList.add("good");
-        if (it.s) document.getElementById("sent").innerHTML = reveal(it.sAns || it.s);
+        if (it.s) document.getElementById("sent").innerHTML = GR(it)(it.sAns || it.s);
         done(it.why, it.s ? toSay(it.s) : null);
       } else {
         b.classList.add("bad");
@@ -476,7 +640,7 @@ const R = {
   tap(main, it) {
     const words = it.s.split("/"), want = new Set(it.a), found = new Set();
     const key = w => plain(w).replace(/[。、！？]/g, "");
-    main.innerHTML = `<div class="card"><p class="ask ja">${rb(it.q)}</p><div class="words">${words.map((w, i) => `<button class="wd" data-i="${i}">${rb(w)}</button>`).join("")}</div>
+    main.innerHTML = `<div class="card"><p class="ask ja">${G(it)(it.q)}</p><div class="words">${words.map((w, i) => `<button class="wd" data-i="${i}">${rb(w)}</button>`).join("")}</div>
       <button class="say" id="hear" aria-label="きく">${SPEAKER}</button></div><p class="msg" id="msg"></p>`;
     document.getElementById("hear").onclick = () => say(toSay(it.s));
     main.querySelectorAll(".wd").forEach(b => b.onclick = () => {
@@ -490,7 +654,7 @@ const R = {
   },
   multi(main, it) {
     const opts = shuffle(it.o), want = new Set(it.a), sel = new Set();
-    main.innerHTML = `<div class="card"><p class="ask ja">${rb(it.q)}</p><button class="say" id="hear" aria-label="きく">${SPEAKER}</button></div>
+    main.innerHTML = `<div class="card"><p class="ask ja">${G(it)(it.q)}</p><button class="say" id="hear" aria-label="きく">${SPEAKER}</button></div>
       <div class="opts">${opts.map((o, i) => `<button class="opt ja" data-i="${i}" aria-pressed="false">${rb(o)}</button>`).join("")}</div>
       <p class="msg" id="msg">えらんだら「こたえあわせ」を おしてね。</p><div class="btnrow"><button class="next" id="chk">こたえあわせ</button></div>`;
     document.getElementById("hear").onclick = () => say(toSay(it.q));
@@ -511,7 +675,7 @@ const R = {
   order(main, it) {
     const n = it.o.length; let pool = shuffle(it.o.map((_, i) => i)); while (pool.every((v, i) => v === i)) pool = shuffle(pool);
     let placed = [];
-    main.innerHTML = `<div class="card"><p class="ask ja">${rb(it.q)}</p><div class="slots" id="slots"></div></div><div class="pool" id="pool"></div><p class="msg" id="msg"></p>`;
+    main.innerHTML = `<div class="card"><p class="ask ja">${G(it)(it.q)}</p><div class="slots" id="slots"></div></div><div class="pool" id="pool"></div><p class="msg" id="msg"></p>`;
     const paint = () => {
       const sl = document.getElementById("slots"); sl.className = "slots" + (S.solved ? " good" : "");
       sl.innerHTML = placed.length ? placed.map((i, k) => `<button class="tile ja" data-i="${i}"><span class="n">${k + 1}</span><span>${rb(it.o[i])}</span></button>`).join("") : '<div class="empty">したの {文|ぶん}を、じゅんばんに タップしてね。</div>'.replace("{文|ぶん}", "<ruby>文<rt>ぶん</rt></ruby>");
@@ -532,6 +696,31 @@ const R = {
   }
 };
 
+/* ===== word popup ===== */
+const gpop = document.createElement("div");
+gpop.id = "gpop"; gpop.hidden = true; gpop.setAttribute("role", "dialog"); gpop.setAttribute("aria-live", "polite");
+document.body.appendChild(gpop);
+let gOn = null;
+function closeGloss() { gpop.hidden = true; if (gOn) gOn.classList.remove("on"); gOn = null; }
+function openGloss(el) {
+  const e = GLOSS[+el.dataset.g]; if (!e) return;
+  if (gOn) gOn.classList.remove("on"); gOn = el; el.classList.add("on");
+  gpop.innerHTML = `<div class="gh"><div class="gword ja">${rb(e[1])}</div><button class="say" id="gSay" aria-label="きく">${SPEAKER}</button><button class="gx" id="gX" aria-label="とじる">✕</button></div>
+    <p class="gl ja"><i>にほんご</i><span>${rb(e[2])}</span></p><p class="gl en"><i>English</i><span>${esc(e[3])}</span></p>`;
+  gpop.hidden = false;
+  document.getElementById("gSay").onclick = ev => { ev.stopPropagation(); say(toSay(e[1])); };
+  document.getElementById("gX").onclick = ev => { ev.stopPropagation(); closeGloss(); };
+  say(toSay(e[1]));
+}
+document.addEventListener("click", e => {
+  const w = e.target.closest && e.target.closest(".gw");
+  if (w) { e.preventDefault(); e.stopPropagation(); openGloss(w); return; }
+  if (!gpop.hidden && !gpop.contains(e.target)) closeGloss();
+}, true);
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeGloss();
+  if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("gw")) { e.preventDefault(); openGloss(e.target); }
+});
 document.addEventListener("keydown", e => {
   if (S && S.solved && e.key === "Enter" && document.getElementById("next") && e.target.tagName !== "BUTTON") { e.preventDefault(); goNext(); }
 });
